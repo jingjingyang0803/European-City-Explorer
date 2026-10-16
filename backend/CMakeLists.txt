@@ -3,6 +3,11 @@ project(backend LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+foreach(cfg IN ITEMS DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${cfg} ${CMAKE_BINARY_DIR}/bin)
+endforeach()
+
 include(FetchContent)
 FetchContent_Declare(httplib
   GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
@@ -11,5 +16,3 @@ FetchContent_MakeAvailable(httplib)
 
 add_executable(backend src/main.cpp)
 target_link_libraries(backend PRIVATE httplib::httplib)
-target_compile_definitions(backend PRIVATE
-  FRONTEND_DIST_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../frontend/dist")

@@ -1,0 +1,9 @@
+{
+  "name": "European City Explorer",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "backend": "cmake -S backend -B backend/build && cmake --build backend/build --config Release && backend/build/bin/backend",
+    "frontend": "npm install --prefix frontend && npm run dev --prefix frontend"
+  }
+}

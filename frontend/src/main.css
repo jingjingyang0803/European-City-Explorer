@@ -15,3 +15,11 @@ body {
 * {
   box-sizing: border-box;
 }
+
+/* disable outlines when interacting with map */
+.rsm-geography,
+.rsm-geography:focus,
+.rsm-geography:focus-visible,
+.rsm-geography:active {
+  outline: none !important;
+}

@@ -1,9 +1,5 @@
-import { Card } from '@mantine/core';
+import Map from '../components/map/Map';
 
 export default function ExplorePage() {
-  return (
-    <Card h="100%">
-      <h1>Explore</h1>
-    </Card>
-  );
+  return <Map />;
 }

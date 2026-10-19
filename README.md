@@ -56,10 +56,16 @@ The application needs two terminals, one for the backend and one for the fronten
 
 #### 1. Start the backend
 
-In a first terminal execute the following command:
+In a first terminal execute the following command depending on the operating system:
 
 ```bash
-npm run backend
+npm run backend:windows
+```
+
+or
+
+```bash
+npm run backend:unix
 ```
 
 This command configures and builds the backend with CMake and then starts the server on `http://localhost:8080`. Notice that all backend dependencies are downloaded automatically by CMake, so no manual installation of C++ libraries is needed. Therefore, the first run might take a little longer.
@@ -80,8 +86,4 @@ In order to stop the application close both terminals or press `Ctrl+C` in each 
 
 ### Development notes
 
-As the frontend is run using the Vite development server, changes are applied immediately in the browser (hot reload). Backend changes on the other hand require a stop and rebuild of the server. This can simply be done be closing the backend terminal (or pressing `Ctrl+C` inside the terminal) and rerunning the command:
-
-```bash
-npm run backend
-```
+As the frontend is run using the Vite development server, changes are applied immediately in the browser (hot reload). Backend changes on the other hand require a stop and rebuild of the server. This can simply be done be closing the backend terminal (or pressing `Ctrl+C` inside the terminal) and rerunning the starting command.

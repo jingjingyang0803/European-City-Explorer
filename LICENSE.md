@@ -1,1 +1,1 @@
-# COMP.SE.110 Group assignment assignment – Licences
+# European City Explorer (team four) – Licenses

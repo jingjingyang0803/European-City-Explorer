@@ -1,11 +1,11 @@
 import { Grid, Slider, Text, ThemeIcon } from '@mantine/core';
 
-const marks = Array.from({ length: 5 }, (_, index) => index + 1).map((index) => ({
-  value: index,
-  label: index,
+const marks = Array.from({ length: 5 }, (_, index) => ({
+  value: index + 1,
+  label: index + 1,
 }));
 
-export default function CategoryEntry({ icon: Icon, label, color }) {
+export default function CategoryEntry({ icon: Icon, label, color, value, onChange }) {
   return (
     <Grid align="center" gap="md">
       <Grid.Col span="content">
@@ -23,12 +23,16 @@ export default function CategoryEntry({ icon: Icon, label, color }) {
       <Grid.Col span="auto">
         <Slider
           color={color}
-          defaultValue={3}
+          value={value}
+          onChange={onChange}
           min={1}
           max={5}
           step={1}
           marks={marks}
-          styles={{ markLabel: { display: 'none' } }}
+          aria-label={`${label} importance`}
+          styles={{
+            markLabel: { display: 'none' },
+          }}
         />
       </Grid.Col>
     </Grid>

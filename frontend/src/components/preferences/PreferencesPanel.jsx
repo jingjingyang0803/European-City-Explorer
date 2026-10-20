@@ -1,6 +1,6 @@
 import { Button, Card, Stack, Title } from '@mantine/core';
-import CategoryEntry from '../common/entries/CategoryEntry';
-import PreferencePieChart from '../preferences/PreferencePieChart';
+import CategoryEntry from './PreferenceSlider';
+import PreferencePieChart from './PreferencePieChart';
 import categories from '../../data/categories';
 
 export default function Aside({ preferences, onPreferenceChange, onApply }) {

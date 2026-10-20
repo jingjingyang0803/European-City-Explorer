@@ -7,7 +7,7 @@ import routes from '../../routes/routes';
 import { defaultPreferences } from '../../utils/ranking';
 
 import Nav from './Nav';
-import Aside from './Aside';
+import Aside from '../preferences/PreferencesPanel';
 import ExplorePage from '../../pages/ExplorePage';
 import RankingPage from '../../pages/RankingPage';
 import ComparisonPage from '../../pages/ComparisonPage';

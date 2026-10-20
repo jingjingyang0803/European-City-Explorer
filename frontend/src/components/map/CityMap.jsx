@@ -8,8 +8,8 @@ import geography from '../../assets/geography.json';
 import cities from '../../data/cities';
 import { calculateScore } from '../../utils/ranking';
 
-import CapitalEntry from '../common/entries/CapitalEntry';
-import Legend from './Legend';
+import CapitalEntry from './CityMarker';
+import Legend from './MapLegend';
 
 const COLOR_COUNTRY_BACKGROUND = '#b1cdb0';
 const COLOR_COUNTRY_BORDER = '#FFFFFF';

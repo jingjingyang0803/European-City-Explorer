@@ -1,26 +1,41 @@
-import { Grid, Slider, Text, ThemeIcon } from '@mantine/core';
+import { Group, Slider, Stack, Text, ThemeIcon } from '@mantine/core';
 
 const marks = Array.from({ length: 5 }, (_, index) => ({
   value: index + 1,
-  label: index + 1,
+  label: String(index + 1),
 }));
 
-export default function CategoryEntry({ icon: Icon, label, color, value, onChange }) {
+export default function PreferenceSlider({ icon: Icon, label, color, value, onChange }) {
   return (
-    <Grid align="center" gap="md">
-      <Grid.Col span="content">
-        <ThemeIcon size={40} color={color}>
-          <Icon size={32} />
-        </ThemeIcon>
-      </Grid.Col>
+    <Group align="center" wrap="nowrap" gap="md">
+      <ThemeIcon size={44} color={color} radius="md" style={{ flexShrink: 0 }}>
+        <Icon size={28} />
+      </ThemeIcon>
 
-      <Grid.Col span={4}>
-        <Text size="lg" lineClamp={1}>
-          {label}
-        </Text>
-      </Grid.Col>
+      <Stack
+        gap="xs"
+        style={{
+          flex: 1,
+          minWidth: 0,
+        }}
+      >
+        <Group justify="space-between" gap="xs">
+          <Text
+            size="md"
+            fw={500}
+            style={{
+              whiteSpace: 'normal',
+              overflowWrap: 'break-word',
+            }}
+          >
+            {label}
+          </Text>
 
-      <Grid.Col span="auto">
+          <Text size="xs" c="dimmed">
+            {value}/5
+          </Text>
+        </Group>
+
         <Slider
           color={color}
           value={value}
@@ -34,7 +49,7 @@ export default function CategoryEntry({ icon: Icon, label, color, value, onChang
             markLabel: { display: 'none' },
           }}
         />
-      </Grid.Col>
-    </Grid>
+      </Stack>
+    </Group>
   );
 }

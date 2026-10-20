@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, Select, Stack, Text, Title } from '@mantine/core';
 
-import categories from '../utils/categories';
+import categories from '../data/categories';
 import { getRanking } from '../utils/ranking';
 import RankingChart from '../components/ranking/RankingChart';
 

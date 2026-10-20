@@ -1,5 +1,5 @@
-import cities from './cities';
-import categories from './categories';
+import cities from '../data/cities';
+import categories from '../data/categories';
 
 // All available scoring categories
 export const categoryKeys = Object.keys(categories);

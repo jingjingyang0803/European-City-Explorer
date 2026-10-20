@@ -3,7 +3,7 @@ import { ActionIcon, Burger, Card, Divider, Group, Stack, Text, Tooltip } from '
 import { CityIcon, ListNumbersIcon, MapPinAreaIcon, ScalesIcon } from '@phosphor-icons/react';
 
 import { NavLink } from 'react-router';
-import routes from '../../utils/routes';
+import routes from '../../routes/routes';
 import NavEntry from '../common/entries/NavEntry';
 
 export default function Nav({ opened, toggle, mobile = false, onNavigate }) {

@@ -3,7 +3,7 @@ import { AppShell, Burger, Drawer, Group, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 
-import routes from '../../utils/routes';
+import routes from '../../routes/routes';
 import { defaultPreferences } from '../../utils/ranking';
 
 import Nav from './Nav';

@@ -1,5 +1,5 @@
 import { Box, Group, Stack, Text, Title, useMantineTheme } from '@mantine/core';
-import categories from '../../utils/categories';
+import categories from '../../data/categories';
 
 export default function PreferencePieChart({ preferences }) {
   const theme = useMantineTheme();

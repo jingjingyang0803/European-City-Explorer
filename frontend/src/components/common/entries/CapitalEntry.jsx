@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { Badge, Divider, Grid, HoverCard, Text } from '@mantine/core';
 
 import { scoreColor } from '../../../utils/scoring';
-import categories from '../../../utils/categories';
+import categories from '../../../data/categories';
 
 export default function CapitalEntry({ capital, overallScore }) {
   return (

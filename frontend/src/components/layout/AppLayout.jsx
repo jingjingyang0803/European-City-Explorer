@@ -6,15 +6,15 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import routes from '../../routes/routes';
 import { defaultPreferences } from '../../utils/ranking';
 
-import Nav from './Sidebar';
-import Aside from '../preferences/PreferencesPanel';
+import Sidebar from './Sidebar';
+import PreferencesPanel from '../preferences/PreferencesPanel';
 import ExplorePage from '../../pages/ExplorePage';
 import RankingPage from '../../pages/RankingPage';
 import ComparisonPage from '../../pages/ComparisonPage';
 
 import '@mantine/core/styles.css';
 
-export default function App() {
+export default function AppLayout() {
   const [navOpened, { toggle: toggleNav }] = useDisclosure(true);
   const [mobileOpened, mobileMenu] = useDisclosure(false);
 
@@ -67,7 +67,7 @@ export default function App() {
         size="min(300px, 85vw)"
         padding="md"
       >
-        <Nav opened={true} mobile={true} onNavigate={mobileMenu.close} />
+        <Sidebar opened mobile onNavigate={mobileMenu.close} />
       </Drawer>
 
       <AppShell
@@ -86,9 +86,10 @@ export default function App() {
         }}
         padding="md"
         bg="#F2F5F8"
+        className="app-shell"
       >
-        <AppShell.Navbar p="xs" bd={0} bg="#F2F5F8">
-          <Nav opened={navOpened} toggle={toggleNav} />
+        <AppShell.Navbar p="md" bd={0} bg="#F2F5F8" className="app-navbar">
+          <Sidebar opened={navOpened} toggle={toggleNav} />
         </AppShell.Navbar>
 
         <AppShell.Main className="app-main">
@@ -111,16 +112,16 @@ export default function App() {
 
             {showPreferences && (
               <section className="inline-preferences">
-                <Aside {...preferenceProps} />
+                <PreferencesPanel {...preferenceProps} />
               </section>
             )}
           </div>
         </AppShell.Main>
 
-        <AppShell.Aside p="md" bd={0} bg="#F2F5F8">
+        <AppShell.Aside p="md" bd={0} bg="#F2F5F8" className="app-aside">
           {showPreferences && (
             <div className="aside-content">
-              <Aside {...preferenceProps} />
+              <PreferencesPanel {...preferenceProps} />
             </div>
           )}
         </AppShell.Aside>

@@ -7,20 +7,19 @@ body,
   padding: 0;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-/* Main content */
+/* Main layout */
 
 .app-main {
   min-width: 0;
-  min-height: 100dvh;
 }
 
 .page-layout {
@@ -33,8 +32,8 @@ body {
 /* Navigation */
 
 .sidebar-card {
-  height: 100%;
   min-height: 0;
+  height: 100%;
 }
 
 .mobile-header {
@@ -70,7 +69,8 @@ body {
   position: relative;
   width: 100%;
   min-width: 0;
-  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
 }
 
 .explore-map > * {
@@ -81,10 +81,9 @@ body {
 /* Preferences */
 
 .aside-content {
-  height: 100%;
-  min-height: 0;
-  overflow-y: auto;
+  min-width: 0;
   overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .inline-preferences {
@@ -92,15 +91,72 @@ body {
   min-width: 0;
 }
 
+/* Desktop */
+
+@media (min-width: 1200px) {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .app-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-navbar,
+  .app-aside {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-main {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .page-layout {
+    height: 100%;
+    min-height: 0;
+    gap: 0;
+  }
+
+  .explore-map {
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  .sidebar-card {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .aside-content {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+
 /* Tablet */
 
-@media (max-width: 1199px) {
+@media (min-width: 900px) and (max-width: 1199px) {
   .inline-preferences {
     display: block;
   }
 
   .explore-map {
+    height: auto;
     aspect-ratio: 16 / 10;
+  }
+
+  .sidebar-card {
+    height: 100%;
   }
 }
 
@@ -123,8 +179,17 @@ body {
     min-height: 0;
   }
 
+  .inline-preferences {
+    display: block;
+  }
+
   .explore-map {
+    height: auto;
     aspect-ratio: 4 / 5;
+  }
+
+  .sidebar-card {
+    height: auto;
   }
 }
 

@@ -4,7 +4,7 @@ import { CityIcon, ListNumbersIcon, MapPinAreaIcon, ScalesIcon } from '@phosphor
 
 import { NavLink } from 'react-router';
 import routes from '../../routes/routes';
-import NavEntry from '../common/entries/NavEntry';
+import NavEntry from './NavItem';
 
 export default function Nav({ opened, toggle, mobile = false, onNavigate }) {
   return (

@@ -6,7 +6,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 import routes from '../../routes/routes';
 import { defaultPreferences } from '../../utils/ranking';
 
-import Nav from './Nav';
+import Nav from './Sidebar';
 import Aside from '../preferences/PreferencesPanel';
 import ExplorePage from '../../pages/ExplorePage';
 import RankingPage from '../../pages/RankingPage';

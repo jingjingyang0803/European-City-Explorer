@@ -1,6 +1,9 @@
-import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps';
+import { useState } from 'react';
+import { ActionIcon, Card, Stack, Tooltip } from '@mantine/core';
+import { CursorIcon, PlusIcon, MinusIcon } from '@phosphor-icons/react';
 
-import { Card } from '@mantine/core';
+import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from 'react-simple-maps';
+
 import geography from '../../assets/geography.json';
 import cities from '../../utils/cities';
 import { calculateScore } from '../../utils/ranking';
@@ -12,45 +15,152 @@ const COLOR_COUNTRY_BACKGROUND = '#b1cdb0';
 const COLOR_COUNTRY_BORDER = '#FFFFFF';
 const COLOR_OCEAN = '#a0c4d8';
 
+const DEFAULT_POSITION = [12, 54];
+const DEFAULT_ZOOM = 1;
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 5;
+const ZOOM_STEP = 0.5;
+
 export default function Map({ appliedPreferences }) {
+  const [position, setPosition] = useState({
+    coordinates: DEFAULT_POSITION,
+    zoom: DEFAULT_ZOOM,
+  });
+
+  function handleZoomIn() {
+    setPosition((current) => ({
+      ...current,
+      zoom: Math.min(current.zoom + ZOOM_STEP, MAX_ZOOM),
+    }));
+  }
+
+  function handleZoomOut() {
+    setPosition((current) => ({
+      ...current,
+      zoom: Math.max(current.zoom - ZOOM_STEP, MIN_ZOOM),
+    }));
+  }
+
+  function handleReset() {
+    setPosition({
+      coordinates: [...DEFAULT_POSITION],
+      zoom: DEFAULT_ZOOM,
+    });
+  }
+
   return (
-    <Card h="100%" p={0} style={{ overflow: 'hidden' }}>
+    <Card
+      h="100%"
+      p={0}
+      style={{
+        position: 'relative',
+        overflow: 'hidden',
+      }}
+    >
       <Legend />
 
       <ComposableMap
         projection="geoAzimuthalEqualArea"
-        preserveAspectRatio="xMidYMid slice"
         projectionConfig={{
           rotate: [-12, -54, 0],
           scale: 950,
         }}
         style={{
+          display: 'block',
           width: '100%',
           height: '100%',
           background: COLOR_OCEAN,
-          display: 'block',
         }}
       >
-        <Geographies geography={geography}>
-          {({ geographies }) =>
-            geographies.map((geo) => (
-              <Geography
-                key={geo.rsmKey}
-                geography={geo}
-                fill={COLOR_COUNTRY_BACKGROUND}
-                stroke={COLOR_COUNTRY_BORDER}
-                strokeWidth={0.4}
-              />
-            ))
-          }
-        </Geographies>
+        <ZoomableGroup
+          center={position.coordinates}
+          zoom={position.zoom}
+          minZoom={MIN_ZOOM}
+          maxZoom={MAX_ZOOM}
+          onMoveEnd={setPosition}
+        >
+          <Geographies geography={geography}>
+            {({ geographies }) =>
+              geographies.map((geo) => (
+                <Geography
+                  key={geo.rsmKey}
+                  geography={geo}
+                  fill={COLOR_COUNTRY_BACKGROUND}
+                  stroke={COLOR_COUNTRY_BORDER}
+                  strokeWidth={0.4}
+                  style={{
+                    default: { outline: 'none' },
+                    hover: { outline: 'none' },
+                    pressed: { outline: 'none' },
+                  }}
+                />
+              ))
+            }
+          </Geographies>
 
-        {cities.map((city) => (
-          <Marker key={city.name} coordinates={city.coordinates}>
-            <CapitalEntry capital={city} overallScore={calculateScore(city, appliedPreferences)} />
-          </Marker>
-        ))}
+          {cities.map((city) => (
+            <Marker key={city.name} coordinates={city.coordinates}>
+              <CapitalEntry
+                capital={city}
+                overallScore={calculateScore(city, appliedPreferences)}
+              />
+            </Marker>
+          ))}
+        </ZoomableGroup>
       </ComposableMap>
+
+      <Stack
+        gap="xs"
+        style={{
+          position: 'absolute',
+          right: 16,
+          bottom: 16,
+          zIndex: 10,
+        }}
+      >
+        <Tooltip label="Reset map view" position="left">
+          <ActionIcon
+            size={44}
+            radius="xl"
+            color="dark"
+            variant="white"
+            onClick={handleReset}
+            aria-label="Reset map view"
+          >
+            <CursorIcon size={24} weight="fill" />
+          </ActionIcon>
+        </Tooltip>
+
+        <Stack gap={1}>
+          <Tooltip label="Zoom in" position="left">
+            <ActionIcon
+              size={44}
+              radius="xl"
+              color="dark"
+              variant="white"
+              onClick={handleZoomIn}
+              disabled={position.zoom >= MAX_ZOOM}
+              aria-label="Zoom in"
+            >
+              <PlusIcon size={24} weight="bold" />
+            </ActionIcon>
+          </Tooltip>
+
+          <Tooltip label="Zoom out" position="left">
+            <ActionIcon
+              size={44}
+              radius="xl"
+              color="dark"
+              variant="white"
+              onClick={handleZoomOut}
+              disabled={position.zoom <= MIN_ZOOM}
+              aria-label="Zoom out"
+            >
+              <MinusIcon size={24} weight="bold" />
+            </ActionIcon>
+          </Tooltip>
+        </Stack>
+      </Stack>
     </Card>
   );
 }

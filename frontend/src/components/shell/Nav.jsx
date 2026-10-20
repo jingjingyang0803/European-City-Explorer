@@ -1,37 +1,61 @@
-import { ActionIcon, Burger, Card, Divider, Group, Stack, Title, Transition } from '@mantine/core';
+import { ActionIcon, Burger, Card, Divider, Group, Stack, Text, Tooltip } from '@mantine/core';
+
 import { CityIcon, ListNumbersIcon, MapPinAreaIcon, ScalesIcon } from '@phosphor-icons/react';
+
+import { NavLink } from 'react-router';
 import routes from '../../utils/routes';
 import NavEntry from '../common/entries/NavEntry';
-import { NavLink } from 'react-router';
 
-export default function Nav({ opened, toggle }) {
+export default function Nav({ opened, toggle, mobile = false, onNavigate }) {
   return (
-    <Card h="100%" p="md">
-      <Stack justify="space-between" h="100%">
-        <Stack>
-          <NavLink to={routes.home} style={{ textDecoration: 'none', color: 'inherit' }}>
-            <Group h={64} wrap="nowrap" padding="xs">
-              <ActionIcon size="input-md" variant="transparent" color="blue">
-                <CityIcon size={96} />
+    <Card p="md" radius="md" className="sidebar-card">
+      <Stack justify="space-between" h="100%" gap="lg">
+        <Stack gap="md">
+          <NavLink
+            to={routes.home}
+            onClick={onNavigate}
+            style={{
+              textDecoration: 'none',
+              color: 'inherit',
+            }}
+          >
+            <Group wrap="nowrap" align="center" gap="sm">
+              <ActionIcon
+                size="lg"
+                variant="transparent"
+                color="blue"
+                component="span"
+                style={{ flexShrink: 0 }}
+              >
+                <CityIcon size={32} />
               </ActionIcon>
-              <Transition mounted={opened} transition="fade" duration={200} timingFunction="ease">
-                {(styles) => (
-                  <Title order={3} lineClamp={2} style={{ ...styles }}>
-                    European City Explorer
-                  </Title>
-                )}
-              </Transition>
+
+              {opened && (
+                <Text
+                  fw={700}
+                  size="lg"
+                  lh={1.2}
+                  style={{
+                    whiteSpace: 'normal',
+                    overflowWrap: 'break-word',
+                    minWidth: 0,
+                  }}
+                >
+                  European City Explorer
+                </Text>
+              )}
             </Group>
           </NavLink>
 
           <Divider />
 
-          <Stack>
+          <Stack gap="sm">
             <NavEntry
               icon={MapPinAreaIcon}
               route={routes.home}
               collapsed={!opened}
               label="Explore Map"
+              onClick={onNavigate}
             />
 
             <NavEntry
@@ -39,6 +63,7 @@ export default function Nav({ opened, toggle }) {
               route={routes.ranking}
               collapsed={!opened}
               label="Ranking"
+              onClick={onNavigate}
             />
 
             <NavEntry
@@ -46,11 +71,20 @@ export default function Nav({ opened, toggle }) {
               route={routes.comparison}
               collapsed={!opened}
               label="Comparison"
+              onClick={onNavigate}
             />
           </Stack>
         </Stack>
 
-        <Burger opened={opened} onClick={toggle} lineSize={2} size={32} />
+        {!mobile && (
+          <Tooltip label={opened ? 'Collapse navigation' : 'Expand navigation'} position="right">
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              aria-label={opened ? 'Collapse navigation' : 'Expand navigation'}
+            />
+          </Tooltip>
+        )}
       </Stack>
     </Card>
   );

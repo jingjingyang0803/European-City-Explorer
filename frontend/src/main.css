@@ -1,22 +1,135 @@
-/* reset styling */
 html,
 body,
 #root {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   margin: 0;
   padding: 0;
 }
 
 body {
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* disable outlines when interacting with map */
+/* Main content */
+
+.app-main {
+  min-width: 0;
+  min-height: 100dvh;
+}
+
+.page-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Navigation */
+
+.sidebar-card {
+  height: 100%;
+  min-height: 0;
+}
+
+.mobile-header {
+  display: none;
+}
+
+.mobile-nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mobile-nav-links a {
+  padding: 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.mobile-nav-links a:hover {
+  background: #e9f2ff;
+}
+
+.mobile-nav-links a.active {
+  background: #dbeafe;
+  color: #1864ab;
+  font-weight: 600;
+}
+
+/* Map */
+
+.explore-map {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.explore-map > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* Preferences */
+
+.aside-content {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.inline-preferences {
+  display: none;
+  min-width: 0;
+}
+
+/* Tablet */
+
+@media (max-width: 1199px) {
+  .inline-preferences {
+    display: block;
+  }
+
+  .explore-map {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 899px) {
+  .mobile-header {
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    padding: 12px 16px;
+    background: white;
+    border-bottom: 1px solid #e9ecef;
+  }
+
+  .app-main {
+    min-height: 0;
+  }
+
+  .explore-map {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* Map focus */
+
 .rsm-geography,
 .rsm-geography:focus,
 .rsm-geography:focus-visible,

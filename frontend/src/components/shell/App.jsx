@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AppShell, Burger, Drawer, Group, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 
 import routes from '../../utils/routes';
 import { defaultPreferences } from '../../utils/ranking';
@@ -17,9 +17,10 @@ import '@mantine/core/styles.css';
 export default function App() {
   const [navOpened, { toggle: toggleNav }] = useDisclosure(true);
   const [mobileOpened, mobileMenu] = useDisclosure(false);
+
   const location = useLocation();
 
-  const isExplorePage = location.pathname === routes.home;
+  const showPreferences = location.pathname === routes.home || location.pathname === routes.ranking;
 
   const [preferences, setPreferences] = useState({
     ...defaultPreferences,
@@ -80,7 +81,7 @@ export default function App() {
           breakpoint: '75em',
           collapsed: {
             mobile: true,
-            desktop: !isExplorePage,
+            desktop: !showPreferences,
           },
         }}
         padding="md"
@@ -97,15 +98,18 @@ export default function App() {
                 path={routes.home}
                 element={<ExplorePage appliedPreferences={appliedPreferences} />}
               />
+
               <Route
                 path={routes.ranking}
                 element={<RankingPage appliedPreferences={appliedPreferences} />}
               />
+
               <Route path={routes.comparison} element={<ComparisonPage />} />
+
               <Route path="*" element={<Navigate to={routes.home} replace />} />
             </Routes>
 
-            {isExplorePage && (
+            {showPreferences && (
               <section className="inline-preferences">
                 <Aside {...preferenceProps} />
               </section>
@@ -114,7 +118,7 @@ export default function App() {
         </AppShell.Main>
 
         <AppShell.Aside p="md" bd={0} bg="#F2F5F8">
-          {isExplorePage && (
+          {showPreferences && (
             <div className="aside-content">
               <Aside {...preferenceProps} />
             </div>

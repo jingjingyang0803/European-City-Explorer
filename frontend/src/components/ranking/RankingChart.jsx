@@ -1,0 +1,61 @@
+import { Box, Group, Stack, Text, Tooltip } from '@mantine/core';
+import { scoreColor } from '../../utils/scoring';
+
+export default function RankingChart({ cities }) {
+  return (
+    <Stack gap="md">
+      {cities.map((city, index) => {
+        const score = city.rankingScore;
+
+        return (
+          <Box key={`${city.country}-${city.name}`}>
+            <Group justify="space-between" mb={6} gap="sm">
+              <Group gap="sm" wrap="nowrap">
+                <Text size="sm" c="dimmed" w={28} ta="right">
+                  {index + 1}.
+                </Text>
+
+                <Text size="lg">{city.flag}</Text>
+
+                <Box>
+                  <Text fw={600} size="sm">
+                    {city.name}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    {city.country}
+                  </Text>
+                </Box>
+              </Group>
+
+              <Text fw={700} size="sm">
+                {score}
+              </Text>
+            </Group>
+
+            <Tooltip label={`${city.name}: ${score}/100`}>
+              <Box
+                ml={38}
+                h={12}
+                bg="gray.2"
+                style={{
+                  borderRadius: 6,
+                  overflow: 'hidden',
+                }}
+              >
+                <Box
+                  h="100%"
+                  w={`${Math.max(0, Math.min(100, score))}%`}
+                  style={{
+                    backgroundColor: scoreColor(score),
+                    borderRadius: 6,
+                    transition: 'width 200ms ease',
+                  }}
+                />
+              </Box>
+            </Tooltip>
+          </Box>
+        );
+      })}
+    </Stack>
+  );
+}

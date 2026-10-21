@@ -1,9 +1,12 @@
-import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
+import { Badge, Divider, HoverCard, Text, Stack, Group, Image } from '@mantine/core';
 
 import { scoreColor } from '../../utils/scoring';
 import categories from '../../data/categories';
+import cityImages from '../../data/cityImages';
 
 export default function CityMarker({ capital, overallScore }) {
+  const image = cityImages[capital.name];
+
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>
@@ -16,6 +19,15 @@ export default function CityMarker({ capital, overallScore }) {
       </HoverCard.Target>
 
       <HoverCard.Dropdown p={0} w={180}>
+        {image?.src && (
+          <Image
+            src={image.src}
+            h={85}
+            fit="cover"
+            alt={`View of ${capital.name}`}
+            loading="lazy"
+          />
+        )}
         <Stack gap={7} p="xs">
           <Group justify="space-between" align="center" wrap="nowrap" gap={4}>
             <div style={{ minWidth: 0 }}>

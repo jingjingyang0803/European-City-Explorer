@@ -24,18 +24,18 @@ export default function RankingPage({ appliedPreferences }) {
   const selectedLabel = options.find((option) => option.value === category)?.label;
 
   return (
-    <Stack gap="lg" p={{ base: 'xs', sm: 'md' }}>
-      <Stack gap={4}>
-        <Title order={2}>City Rankings</Title>
-
-        <Text size="sm" c="dimmed">
-          Rank European cities based on your priorities. Adjust the category weights to explore how
-          your preferences affect the rankings.
-        </Text>
-      </Stack>
-
+    <Stack p={{ base: 'xs', sm: 'md' }}>
       <Card withBorder radius="md" p={{ base: 'md', sm: 'xl' }}>
         <Stack gap="xl">
+          <Stack gap={4}>
+            <Title order={2}>City Rankings</Title>
+
+            <Text size="sm" c="dimmed">
+              Rank European cities based on your priorities. Adjust the category weights to explore
+              how your preferences affect the rankings.
+            </Text>
+          </Stack>
+
           <Select
             label="Rank cities by"
             data={options}

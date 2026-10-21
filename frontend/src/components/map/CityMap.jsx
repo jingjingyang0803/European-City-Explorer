@@ -77,6 +77,10 @@ export default function Map({ appliedPreferences }) {
           zoom={position.zoom}
           minZoom={MIN_ZOOM}
           maxZoom={MAX_ZOOM}
+          translateExtent={[
+            [-30, -30],
+            [830, 630],
+          ]}
           onMoveEnd={setPosition}
         >
           <Geographies geography={geography}>

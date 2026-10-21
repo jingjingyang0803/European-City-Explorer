@@ -92,7 +92,9 @@ export default function AppLayout() {
           <Sidebar opened={navOpened} toggle={toggleNav} />
         </AppShell.Navbar>
 
-        <AppShell.Main className="app-main">
+        <AppShell.Main
+          className={`app-main ${location.pathname === routes.home ? 'map-main' : 'scroll-main'}`}
+        >
           <div className="page-layout">
             <Routes>
               <Route

@@ -1,7 +1,7 @@
 import { ActionIcon, Group, Text, Tooltip } from '@mantine/core';
 import { NavLink, useLocation } from 'react-router';
 
-export default function NavEntry({ icon: Icon, route, collapsed, label, onClick }) {
+export default function NavItem({ icon: Icon, route, collapsed, label, onClick }) {
   const location = useLocation();
 
   return (

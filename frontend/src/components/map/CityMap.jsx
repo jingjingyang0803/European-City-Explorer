@@ -8,8 +8,8 @@ import geography from '../../assets/geography.json';
 import cities from '../../data/cities';
 import { calculateScore } from '../../utils/ranking';
 
-import CapitalEntry from './CityMarker';
-import Legend from './MapLegend';
+import CityMarker from './CityMarker';
+import MapLegend from './MapLegend';
 
 const COLOR_COUNTRY_BACKGROUND = '#b1cdb0';
 const COLOR_COUNTRY_BORDER = '#FFFFFF';
@@ -21,7 +21,7 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 5;
 const ZOOM_STEP = 0.5;
 
-export default function Map({ appliedPreferences }) {
+export default function CityMap({ appliedPreferences }) {
   const [position, setPosition] = useState({
     coordinates: DEFAULT_POSITION,
     zoom: DEFAULT_ZOOM,
@@ -57,7 +57,7 @@ export default function Map({ appliedPreferences }) {
         overflow: 'hidden',
       }}
     >
-      <Legend />
+      <MapLegend />
 
       <ComposableMap
         projection="geoAzimuthalEqualArea"
@@ -104,10 +104,7 @@ export default function Map({ appliedPreferences }) {
 
           {cities.map((city) => (
             <Marker key={city.name} coordinates={city.coordinates}>
-              <CapitalEntry
-                capital={city}
-                overallScore={calculateScore(city, appliedPreferences)}
-              />
+              <CityMarker capital={city} overallScore={calculateScore(city, appliedPreferences)} />
             </Marker>
           ))}
         </ZoomableGroup>

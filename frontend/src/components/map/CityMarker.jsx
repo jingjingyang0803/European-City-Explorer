@@ -3,7 +3,7 @@ import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
 import { scoreColor } from '../../utils/scoring';
 import categories from '../../data/categories';
 
-export default function CapitalEntry({ capital, overallScore }) {
+export default function CityMarker({ capital, overallScore }) {
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>

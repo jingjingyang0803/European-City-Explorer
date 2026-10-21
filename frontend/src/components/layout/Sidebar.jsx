@@ -4,9 +4,9 @@ import { CityIcon, ListNumbersIcon, MapPinAreaIcon, ScalesIcon } from '@phosphor
 
 import { NavLink } from 'react-router';
 import routes from '../../routes/routes';
-import NavEntry from './NavItem';
+import NavItem from './NavItem';
 
-export default function Nav({ opened, toggle, mobile = false, onNavigate }) {
+export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) {
   return (
     <Card p="sm" radius="md" className="sidebar-card">
       <Stack justify="space-between" h="100%" gap="lg">
@@ -50,7 +50,7 @@ export default function Nav({ opened, toggle, mobile = false, onNavigate }) {
           <Divider />
 
           <Stack gap="sm">
-            <NavEntry
+            <NavItem
               icon={MapPinAreaIcon}
               route={routes.home}
               collapsed={!opened}
@@ -58,7 +58,7 @@ export default function Nav({ opened, toggle, mobile = false, onNavigate }) {
               onClick={onNavigate}
             />
 
-            <NavEntry
+            <NavItem
               icon={ListNumbersIcon}
               route={routes.ranking}
               collapsed={!opened}
@@ -66,7 +66,7 @@ export default function Nav({ opened, toggle, mobile = false, onNavigate }) {
               onClick={onNavigate}
             />
 
-            <NavEntry
+            <NavItem
               icon={ScalesIcon}
               route={routes.comparison}
               collapsed={!opened}

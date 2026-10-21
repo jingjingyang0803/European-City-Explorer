@@ -1,7 +1,7 @@
 import { Box, Card, Group, Stack, Text } from '@mantine/core';
 import { COLOR_STOPS } from '../../utils/scoring';
 
-export default function Legend() {
+export default function MapLegend() {
   const gradient = `linear-gradient(to right, ${COLOR_STOPS.map(
     ({ score, color }) => `${color} ${score}%`
   ).join(', ')})`;

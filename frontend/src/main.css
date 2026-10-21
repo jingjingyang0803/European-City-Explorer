@@ -151,6 +151,17 @@ body {
     overflow-y: auto;
     overflow-x: hidden;
   }
+
+  .aside-content > .mantine-Stack-root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: auto;
+  }
+
+  .aside-content > .mantine-Stack-root > * {
+    flex-shrink: 0;
+  }
 }
 
 /* Tablet and Mobile */

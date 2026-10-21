@@ -3,19 +3,21 @@ import { scoreColor } from '../../utils/scoring';
 
 export default function RankingChart({ cities }) {
   return (
-    <Stack gap="md">
+    <Stack gap="xs">
       {cities.map((city, index) => {
         const score = city.rankingScore;
 
         return (
           <Box key={`${city.country}-${city.name}`}>
-            <Group justify="space-between" mb={6} gap="sm">
-              <Group gap="sm" wrap="nowrap">
+            <Group justify="space-between" mb={4} gap="xs">
+              <Group gap="xs" wrap="nowrap">
                 <Text size="sm" c="dimmed" w={28} ta="right">
                   {index + 1}.
                 </Text>
 
-                <Text size="lg">{city.flag}</Text>
+                <Text size="32px" lh={1}>
+                  {city.flag}
+                </Text>
 
                 <Box>
                   <Text fw={600} size="sm">
@@ -35,7 +37,7 @@ export default function RankingChart({ cities }) {
             <Tooltip label={`${city.name}: ${score}/100`}>
               <Box
                 ml={38}
-                h={12}
+                h={8}
                 bg="gray.2"
                 style={{
                   borderRadius: 6,

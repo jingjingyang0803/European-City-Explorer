@@ -25,21 +25,20 @@ export default function RankingPage({ appliedPreferences }) {
 
   return (
     <Stack w="100%" miw={0}>
-      <Card withBorder radius="md" p={{ base: 'md', sm: 'xl' }} w="100%">
-        <Stack gap="xl">
+      <Card withBorder radius="md" p={{ base: 'md', sm: 'md' }} w="100%">
+        <Stack gap="sm">
           <Stack gap={4}>
             <Title order={2}>City Rankings</Title>
-
             <Text size="sm" c="dimmed">
               Discover how European cities compare based on what matters most to you.
             </Text>
           </Stack>
 
-          <Group justify="space-between" align="center" wrap="wrap">
+          <Group justify="space-between" align="center" wrap="wrap" gap="md">
             <Stack gap={4}>
               <Title order={3}>{category === 'overall' ? 'Overall Score' : selectedLabel}</Title>
               <Text size="sm" c="dimmed">
-                {rankedCities.length} ranked · Scores out of 100
+                {rankedCities.length} cities · Scores out of 100
               </Text>
             </Stack>
 
@@ -48,7 +47,7 @@ export default function RankingPage({ appliedPreferences }) {
               data={options}
               value={category}
               onChange={(value) => setCategory(value || 'overall')}
-              w={280}
+              w={{ base: '100%', sm: 240 }}
               allowDeselect={false}
             />
           </Group>

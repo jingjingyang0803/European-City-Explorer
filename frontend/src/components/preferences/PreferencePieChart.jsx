@@ -43,7 +43,7 @@ export default function PreferencePieChart({ preferences }) {
           .map((segment) => `${segment.label}: ${segment.percentage.toFixed(1)}%`)
           .join(', ')}
         style={{
-          width: 'min(100%, 220px)',
+          width: 'min(100%, 160px)',
           aspectRatio: '1',
           marginInline: 'auto',
           borderRadius: '50%',

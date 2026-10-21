@@ -7,7 +7,7 @@ export default function Aside({ preferences, onPreferenceChange, onApply }) {
   return (
     <Stack gap="md">
       <Card p="md" radius="md">
-        <Stack gap="lg">
+        <Stack gap="sm">
           <Stack gap={4}>
             <Title order={3}>City Preferences</Title>
             <Text size="sm" c="dimmed">
@@ -15,7 +15,7 @@ export default function Aside({ preferences, onPreferenceChange, onApply }) {
             </Text>
           </Stack>
 
-          <Stack gap="md">
+          <Stack gap="sm">
             {Object.entries(categories).map(([key, category]) => (
               <CategoryEntry
                 key={key}

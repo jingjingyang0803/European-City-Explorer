@@ -15,7 +15,7 @@ export default function Aside({ preferences, onPreferenceChange, onApply }) {
             </Text>
           </Stack>
 
-          <Stack gap="xl">
+          <Stack gap="md">
             {Object.entries(categories).map(([key, category]) => (
               <CategoryEntry
                 key={key}

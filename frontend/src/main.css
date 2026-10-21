@@ -153,13 +153,24 @@ body {
   }
 }
 
-/* Tablet */
+/* Tablet and Mobile */
 
-@media (min-width: 900px) and (max-width: 1199px) {
+@media (max-width: 1199px) {
   .inline-preferences {
     display: block;
   }
 
+  .inline-preferences > .mantine-Stack-root {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 16px;
+  }
+}
+
+/* Tablet */
+
+@media (min-width: 900px) and (max-width: 1199px) {
   .explore-map {
     height: auto;
     aspect-ratio: 16 / 10;
@@ -189,10 +200,6 @@ body {
     min-height: 0;
   }
 
-  .inline-preferences {
-    display: block;
-  }
-
   .explore-map {
     height: auto;
     aspect-ratio: 4 / 5;
@@ -200,6 +207,14 @@ body {
 
   .sidebar-card {
     height: auto;
+  }
+}
+
+/* Small Mobile */
+
+@media (max-width: 600px) {
+  .inline-preferences > .mantine-Stack-root {
+    grid-template-columns: 1fr;
   }
 }
 

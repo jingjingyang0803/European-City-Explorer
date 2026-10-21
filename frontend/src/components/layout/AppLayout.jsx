@@ -96,6 +96,12 @@ export default function AppLayout() {
           className={`app-main ${location.pathname === routes.home ? 'map-main' : 'scroll-main'}`}
         >
           <div className="page-layout">
+            {showPreferences && (
+              <section className="inline-preferences">
+                <PreferencesPanel {...preferenceProps} />
+              </section>
+            )}
+
             <Routes>
               <Route
                 path={routes.home}
@@ -111,12 +117,6 @@ export default function AppLayout() {
 
               <Route path="*" element={<Navigate to={routes.home} replace />} />
             </Routes>
-
-            {showPreferences && (
-              <section className="inline-preferences">
-                <PreferencesPanel {...preferenceProps} />
-              </section>
-            )}
           </div>
         </AppShell.Main>
 

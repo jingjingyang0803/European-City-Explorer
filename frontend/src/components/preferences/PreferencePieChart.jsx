@@ -1,8 +1,7 @@
-import { Box, Group, Stack, Text, Title, useMantineTheme } from '@mantine/core';
+import { Box, Group, Stack, Text, Title } from '@mantine/core';
 import categories from '../../data/categories';
 
 export default function PreferencePieChart({ preferences }) {
-  const theme = useMantineTheme();
   const entries = Object.entries(categories);
 
   const total = entries.reduce((sum, [key]) => sum + preferences[key], 0);
@@ -18,7 +17,7 @@ export default function PreferencePieChart({ preferences }) {
     return {
       key,
       label: category.label,
-      color: theme.colors[category.color][6],
+      color: category.color,
       percentage,
       start,
       end: currentPercentage,

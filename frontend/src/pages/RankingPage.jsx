@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, Select, Stack, Text, Title } from '@mantine/core';
+import { Card, Select, Stack, Text, Title, Group } from '@mantine/core';
 
 import categories from '../data/categories';
 import { getRanking } from '../utils/ranking';
@@ -24,34 +24,34 @@ export default function RankingPage({ appliedPreferences }) {
   const selectedLabel = options.find((option) => option.value === category)?.label;
 
   return (
-    <Stack p={{ base: 'xs', sm: 'md' }}>
-      <Card withBorder radius="md" p={{ base: 'md', sm: 'xl' }}>
+    <Stack w="100%" miw={0}>
+      <Card withBorder radius="md" p={{ base: 'md', sm: 'xl' }} w="100%">
         <Stack gap="xl">
           <Stack gap={4}>
             <Title order={2}>City Rankings</Title>
 
             <Text size="sm" c="dimmed">
-              Rank European cities based on your priorities. Adjust the category weights to explore
-              how your preferences affect the rankings.
+              Discover how European cities compare based on what matters most to you.
             </Text>
           </Stack>
 
-          <Select
-            label="Rank cities by"
-            data={options}
-            value={category}
-            onChange={(value) => setCategory(value || 'overall')}
-            maw={320}
-            allowDeselect={false}
-          />
+          <Group justify="space-between" align="center" wrap="wrap">
+            <Stack gap={4}>
+              <Title order={3}>{category === 'overall' ? 'Overall Score' : selectedLabel}</Title>
+              <Text size="sm" c="dimmed">
+                {rankedCities.length} ranked · Scores out of 100
+              </Text>
+            </Stack>
 
-          <Stack gap={4}>
-            <Title order={3}>{selectedLabel} Ranking</Title>
-
-            <Text size="sm" c="dimmed">
-              {rankedCities.length} cities · Scores from 0 to 100
-            </Text>
-          </Stack>
+            <Select
+              label="Category"
+              data={options}
+              value={category}
+              onChange={(value) => setCategory(value || 'overall')}
+              w={280}
+              allowDeselect={false}
+            />
+          </Group>
 
           <RankingChart cities={rankedCities} />
         </Stack>

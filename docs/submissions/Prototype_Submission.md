@@ -235,9 +235,9 @@ As already mentioned in the third section, missing data must not break the resul
 | Member | Completed contributions | Future contributions |
 |---|---|---|
 | Daniel Albu | <ul><li>Topic suggestions and agreement</li><li>API research</li><li>Extensive suggestion on backend composition</li><li>Backend structure discussion and agreement</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
-| Jan Felix Fuchs | <ul><li>Topic suggestions and agreement</li><li>Repository setup and first frontend implementation</li><li>Brief suggestion on backend composition</li><li>Merging both backend compositions</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
+| Jan Felix Fuchs | <ul><li>Topic suggestions and agreement</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li></li><li>Brief suggestion on backend composition</li><li>Merging both backend compositions</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
 | Jingjing Yang | <ul><li>Topic suggestions and agreement</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
-| Miquel Agudo Juan | <ul><li>Topic suggestions and agreement</li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
+| Miquel Agudo Juan | <ul><li>Topic suggestions and agreement</li><li>Contribution to prototype design in Figma</li></li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
 
 Documentation, code review and testing are shared. Responsibilities may change throughout the project but will be document.
 
@@ -261,7 +261,8 @@ Documentation, code review and testing are shared. Responsibilities may change t
 
 ## 8. Use of AI tools
 
-**[TBD: fill use of AI tools contributions]**
-| Area | Tool | How it was used | Member |
-| --------- | --------- | --------------- | --------- |
-| **[TBD]** | **[TBD]** | **[TBD]** | **[TBD]** |
+**[TBD: fill in AI tool usage by other members]**
+
+| Area                 | Tool            | How it was used                    | Member        |
+| -------------------- | --------------- | ---------------------------------- | ------------- |
+| Frontend development | ChatGPT 6 (Web) | Assisted with React implementation | Jingjing Yang |

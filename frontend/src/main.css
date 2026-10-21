@@ -1,5 +1,5 @@
-html,
-body,
+/* Global variables */
+
 :root {
   --app-heading: #1e293b;
   --app-text: #252b35;
@@ -7,9 +7,27 @@ body,
   --mantine-color-dimmed: #6b7785;
 }
 
+/* Base */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
 body {
   color: var(--app-text);
+  overflow-x: hidden;
+  overflow-y: auto;
 }
+
+/* Mantine overrides */
 
 .mantine-Title-root {
   color: var(--app-heading);
@@ -17,22 +35,6 @@ body {
 
 .mantine-Text-root[data-dimmed] {
   color: var(--app-muted);
-}
-
-#root {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  overflow-x: hidden;
-  overflow-y: auto;
 }
 
 /* Main layout */
@@ -158,11 +160,6 @@ body {
     height: 100%;
     min-height: 0;
     aspect-ratio: auto;
-  }
-
-  .sidebar-card {
-    height: 100%;
-    min-height: 0;
   }
 
   .aside-content {

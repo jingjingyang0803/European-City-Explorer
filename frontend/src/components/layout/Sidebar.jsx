@@ -1,6 +1,11 @@
 import { ActionIcon, Burger, Card, Divider, Group, Stack, Text, Tooltip } from '@mantine/core';
-
-import { CityIcon, ListNumbersIcon, MapPinAreaIcon, ScalesIcon } from '@phosphor-icons/react';
+import {
+  CityIcon,
+  ListNumbersIcon,
+  MapPinAreaIcon,
+  ScalesIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 
 import { NavLink } from 'react-router';
 import routes from '../../routes/routes';
@@ -11,41 +16,58 @@ export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) 
     <Card p="sm" radius="md" className="sidebar-card">
       <Stack justify="space-between" h="100%" gap="lg">
         <Stack gap="md">
-          <NavLink
-            to={routes.home}
-            onClick={onNavigate}
-            style={{
-              textDecoration: 'none',
-              color: 'inherit',
-            }}
-          >
-            <Group wrap="nowrap" align="center" gap="sm" mih={52}>
+          <Group wrap="nowrap" align="center" justify="space-between" gap="xs">
+            <NavLink
+              to={routes.home}
+              onClick={onNavigate}
+              style={{
+                textDecoration: 'none',
+                color: 'inherit',
+                minWidth: 0,
+                flex: 1,
+              }}
+            >
+              <Group wrap="nowrap" align="center" gap="sm" mih={52}>
+                <ActionIcon
+                  size="input-md"
+                  variant="transparent"
+                  color="blue"
+                  component="span"
+                  style={{ flexShrink: 0 }}
+                >
+                  <CityIcon size={32} />
+                </ActionIcon>
+
+                {opened && (
+                  <Text
+                    fw={700}
+                    size="lg"
+                    lh={1.2}
+                    style={{
+                      whiteSpace: 'normal',
+                      overflowWrap: 'break-word',
+                      minWidth: 0,
+                    }}
+                  >
+                    European City Explorer
+                  </Text>
+                )}
+              </Group>
+            </NavLink>
+
+            {mobile && (
               <ActionIcon
-                size="input-md"
-                variant="transparent"
-                color="blue"
-                component="span"
+                variant="subtle"
+                color="gray"
+                size="lg"
+                onClick={onNavigate}
+                aria-label="Close navigation"
                 style={{ flexShrink: 0 }}
               >
-                <CityIcon size={32} />
+                <XIcon size={22} />
               </ActionIcon>
-
-              {opened && (
-                <Text
-                  fw={700}
-                  size="lg"
-                  lh={1.2}
-                  style={{
-                    whiteSpace: 'normal',
-                    overflowWrap: 'break-word',
-                    minWidth: 0,
-                  }}
-                >
-                  European City Explorer
-                </Text>
-              )}
-            </Group>
-          </NavLink>
+            )}
+          </Group>
 
           <Divider />
 

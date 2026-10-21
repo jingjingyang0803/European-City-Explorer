@@ -63,6 +63,7 @@ export default function AppLayout() {
       <Drawer
         opened={mobileOpened}
         onClose={mobileMenu.close}
+        withCloseButton={false}
         position="left"
         size="min(300px, 85vw)"
         padding="md"

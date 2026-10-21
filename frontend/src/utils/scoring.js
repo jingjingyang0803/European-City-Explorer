@@ -7,10 +7,13 @@ export const SCORE_STEPS = [
   { min: 20, color: '#b71c1c' },
 ];
 
-const COLOR_STOPS = [
-  { score: 0, color: '#2563EB' },
-  { score: 50, color: '#FACC15' },
-  { score: 100, color: '#DC2626' },
+export const COLOR_STOPS = [
+  { score: 0, color: '#C84C4C' },
+  { score: 20, color: '#E47756' },
+  { score: 40, color: '#E9A23B' },
+  { score: 60, color: '#E8CB65' },
+  { score: 80, color: '#74BD80' },
+  { score: 100, color: '#168A59' },
 ];
 
 function hexToRgb(hex) {
@@ -53,5 +56,3 @@ export function scoreColor(score) {
 
   return COLOR_STOPS[COLOR_STOPS.length - 1].color;
 }
-
-export { COLOR_STOPS };

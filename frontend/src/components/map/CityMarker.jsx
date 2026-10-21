@@ -9,8 +9,8 @@ export default function CapitalEntry({ capital, overallScore }) {
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>
         <g style={{ cursor: 'pointer' }}>
-          <circle r={8} fill={scoreColor(overallScore)} />
-          <text textAnchor="middle" dominantBaseline="central" fontSize={12}>
+          <circle r={10} fill={scoreColor(overallScore)} stroke="#FFFFFF" strokeWidth={1.2} />
+          <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
             {capital.flag}
           </text>
         </g>

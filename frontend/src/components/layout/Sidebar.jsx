@@ -8,7 +8,7 @@ import NavEntry from './NavItem';
 
 export default function Nav({ opened, toggle, mobile = false, onNavigate }) {
   return (
-    <Card p="md" radius="md" className="sidebar-card">
+    <Card p="sm" radius="md" className="sidebar-card">
       <Stack justify="space-between" h="100%" gap="lg">
         <Stack gap="md">
           <NavLink
@@ -19,9 +19,9 @@ export default function Nav({ opened, toggle, mobile = false, onNavigate }) {
               color: 'inherit',
             }}
           >
-            <Group wrap="nowrap" align="center" gap="sm">
+            <Group wrap="nowrap" align="center" gap="sm" mih={52}>
               <ActionIcon
-                size="lg"
+                size="input-md"
                 variant="transparent"
                 color="blue"
                 component="span"

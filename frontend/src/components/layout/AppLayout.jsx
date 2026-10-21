@@ -72,7 +72,7 @@ export default function AppLayout() {
 
       <AppShell
         navbar={{
-          width: navOpened ? 280 : 85,
+          width: navOpened ? 280 : 100,
           breakpoint: '56.25em',
           collapsed: { mobile: true },
         }}

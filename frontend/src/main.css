@@ -1,5 +1,24 @@
 html,
 body,
+:root {
+  --app-heading: #1e293b;
+  --app-text: #252b35;
+  --app-muted: #6b7785;
+  --mantine-color-dimmed: #6b7785;
+}
+
+body {
+  color: var(--app-text);
+}
+
+.mantine-Title-root {
+  color: var(--app-heading);
+}
+
+.mantine-Text-root[data-dimmed] {
+  color: var(--app-muted);
+}
+
 #root {
   width: 100%;
   min-height: 100%;
@@ -34,6 +53,7 @@ body {
 .sidebar-card {
   min-height: 0;
   height: 100%;
+  color: var(--app-text);
 }
 
 .mobile-header {

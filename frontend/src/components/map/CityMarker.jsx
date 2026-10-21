@@ -1,5 +1,4 @@
-import { Fragment } from 'react';
-import { Badge, Divider, Grid, HoverCard, Text } from '@mantine/core';
+import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
 
 import { scoreColor } from '../../utils/scoring';
 import categories from '../../data/categories';
@@ -16,36 +15,37 @@ export default function CapitalEntry({ capital, overallScore }) {
         </g>
       </HoverCard.Target>
 
-      <HoverCard.Dropdown p="xs" w={300}>
-        <Grid align="center" gap="xs">
-          <Grid.Col span={9}>
-            <Text fw={600}>{capital.name}</Text>
-            <Text size="xs">{capital.country}</Text>
-          </Grid.Col>
+      <HoverCard.Dropdown p={0} w={180}>
+        <Stack gap={7} p="xs">
+          <Group justify="space-between" align="center" wrap="nowrap" gap={4}>
+            <div style={{ minWidth: 0 }}>
+              <Text fw={600} size="sm" lh={1.2}>
+                {capital.name}
+              </Text>
+              <Text size="xs" c="dimmed" lh={1.2}>
+                {capital.country}
+              </Text>
+            </div>
 
-          <Grid.Col span={3} ta="right">
-            <Badge size="lg" variant="filled" color={scoreColor(overallScore)}>
+            <Badge size="md" color={scoreColor(overallScore)}>
               {overallScore}
             </Badge>
-          </Grid.Col>
+          </Group>
 
-          <Grid.Col span={12}>
-            <Divider />
-          </Grid.Col>
+          <Divider />
 
           {Object.entries(categories).map(([key, { label }]) => (
-            <Fragment key={key}>
-              <Grid.Col span={9}>
-                <Text>{label}</Text>
-              </Grid.Col>
-              <Grid.Col span={3} ta="right">
-                <Badge size="lg" variant="filled" color={scoreColor(capital.scores[key])}>
-                  {capital.scores[key]}
-                </Badge>
-              </Grid.Col>
-            </Fragment>
+            <Group key={key} justify="space-between" align="center" wrap="nowrap" gap={4}>
+              <Text size="xs" lh={1.3}>
+                {label}
+              </Text>
+
+              <Badge size="sm" color={scoreColor(capital.scores[key])} style={{ flexShrink: 0 }}>
+                {capital.scores[key]}
+              </Badge>
+            </Group>
           ))}
-        </Grid>
+        </Stack>
       </HoverCard.Dropdown>
     </HoverCard>
   );

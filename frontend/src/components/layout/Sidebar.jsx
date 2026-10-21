@@ -54,7 +54,7 @@ export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) 
               icon={MapPinAreaIcon}
               route={routes.home}
               collapsed={!opened}
-              label="Explore Map"
+              label="Explore Cities"
               onClick={onNavigate}
             />
 
@@ -62,7 +62,7 @@ export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) 
               icon={ListNumbersIcon}
               route={routes.ranking}
               collapsed={!opened}
-              label="Ranking"
+              label="Rankings"
               onClick={onNavigate}
             />
 
@@ -70,7 +70,7 @@ export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) 
               icon={ScalesIcon}
               route={routes.comparison}
               collapsed={!opened}
-              label="Comparison"
+              label="Compare Cities"
               onClick={onNavigate}
             />
           </Stack>

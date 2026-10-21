@@ -11,7 +11,7 @@ export default function RankingPage({ appliedPreferences }) {
   const options = [
     {
       value: 'overall',
-      label: 'Overall (weighted)',
+      label: 'Overall Score',
     },
     ...Object.entries(categories).map(([key, item]) => ({
       value: key,
@@ -30,7 +30,7 @@ export default function RankingPage({ appliedPreferences }) {
           <Stack gap={4}>
             <Title order={2}>City Rankings</Title>
             <Text size="sm" c="dimmed">
-              Discover how European cities compare based on what matters most to you.
+              See how European cities perform based on your preferences.
             </Text>
           </Stack>
 
@@ -43,7 +43,7 @@ export default function RankingPage({ appliedPreferences }) {
             </Stack>
 
             <Select
-              label="Category"
+              label="Metric"
               data={options}
               value={category}
               onChange={(value) => setCategory(value || 'overall')}

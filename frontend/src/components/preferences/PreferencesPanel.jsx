@@ -9,9 +9,9 @@ export default function Aside({ preferences, onPreferenceChange, onApply }) {
       <Card p="md" radius="md">
         <Stack gap="sm">
           <Stack gap={4}>
-            <Title order={3}>City Preferences</Title>
+            <Title order={3}>Your Preferences</Title>
             <Text size="sm" c="dimmed">
-              Adjust category weights to match your priorities.
+              Adjust how important each factor is to you.
             </Text>
           </Stack>
 
@@ -29,7 +29,7 @@ export default function Aside({ preferences, onPreferenceChange, onApply }) {
           </Stack>
 
           <Button fullWidth onClick={onApply}>
-            Apply preferences
+            Apply Changes
           </Button>
         </Stack>
       </Card>

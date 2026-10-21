@@ -33,7 +33,7 @@ export default function PreferencePieChart({ preferences }) {
       <div>
         <Title order={3}>Preference Distribution</Title>
         <Text size="sm" c="dimmed">
-          Percentage of total preference weight
+          Share of total weight
         </Text>
       </div>
 

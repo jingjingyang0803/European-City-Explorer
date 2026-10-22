@@ -4,11 +4,11 @@
 
 ## 1. Overview and use case
 
-City Explorer ranks European capitals according to each user's preferences, identifying the cities that best match their priorities. Users assign an importance rating from 1 to 5 to each predefined category, such as housing and the labour market. Based on these preferences, the application retrieves relevant data from external sources and calculates a score from 1 to 100 for each category, along with an overall score representing how well each city matches the user's priorities. The initial version covers approximately 20 European capitals and presents the results through an interactive map of Europe and a city ranking chart. 
+EU City Explorer ranks European capitals according to each user's preferences, identifying the cities that best match their priorities. Users assign an importance rating from 1 to 5 to each predefined category, such as housing and the labour market. Based on these preferences, the application retrieves relevant data from external sources and calculates a score from 1 to 100 for each category, along with an overall score representing how well each city matches the user's priorities. The initial version covers approximately 20 European capitals and presents the results through an interactive map of Europe and a city ranking chart. 
 
 ## 2. Prototype
 
-The group has created both, a Figma prototype and a first React implementation following this prototype. The backend is not implemented yet, which is why the React prototype currently works with local, static data and computes scores as simple weighted averages.
+The group has created both a Figma prototype and a first React implementation following this prototype. The backend is not implemented yet, which is why the React prototype currently works with local, static data and computes scores as simple weighted averages.
 
 Note that there some differences between the prototype and the first React implementation. For example, the prototype uses priorities from zero to four, but the React implementation uses values from one to five. Additionally, the implementation uses slider components for the priority input while the prototype does not and the small ranking chart on the right sidebar was exchanged to a pie chart illustrating the set priorities.
 
@@ -104,46 +104,177 @@ The backend is organized in three layers:
 Looking at these layers, dependencies point downwards only, with the deliberate exception of planned dependency inversion. The service layer defines an interface, `IMetricProvider`, for the data it needs, and the data layer implements it. This way, the logic never depends on the technological details such as API formats, allowing an easy replacement and mocking for tests. All layers communicate based on a set of shared domain types, e.g. `City`, `Metric` and `Observation`.
 
 ```mermaid
-flowchart LR
-    User((User)) --> UI
+classDiagram
+    class Main {
+        +main() int
+    }
 
-    subgraph FE["Frontend"]
-        UI["UI components for<br/>priorities, ranking, map & charts"]
-        APIC["Backend API client"]
-        UI --> APIC
-    end
+    namespace HTTP_layer {
+        class Routes {
+            +registerEndpoints()
+        }
+    }
 
-    APIC -- "REST/JSON" --> HTTP
+    namespace Service_layer {
+        class CityExplorerFacade {
+            +listCities() vector~City~
+            +computeScores(priorities, cityIds) ScoreResult
+            +getCityDetails(cityId) CityDetails
+        }
 
-    subgraph BE["Backend"]
-        subgraph HL["HTTP layer"]
-            HTTP["Routes, validation,<br/>JSON mapping"]
-        end
+        class ScoringService {
+            +score(observations, metrics, priorities) vector~CityScore~
+        }
 
-        subgraph SL["Service layer"]
-            FAC["CityExplorerFacade"]
-            SCORE["ScoringService"]
-            CAT["CatalogueService"]
-            IPROV["IMetricProvider"]
-            FAC --> SCORE
-            FAC --> CAT
-            FAC --> IPROV
-        end
+        class CatalogueService {
+            +cities() vector~City~
+            +metrics() vector~Metric~
+        }
 
-        subgraph DL["Data layer"]
-            PROV["MetricProvider"]
-            CACHE["MetricCache"]
-            ADAPT["Source adapters<br/>(one per external API)"]
-            PROV --> CACHE
-            PROV --> ADAPT
-        end
+        class IMetricProvider {
+            <<abstract>>
+            +getObservations(selection) FetchResult
+        }
+    }
 
-        HTTP --> FAC
-        IPROV ~~~ PROV
-        PROV -. "implements" .-> IPROV
-    end
+    namespace Data_layer {
+        class MetricProvider {
+            -cache MetricCache
+            -adapters vector~ISourceAdapter~
+            +getObservations(selection) FetchResult
+        }
 
-    ADAPT -- "HTTPS" --> EXT["External APIs"]
+        class MetricCache {
+            +lookup(key) optional~Observation~
+            +store(observations)
+        }
+
+        class ISourceAdapter {
+            <<abstract>>
+            +fetch(selection) FetchResult
+        }
+
+        class EurostatAdapter {
+            +fetch(selection) FetchResult
+        }
+
+        class OpenMeteoAdapter {
+            +fetch(selection) FetchResult
+        }
+
+        class OverpassAdapter {
+            +fetch(selection) FetchResult
+        }
+    }
+
+    namespace Domain_types {
+        class City {
+            +id int
+            +name string
+            +countryCode string
+            +latitude double
+            +longitude double
+            +boundingBox
+            +eurostatCode string
+        }
+
+        class Category {
+            <<enumeration>>
+            Housing
+            LabourMarket
+            Climate
+            Infrastructure
+            Education
+        }
+
+        class Metric {
+            +id string
+            +category Category
+            +name string
+            +unit string
+            +higherIsBetter bool
+            +source string
+        }
+
+        class Observation {
+            +cityId int
+            +metricId string
+            +year int
+            +value double
+        }
+
+        class Selection {
+            +cities vector~City~
+            +metrics vector~Metric~
+            +year int
+        }
+
+        class SourceFailure {
+            +source string
+            +message string
+        }
+
+        class FetchResult {
+            +observations vector~Observation~
+            +failures vector~SourceFailure~
+        }
+
+        class Priorities {
+            +weights map~Category, int~
+        }
+
+        class CityScore {
+            +cityId int
+            +categoryScores
+            +overallScore optional~double~
+        }
+
+        class ScoreResult {
+            +scores vector~CityScore~
+            +ranking vector~int~
+            +referenceYear int
+        }
+
+        class CityDetails {
+            +city City
+            +observations vector~Observation~
+            +referenceYear int
+        }
+    }
+
+    note "Domain types are not a layer. They are objects used across layers."
+    note for Main "Composition root: creates and wires all components"
+    note for CityExplorerFacade "Single entry point to the logic"
+    note for IMetricProvider "Owned by the service layer (dependency inversion)"
+    note for ISourceAdapter "Adapter pattern: one adapter per external API"
+
+    Main ..> Routes : creates
+    Main ..> CityExplorerFacade : creates
+    Main ..> MetricProvider : creates
+
+    Routes --> CityExplorerFacade
+    CityExplorerFacade --> ScoringService
+    CityExplorerFacade --> CatalogueService
+    CityExplorerFacade --> IMetricProvider
+
+    IMetricProvider <|.. MetricProvider
+    MetricProvider *-- MetricCache
+    MetricProvider *-- ISourceAdapter
+
+    ISourceAdapter <|.. EurostatAdapter
+    ISourceAdapter <|.. OpenMeteoAdapter
+    ISourceAdapter <|.. OverpassAdapter
+
+    Metric --> Category
+    Priorities --> Category
+    Selection o-- City
+    Selection o-- Metric
+    FetchResult o-- Observation
+    FetchResult o-- SourceFailure
+    CityScore --> Category
+    ScoreResult o-- CityScore
+    CityDetails o-- City
+    CityDetails o-- Observation
 ```
 
 ### 6.2 Components and responsibilities

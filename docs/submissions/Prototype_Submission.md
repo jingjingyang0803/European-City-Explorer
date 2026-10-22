@@ -4,7 +4,7 @@
 
 ## 1. Overview and use case
 
-The European City Explorer helps users to find out which European capital fits their personal preferences. The user sets a priority (1–5) for each predefined category (e.g. housing or labour market). The application then shows, for a predefined list of European capitals (~20 cities), a score from 1 to 100 per category and an overall score describing how well the city matches the user's priorities. At the first stage, the result can be viewed by interacting with a map of Europe and a ranking chart. Later, a comparison view will be added.
+City Explorer ranks European capitals according to each user's preferences, identifying the cities that best match their priorities. Users assign an importance rating from 1 to 5 to each predefined category, such as housing and the labour market. Based on these preferences, the application retrieves relevant data from external sources and calculates a score from 1 to 100 for each category, along with an overall score representing how well each city matches the user's priorities. The initial version covers approximately 20 European capitals and presents the results through an interactive map of Europe and a city ranking chart. 
 
 ## 2. Prototype
 
@@ -31,22 +31,30 @@ Instructions on how to run the application to inspect the current state of the f
 
 ### 3.2 City identification across APIs
 
-When fetching date from these different APIs it needs to be considered that each API identifies a city differently (e.g. Eurostat city code, coordinates, or city name). The backend therefore holds a city registry, a static configuration file maintained by the group including the required information for each API, e.g.
+When fetching data from independent APIs, the backend must account for differences in how each source identifies cities (e.g., using Eurostat city codes, geographic coordinates, or city names) and structures its data. To address this, the backend maintains city and metric catalogues in a static configuration file, defining the canonical identifiers, naming conventions, and structure used internally by the application. A dedicated adapter for each external source transforms and normalizes the retrieved data into this common format before it is passed to the application's internal data model.
 
+City Structure:
 - City name
 - Country name and iso code
 - Internal city id
 - Eurostat city code
 - Coordinates and bounding box (obtained once via Nominatim, then stored)
 
+Metric Structure:
+- id
+- category
+- name
+- unit
+- direction (defines if the metric should be minimized or maximized)
+
 On a component level, each source adapter then translates the registry entries into what the corresponding API needs. A new city is added by adding a registry entry.
 
 ### 3.3 Reference year policy
 
-When using the APIs it needs to be considered that not all sources necessarily provide data for the same years. Mixing years within one metric might distort comparisons, which is why the following approach will be suggested:
+The observations ingested from the source APIs may not necessarily cover all or the same years of the range. Mixing years within one metric might distort comparisons, which is why the following approach will be suggested:
 
 - Time-series sources (e.g. Open-Meteo) use a fixed reference period for all cities (e.g. the last complete calendar year), so all cities are directly comparable.
-- Statistical sources (e.g. Eurostat and World Bank) use a most recent year for which a sufficient share of the citites has a value (e.g. with a threshold of 75%). Cities with only older values may be included up to a maximum age (e.g. five years) and flagged. Otherwise, the value is treated as missing.
+- Statistical sources (e.g. Eurostat and World Bank) use matching year data if possible, or an interpolated value based on the slope generated from 2 or more other data points in the set. Historical data will be included up to a maximum age of 5 years. If the metric has insufficient data for a meaningful comparison across cities, the value is treated as missing.
 - Snapshot sources (e.g. Overpass) are based on the retrieval time and therefore should be labelled with this time.
 
 With each metric, the reference year should be returned by the API to the frontend to show it in the UI. This suggested approach forms a compromise between ensuring comparability and coverage. The final approach will be decided throughout the next phase of the project.
@@ -57,7 +65,7 @@ Missing metric values need to be excluded from the calculations. A category with
 
 ## 4. Scoring
 
-The prototype currently uses a plain weighted average calculation for the scoring calculation. This method might not be final. In theory, a variety of statistical methods could be applied, but since this is not to be considered the core of the project, simpler methods should be sufficient. One approach could be...
+The current prototype uses a simple weighted average calculation for scoring with the possibility to migrate to a more comprehensive calculation once testing has be conducted. In theory, a variety of statistical methods could be applied, but since this is not to be considered the core of the project, simpler methods should be sufficient. One approach could be...
 
 1. Normalise each metric across the city `x = (value - min) / (max - min)` (inverted if lower values are better, e.g. with unemployment). Then scale the result to a value between 1 and 100 `(1 + 99 * x)`.
 2. Calculate a category score using the average of the normalized metrics of that category.
@@ -73,25 +81,27 @@ The prototype currently uses a plain weighted average calculation for the scorin
 
 ## 6. Architecture
 
-> Note: The application runs only locally. The backend is built using CMake and the frontend is started using the Vite dev server. Instructions on how to run the application can be found in the [README.md](../../README.md).
+> Note: The application is intended to run locally. The backend is built using CMake and the frontend is started using the Vite dev server. Instructions on how to run the application can be found in the [README.md](../../README.md).
 
 ### 6.1 Overall structure
 
 The application consists of a React frontend and a C++ backend:
 
-- The frontend only handles input, presentation and visualisation.
+- The frontend handles input, presentation and visualisation.
 - The backend owns the data access, aggregation and scoring. It calls the external APIs, normalises the data and computes the scores.
-- The frontend talks only to the backend REST API via a few endpoints (using JSON format).
+- The frontend communicates with the backend REST API via a few endpoints (using JSON format).
 
 This overall structure aligns with the requirements of the given task description as the core functionality of the application is kept inside the C++ backend. Due to decoupling the logic and data access from the UI, testability and extendability are ensured (adding a data source only affects the backend).
 
 The backend is organized in three layers:
 
 - HTTP layer: This layer serves as interface to the frontend. It contains routes, input validation and JSON conversion.
+
 - Service layer: This layer contains the application logic. The `CityExplorerFacade` is its single entry point and coordinates the `CatalogueService` (cities and metric definitions), the `ScoringService` and the access to metric data. Since it hides the logic-related implementations, the HTTP layer knows only one class and nothing about the parts behind it.
+
 - Data layer: This layer deals with external data while hiding exact API formats and fetching processes from the layers above. Internally, it contains one adapter per external API and uses a RAM cache preventing refetching on every user request.
 
-Looking at these layers, dependencies point downwards only, with the deliberate exception of dependency inversion. The service layer defines an interface, `IMetricProvider`, for the data it needs, and the data layer implements it. This way, the logic never depends on the technological details such as API formats, allowing an easy replacement and mocking for tests. All layers communicate based on a set of shared domain types, e.g. `City`, `Metric` and `Observation`.
+Looking at these layers, dependencies point downwards only, with the deliberate exception of planned dependency inversion. The service layer defines an interface, `IMetricProvider`, for the data it needs, and the data layer implements it. This way, the logic never depends on the technological details such as API formats, allowing an easy replacement and mocking for tests. All layers communicate based on a set of shared domain types, e.g. `City`, `Metric` and `Observation`.
 
 ```mermaid
 flowchart LR
@@ -166,7 +176,7 @@ A first draft for the backend API contains the following endpoints. These might 
 
 ### 6.4. Data acquisition
 
-It is still open when the backend fetches the external data. Currently, two approaches are being considered. In both cases the fetched data is kept inside the RAM and the scoring step runs on every request on cached data. As for now the used external data sources do not depend on the user's input, meaning the fetched data barely changes, which allows this caching approach.
+It is still open when the backend fetches the external data. Currently, two approaches are being considered. In both cases the fetched data is stored dynamically and the scoring calculations are performed on cached data when requested by the user. The current MVP deliverable has the external data sources independent of the user's input, as in, the cities and metrics are pre-determined.
 
 | Approach | Description                                          | Advantages                                                          | Disadvantages                                                                                    |
 | -------- | ---------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -234,10 +244,10 @@ As already mentioned in the third section, missing data must not break the resul
 **[TBD: check completed contributions and add future ones]**
 | Member | Completed contributions | Future contributions |
 |---|---|---|
-| Daniel Albu | <ul><li>Topic suggestions and agreement</li><li>API research</li><li>Extensive suggestion on backend composition</li><li>Backend structure discussion and agreement</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
-| Jan Felix Fuchs | <ul><li>Topic suggestions and agreement</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li></li><li>Brief suggestion on backend composition</li><li>Merging both backend compositions</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
-| Jingjing Yang | <ul><li>Topic suggestions and agreement</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
-| Miquel Agudo Juan | <ul><li>Topic suggestions and agreement</li><li>Contribution to prototype design in Figma</li></li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
+| Daniel Albu | <ul><li>Topic discussion participation</li><li>API research</li><li>Extensive backend design collaboration</li><li>Backend structure planning</li><li>Meeting notes and data organization</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
+| Jan Felix Fuchs | <ul><li>Topic discussion participation</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li></li><li>Backend design collaboration</li><li>Significant documentation and diagrams for prototype submission</li><li>Backend structure planning</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
+| Jingjing Yang | <ul><li>Topic discussion participation</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
+| Miquel Agudo Juan | <ul><li>Topic discussion participation</li><li>Contribution to prototype design in Figma</li></li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
 
 Documentation, code review and testing are shared. Responsibilities may change throughout the project but will be document.
 
@@ -254,7 +264,7 @@ Documentation, code review and testing are shared. Responsibilities may change t
 > - Backend implementations
 >   - implementation of HTTP layer
 >   - implementation of adapaters
->   - implementation of caching
+>   - implementation of data storage and organization
 >   - writing unit tests
 >   - creating catalogue for cities
 >   - planning and implementing scoring calculation
@@ -263,6 +273,8 @@ Documentation, code review and testing are shared. Responsibilities may change t
 
 **[TBD: fill in AI tool usage by other members]**
 
-| Area                 | Tool            | How it was used                    | Member        |
-| -------------------- | --------------- | ---------------------------------- | ------------- |
-| Frontend development | ChatGPT 6 (Web) | Assisted with React implementation | Jingjing Yang |
+| Area                 | Tool            | How it was used                               | Member        |
+| -------------------- | --------------- | --------------------------------------------- | ------------- |
+| Frontend development | ChatGPT 6 (Web) | Assisted with React implementation            | Jingjing Yang |
+| Backend development  | ChatGPT 6 (Web) | Learning more about interface design          | Daniel Albu |
+| Backend development  | ChatGPT 6 (Web) | Design pattern implementation and guidance    | Daniel Albu |

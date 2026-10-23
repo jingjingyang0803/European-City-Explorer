@@ -1,10 +1,8 @@
 # European City Explorer (team four) – Prototype Submission and Initial Design
 
-> Items marked **[TBD]** are still open or must be filled in before submission.
-
 ## 1. Overview and use case
 
-EU City Explorer ranks European capitals according to each user's preferences, identifying the cities that best match their priorities. Users assign an importance rating from 1 to 5 to each predefined category, such as housing and the labour market. Based on these preferences, the application retrieves relevant data from external sources and calculates a score from 1 to 100 for each category, along with an overall score representing how well each city matches the user's priorities. The initial version covers approximately 20 European capitals and presents the results through an interactive map of Europe and a city ranking chart. 
+EU City Explorer ranks European capitals according to each user's preferences, identifying the cities that best match their priorities. Users assign an importance rating from 1 to 5 to each predefined category, such as housing and the labour market. Based on these preferences, the application retrieves relevant data from external sources and calculates a score from 1 to 100 for each category, along with an overall score representing how well each city matches the user's priorities. The initial version covers approximately 20 European capitals and presents the results through an interactive map of Europe and a city ranking chart.
 
 ## 2. Prototype
 
@@ -12,9 +10,9 @@ The group has created both a Figma prototype and a first React implementation fo
 
 Note that there some differences between the prototype and the first React implementation. For example, the prototype uses priorities from zero to four, but the React implementation uses values from one to five. Additionally, the implementation uses slider components for the priority input while the prototype does not and the small ranking chart on the right sidebar was exchanged to a pie chart illustrating the set priorities.
 
-All Figma-related files and descriptions can be found [here](../figma). This directory includes the Figma file, which can be imported into Figma to view the prototype, a PDF file containing screenshots of the prototype and a markdown file with notes related to the prototype.
+All Figma-related files and descriptions can be found [here](../figma). This directory includes the Figma file, which can be imported into Figma to view the prototype, a PDF file containing screenshots of the prototype and a markdown file with notes related to the prototype. Alternatively to prototype can be viewed from [this link](https://www.figma.com/design/CVTsL2UCG9po8bLT9IgslN/European-City-Explorer-?node-id=0-1&t=QmFEfK9iLQdtERxi-1), which opens the Figma web interface (requires a Figma account).
 
-Instructions on how to run the application to inspect the current state of the frontend can be found [here](../../README.md).
+Instructions on how to run the application to inspect the current state of the frontend can be from the [README file](../../README.md) inside the root directory.
 
 ## 3. Data sources and data handling
 
@@ -34,6 +32,7 @@ Instructions on how to run the application to inspect the current state of the f
 When fetching data from independent APIs, the backend must account for differences in how each source identifies cities (e.g., using Eurostat city codes, geographic coordinates, or city names) and structures its data. To address this, the backend maintains city and metric catalogues in a static configuration file, defining the canonical identifiers, naming conventions, and structure used internally by the application. A dedicated adapter for each external source transforms and normalizes the retrieved data into this common format before it is passed to the application's internal data model.
 
 City Structure:
+
 - City name
 - Country name and iso code
 - Internal city id
@@ -41,6 +40,7 @@ City Structure:
 - Coordinates and bounding box (obtained once via Nominatim, then stored)
 
 Metric Structure:
+
 - id
 - category
 - name
@@ -167,7 +167,30 @@ classDiagram
         }
     }
 
-    namespace Domain_types {
+    Main ..> Routes : creates
+    Main ..> CityExplorerFacade : creates
+    Main ..> MetricProvider : creates
+
+    Routes --> CityExplorerFacade
+    CityExplorerFacade --> ScoringService
+    CityExplorerFacade --> CatalogueService
+    CityExplorerFacade --> IMetricProvider
+
+    IMetricProvider <|.. MetricProvider
+    MetricProvider *-- MetricCache
+    MetricProvider *-- ISourceAdapter
+
+    ISourceAdapter <|.. EurostatAdapter
+    ISourceAdapter <|.. OpenMeteoAdapter
+    ISourceAdapter <|.. OverpassAdapter
+```
+
+The following shared domain types are currently proposed and are still subject to change.
+
+```mermaid
+classDiagram
+    directionLR
+
         class City {
             +id int
             +name string
@@ -240,30 +263,6 @@ classDiagram
             +observations vector~Observation~
             +referenceYear int
         }
-    }
-
-    note "Domain types are not a layer. They are objects used across layers."
-    note for Main "Composition root: creates and wires all components"
-    note for CityExplorerFacade "Single entry point to the logic"
-    note for IMetricProvider "Owned by the service layer (dependency inversion)"
-    note for ISourceAdapter "Adapter pattern: one adapter per external API"
-
-    Main ..> Routes : creates
-    Main ..> CityExplorerFacade : creates
-    Main ..> MetricProvider : creates
-
-    Routes --> CityExplorerFacade
-    CityExplorerFacade --> ScoringService
-    CityExplorerFacade --> CatalogueService
-    CityExplorerFacade --> IMetricProvider
-
-    IMetricProvider <|.. MetricProvider
-    MetricProvider *-- MetricCache
-    MetricProvider *-- ISourceAdapter
-
-    ISourceAdapter <|.. EurostatAdapter
-    ISourceAdapter <|.. OpenMeteoAdapter
-    ISourceAdapter <|.. OverpassAdapter
 
     Metric --> Category
     Priorities --> Category
@@ -290,7 +289,7 @@ classDiagram
 | Service layer | IMetricProvider    | Defines an interface through which the facade can request observations                                                                                          |
 | Data layer    | MetricProvider     | Implements the `IMetricProvider` interface by returning observations from the `MetricCache` or fetching them                                                    |
 | Data layer    | MetricCache        | Holds fetched observations in the RAM so that data does not need to be fetched again                                                                            |
-| Data layer    | Source adapters    | Builds requests, parses responses, maps `City` identifiers and transforms incoming data into `Observation` (only adapter per external API)                      |
+| Data layer    | Source adapters    | Builds requests, parses responses, maps `City` identifiers and transforms incoming data into `Observation` (one adapter per external API)                       |
 | Shared        | Domain types       | Define the common language of all backend components (e.g. `City`, `Metric`and `Observation`)                                                                   |
 
 ### 6.3 Backend REST API
@@ -372,13 +371,12 @@ As already mentioned in the third section, missing data must not break the resul
 
 ## 7. Team and division of labour
 
-**[TBD: check completed contributions and add future ones]**
-| Member | Completed contributions | Future contributions |
-|---|---|---|
-| Daniel Albu | <ul><li>Topic discussion participation</li><li>API research</li><li>Extensive backend design collaboration</li><li>Backend structure planning</li><li>Meeting notes and data organization</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
-| Jan Felix Fuchs | <ul><li>Topic discussion participation</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li></li><li>Backend design collaboration</li><li>Significant documentation and diagrams for prototype submission</li><li>Backend structure planning</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
-| Jingjing Yang | <ul><li>Topic discussion participation</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
-| Miquel Agudo Juan | <ul><li>Topic discussion participation</li><li>Contribution to prototype design in Figma</li></li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul> | <ul><li>**[TBD]**</li></ul> |
+| Member            | Completed contributions                                                                                                                                                                                                                                                                                                                               | Future contributions                                                                                                                                                                                             |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Daniel Albu       | <ul><li>Topic discussion participation</li><li>API research</li><li>Extensive backend design collaboration</li><li>Backend structure planning</li><li>Meeting notes and data organization</li><li>Contribution to prototype submission</li></ul>                                                                                                      | <ul><li>**[TBD]**</li></ul>                                                                                                                                                                                      |
+| Jan Felix Fuchs   | <ul><li>Topic discussion participation</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li></li><li>Backend design collaboration</li><li>Significant documentation and diagrams for prototype submission</li><li>Backend structure planning</li><li>Contribution to prototype submission</li></ul> | <ul><li>Implementation of adapaters</li><li>Implementation of city catalogue</li><li>Potentially future React implementations, as addition to Jingjing future contributions</li></ul>                            |
+| Jingjing Yang     | <ul><li>Topic discussion participation</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                                                                                                        | <ul><li>Future React implementations, e.g. comparision page, sorting order</li><li>Implementation of API contracts between frontend and backend</li><li>HTTP layer implementation</li><li>Unit testing</li></ul> |
+| Miquel Agudo Juan | <ul><li>Topic discussion participation</li><li>Contribution to prototype design in Figma</li></li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                    | <ul><li>**[TBD]**</li></ul>                                                                                                                                                                                      |
 
 Documentation, code review and testing are shared. Responsibilities may change throughout the project but will be document.
 
@@ -402,12 +400,12 @@ Documentation, code review and testing are shared. Responsibilities may change t
 
 ## 8. Use of AI tools
 
-**[TBD: fill in AI tool usage by other members]**
-
-| Area                 | Tool            | How it was used                               | Member        |
-| -------------------- | --------------- | --------------------------------------------- | ------------- |
-| Frontend development | ChatGPT 6 (Web) | Assisted with React implementation            | Jingjing Yang |
-| Backend development  | ChatGPT 6 (Web) | Learning more about interface design          | Daniel Albu |
-| Backend development  | ChatGPT 6 (Web) | Design pattern implementation and guidance    | Daniel Albu |
-| Backend development  | Gemini (Web)    | API testing                                   | Miquel Agudo Juan |
-| Backend development  | Gemini (Web)    | Learning about C++ libraries                  | Miquel Agudo Juan |
+| Area                 | Tool             | How it was used                                                                             | Member            |
+| -------------------- | ---------------- | ------------------------------------------------------------------------------------------- | ----------------- |
+| Frontend development | ChatGPT 6 (Web)  | Assisted with React implementation                                                          | Jingjing Yang     |
+| Backend development  | ChatGPT 6 (Web)  | Learning more about interface design                                                        | Daniel Albu       |
+| Backend development  | ChatGPT 6 (Web)  | Design pattern implementation and guidance                                                  | Daniel Albu       |
+| Backend development  | Gemini (Web)     | API testing                                                                                 | Miquel Agudo Juan |
+| Backend development  | Gemini (Web)     | Learning about C++ libraries                                                                | Miquel Agudo Juan |
+| Idea brainstorming   | Claude (Desktop) | Evaluated initial topic ideas for feasibility and project requirements after own assessment | Jan Felix Fuchs   |
+| Document creation    | Claude (Desktop) | Language refinement on submission document                                                  | Jan Felix Fuchs   |

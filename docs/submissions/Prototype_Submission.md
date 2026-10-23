@@ -409,3 +409,5 @@ Documentation, code review and testing are shared. Responsibilities may change t
 | Frontend development | ChatGPT 6 (Web) | Assisted with React implementation            | Jingjing Yang |
 | Backend development  | ChatGPT 6 (Web) | Learning more about interface design          | Daniel Albu |
 | Backend development  | ChatGPT 6 (Web) | Design pattern implementation and guidance    | Daniel Albu |
+| Backend development  | Gemini (Web)    | API testing                                   | Miquel Agudo Juan |
+| Backend development  | Gemini (Web)    | Learning about C++ libraries                  | Miquel Agudo Juan |

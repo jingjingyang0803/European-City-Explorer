@@ -2,17 +2,17 @@
 
 ## 1. Overview and use case
 
-EU City Explorer ranks European capitals according to each user's preferences, identifying the cities that best match their priorities. Users assign an importance rating from 1 to 5 to each predefined category, such as housing and the labour market. Based on these preferences, the application retrieves relevant data from external sources and calculates a score from 1 to 100 for each category, along with an overall score representing how well each city matches the user's priorities. The initial version covers approximately 20 European capitals and presents the results through an interactive map of Europe and a city ranking chart.
+European City Explorer ranks European capitals according to each user's preferences, identifying the cities that best match their priorities. Users assign an importance rating from 1 to 5 to each predefined category, such as housing and the labour market. Based on these preferences, the application retrieves relevant data from external sources and calculates a score from 1 to 100 for each category, along with an overall score representing how well each city matches the user's priorities. The initial version covers approximately 20 European capitals and presents the results through an interactive map of Europe and a city ranking chart.
 
 ## 2. Prototype
 
 The group has created both a Figma prototype and a first React implementation following this prototype. The backend is not implemented yet, which is why the React prototype currently works with local, static data and computes scores as simple weighted averages.
 
-Note that there some differences between the prototype and the first React implementation. For example, the prototype uses priorities from zero to four, but the React implementation uses values from one to five. Additionally, the implementation uses slider components for the priority input while the prototype does not and the small ranking chart on the right sidebar was exchanged to a pie chart illustrating the set priorities.
+Note that there are some differences between the prototype and the first React implementation. For example, the prototype uses priorities from zero to four, but the React implementation uses values from one to five. Additionally, the implementation uses slider components for the priority input while the prototype does not and the small ranking chart in the right sidebar was replaced by a pie chart illustrating the set priorities.
 
-All Figma-related files and descriptions can be found [here](../figma). This directory includes the Figma file, which can be imported into Figma to view the prototype, a PDF file containing screenshots of the prototype and a markdown file with notes related to the prototype. Alternatively to prototype can be viewed from [this link](https://www.figma.com/design/CVTsL2UCG9po8bLT9IgslN/European-City-Explorer-?node-id=0-1&t=QmFEfK9iLQdtERxi-1), which opens the Figma web interface (requires a Figma account).
+All Figma-related files and descriptions can be found in this [directory](../figma). The directory includes the Figma file, which can be imported into Figma to view the prototype, a PDF file containing screenshots of the prototype and a markdown file with notes related to the prototype. Alternatively, the prototype can be viewed from [this link](https://www.figma.com/design/CVTsL2UCG9po8bLT9IgslN/European-City-Explorer-?node-id=0-1&t=QmFEfK9iLQdtERxi-1), which opens the Figma web interface (requires a Figma account).
 
-Instructions on how to run the application to inspect the current state of the frontend can be from the [README file](../../README.md) inside the root directory.
+Instructions on how to run the application to inspect the current state of the frontend can be found in the [README file](../../README.md) inside the root directory.
 
 ## 3. Data sources and data handling
 
@@ -20,21 +20,21 @@ Instructions on how to run the application to inspect the current state of the f
 
 | Source                   | Category                              | Example metrics                                             | Level                     | Notes                                                                                                                                      |
 | ------------------------ | ------------------------------------- | ----------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Eurostat City Statistics | Housing, labour market and population | Monthly rent, unemployment rate and population density      | City                      | Needs Eurostat city codes; Coverage and latest year differ by city and indicator                                                           |
-| Open-Meteo               | Climate and air quality               | Daily mean temperature, precipitation and sunshine duration | City (coordinate based)   | Needs city coordinates; Archive covers full years                                                                                          |
-| OpenStreetMap / Overpass | Infrastructure and amenities          | Hospitals, parks and transit stops per km²                  | City (bounding box based) | Longer waiting times; Requires caching                                                                                                     |
-| World Bank               | Macroeconomics                        | GDP per capita and life expectancy                          | Country                   | Provided date is country-wide                                                                                                              |
-| OpenAlex                 | Education and science                 | Number of universities per city                             | City                      | Response includes non-academic institutions; Requires filtering                                                                            |
-| Nominatim                | Supporting (geocoding)                | Coordinates and bounding box                                | City                      | Strict usage policy identifying user and potentially limiting access; Only used once to build the city registry, not used per user request |
+| Eurostat City Statistics | Housing, labour market and population | Monthly rent, unemployment rate and population density      | City                      | Needs Eurostat city codes; coverage and latest year differ by city and indicator                                                           |
+| Open-Meteo               | Climate and air quality               | Daily mean temperature, precipitation and sunshine duration | City (coordinate based)   | Needs city coordinates; archive covers full years                                                                                          |
+| OpenStreetMap / Overpass | Infrastructure and amenities          | Hospitals, parks and transit stops per km²                  | City (bounding box based) | Longer waiting times; requires caching                                                                                                     |
+| World Bank               | Macroeconomics                        | GDP per capita and life expectancy                          | Country                   | Provided data is country-wide                                                                                                              |
+| OpenAlex                 | Education and science                 | Number of universities per city                             | City                      | Response includes non-academic institutions; requires filtering                                                                            |
+| Nominatim                | Supporting (geocoding)                | Coordinates and bounding box                                | City                      | Strict usage policy identifying user and potentially limiting access; only used once to build the city registry, not used per user request |
 
 ### 3.2 City identification across APIs
 
-When fetching data from independent APIs, the backend must account for differences in how each source identifies cities (e.g., using Eurostat city codes, geographic coordinates, or city names) and structures its data. To address this, the backend maintains city and metric catalogues in a static configuration file, defining the canonical identifiers, naming conventions, and structure used internally by the application. A dedicated adapter for each external source transforms and normalizes the retrieved data into this common format before it is passed to the application's internal data model.
+When fetching data from independent APIs, the backend must account for differences in how each source identifies cities (e.g. using Eurostat city codes, geographic coordinates, or city names) and structures its data. To address this, the backend maintains city and metric catalogues in a static configuration file, defining the canonical identifiers, naming conventions, and structure used internally by the application. A dedicated adapter for each external source transforms and normalises the retrieved data into this common format before it is passed to the application's internal data model.
 
 City Structure:
 
 - City name
-- Country name and iso code
+- Country name and ISO code
 - Internal city id
 - Eurostat city code
 - Coordinates and bounding box (obtained once via Nominatim, then stored)
@@ -45,39 +45,39 @@ Metric Structure:
 - category
 - name
 - unit
-- direction (defines if the metric should be minimized or maximized)
+- direction (defines if the metric should be minimised or maximized)
 
-On a component level, each source adapter then translates the registry entries into what the corresponding API needs. A new city is added by adding a registry entry.
+A the component level, each source adapter then translates the registry entries into the format required by the corresponding API. A new city is added by adding a registry entry.
 
 ### 3.3 Reference year policy
 
-The observations ingested from the source APIs may not necessarily cover all or the same years of the range. Mixing years within one metric might distort comparisons, which is why the following approach will be suggested:
+The observations ingested from the source APIs may not cover the same years for all cities. Mixing years within one metric might distort comparisons, which is why the following approach is proposed:
 
 - Time-series sources (e.g. Open-Meteo) use a fixed reference period for all cities (e.g. the last complete calendar year), so all cities are directly comparable.
-- Statistical sources (e.g. Eurostat and World Bank) use matching year data if possible, or an interpolated value based on the slope generated from 2 or more other data points in the set. Historical data will be included up to a maximum age of 5 years. If the metric has insufficient data for a meaningful comparison across cities, the value is treated as missing.
+- Statistical sources (e.g. Eurostat and World Bank) use matching year data if possible, or a value interpolated from the slop between two or more other data points. Historical data will be included up to a maximum age of five years. If the metric has insufficient data for a meaningful comparison across cities, the value is treated as missing.
 - Snapshot sources (e.g. Overpass) are based on the retrieval time and therefore should be labelled with this time.
 
-With each metric, the reference year should be returned by the API to the frontend to show it in the UI. This suggested approach forms a compromise between ensuring comparability and coverage. The final approach will be decided throughout the next phase of the project.
+For each metric, the reference year should be returned by the API to the frontend to show it in the UI. This suggested approach represents a compromise between ensuring comparability and coverage. The final approach will be decided during the next phase of the project.
 
 ### 3.4 Missing data
 
-Missing metric values need to be excluded from the calculations. A category without any value needs to be shown correspondingly and excluded from the overall score. In these cases the user needs to be informed via the UI. The final approach on how to deal with missing data will be decided throughout the next phase of the project, together with the reference year policy. In both cases a starting point might be to decided on capitals which contain all the required data depending on the agreed categories.
+Missing metric values need to be excluded from the calculations. A category without any value needs to be shown correspondingly and excluded from the overall score. In these cases the user needs to be informed via the UI. The final approach on how to deal with missing data will be decided during the next phase of the project, together with the reference year policy. In both cases a starting point might be to decide on capitals that contain all data required for the agreed categories.
 
 ## 4. Scoring
 
-The current prototype uses a simple weighted average calculation for scoring with the possibility to migrate to a more comprehensive calculation once testing has be conducted. In theory, a variety of statistical methods could be applied, but since this is not to be considered the core of the project, simpler methods should be sufficient. One approach could be...
+The current prototype uses a simple weighted average calculation for scoring with the possibility to migrate to a more comprehensive calculation once testing has been conducted. In theory, a variety of statistical methods could be applied, but since this is not the core of the project, simpler methods should be sufficient. One approach could be...
 
-1. Normalise each metric across the city `x = (value - min) / (max - min)` (inverted if lower values are better, e.g. with unemployment). Then scale the result to a value between 1 and 100 `(1 + 99 * x)`.
-2. Calculate a category score using the average of the normalized metrics of that category.
-3. Calculate the overall score using the weighted average of the category score, including the user's priorities (1 to 5) as weights.
+1. Normalise each metric across all cities `x = (value - min) / (max - min)` (inverted if lower values are better, e.g. with unemployment). Then scale the result to a value between 1 and 100 `(1 + 99 * x)`.
+2. Calculate a category score using the average of the normalised metrics of that category.
+3. Calculate the overall score using the weighted average of the category scores, including the user's priorities (1 to 5) as weights.
 
 ## 5. Technologies
 
-| Area                 | Technologies                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Frontend             | <ul><li>React 19<li>Vite (build tool)</li><li>React Router (routing)</li><li>[Mantine](https://www.npmjs.com/package/@mantine/core) (pre-build components)</li><li>[Recharts](https://www.npmjs.com/package/@mantine/charts) (charts; used through Mantine)</li><li>[react-simple-maps](https://www.npmjs.com/package/react-simple-maps) (map component)</li><li>[Phosphor Icons](https://www.npmjs.com/package/@phosphor-icons/react) (icons)</li><li>ESLint (static code analysis)</li><li>Prettier (code formatting)</li><li>Node.js (runtime; required for Vite)</li></ul> |
-| Backend              | <ul><li>C++17</li><li>CMake (build tool)</li><li>[cpp-httplib](https://github.com/yhirose/cpp-httplib) (HTTP library)</li><li>[libcurl](https://github.com/curl/curl) (calling external APIS)</li><li>[Catch2](https://github.com/catchorg/Catch2?utm_source=chatgpt.com&tab=BSL-1.0-1-ov-file) (unit testing)</li><li>[nlohmann/json](https://github.com/nlohmann/json) (JSON parsing)</li><li>C++ STL (data processing; SQLite as a more advanced solution if needed)</li><ul>                                                                                               |
-| Design / prototyping | <ul><li>Figma</li></ul>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Area                 | Technologies                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend             | <ul><li>React 19</li>Vite (build tool)</li><li>React Router (routing)</li><li>[Mantine](https://www.npmjs.com/package/@mantine/core) (pre-built components)</li><li>[Recharts](https://www.npmjs.com/package/@mantine/charts) (charts; used through Mantine)</li><li>[react-simple-maps](https://www.npmjs.com/package/react-simple-maps) (map component)</li><li>[Phosphor Icons](https://www.npmjs.com/package/@phosphor-icons/react) (icons)</li><li>ESLint (static code analysis)</li><li>Prettier (code formatting)</li><li>Node.js (runtime; required for Vite)</li></ul> |
+| Backend              | <ul><li>C++17</li><li>CMake (build tool)</li><li>[cpp-httplib](https://github.com/yhirose/cpp-httplib) (HTTP library)</li><li>[libcurl](https://github.com/curl/curl) (calling external APIS)</li><li>[Catch2](https://github.com/catchorg/Catch2) (unit testing)</li><li>[nlohmann/json](https://github.com/nlohmann/json) (JSON parsing)</li><li>C++ STL (data processing; SQLite as a more advanced solution if needed)</li></ul>                                                                                                                                            |
+| Design / prototyping | <ul><li>Figma</li></ul>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 
 ## 6. Architecture
 
@@ -91,13 +91,13 @@ The application consists of a React frontend and a C++ backend:
 - The backend owns the data access, aggregation and scoring. It calls the external APIs, normalises the data and computes the scores.
 - The frontend communicates with the backend REST API via a few endpoints (using JSON format).
 
-This overall structure aligns with the requirements of the given task description as the core functionality of the application is kept inside the C++ backend. Due to decoupling the logic and data access from the UI, testability and extendability are ensured (adding a data source only affects the backend).
+This overall structure aligns with the requirements of the given task description since the core functionality of the application is kept inside the C++ backend. By decoupling the logic and data access from the UI, testability and extendability are improved (adding a data source only affects the backend).
 
-The backend is organized in three layers:
+The backend is organised in three layers:
 
-- HTTP layer: This layer serves as interface to the frontend. It contains routes, input validation and JSON conversion.
+- HTTP layer: This layer serves as the interface to the frontend. It contains routes, input validation and JSON conversion.
 
-- Service layer: This layer contains the application logic. The `CityExplorerFacade` is its single entry point and coordinates the `CatalogueService` (cities and metric definitions), the `ScoringService` and the access to metric data. Since it hides the logic-related implementations, the HTTP layer knows only one class and nothing about the parts behind it.
+- Service layer: This layer contains the application logic. The `CityExplorerFacade` is its single entry point and coordinates the `CatalogueService` (cities and metric definitions), the `ScoringService` and the access to metric data. Since it hides the logic-related implementation details, the HTTP layer knows only one class and nothing about the parts behind it.
 
 - Data layer: This layer deals with external data while hiding exact API formats and fetching processes from the layers above. Internally, it contains one adapter per external API and uses a RAM cache preventing refetching on every user request.
 
@@ -285,16 +285,16 @@ classDiagram
 | HTTP layer    | Routes             | Defines routes, validates incoming requests (e.g. priorities between 1 and 5) and converts between JSON and internal types (contains no business logic)         |
 | Service layer | CityExplorerFacade | Serves as single entry point to the backend logic and coordinates the scoring, catalogue and metric provider by calling the corresponding Services or Providers |
 | Service layer | CatalogueService   | Provides the predefined city list and metric definitions                                                                                                        |
-| Service layer | ScoringService     | Normalizes values and computes category and overall scores (only operates on observations and does not know where the data comes from)                          |
+| Service layer | ScoringService     | Normalises values and computes category and overall scores (only operates on observations and does not know where the data comes from)                          |
 | Service layer | IMetricProvider    | Defines an interface through which the facade can request observations                                                                                          |
 | Data layer    | MetricProvider     | Implements the `IMetricProvider` interface by returning observations from the `MetricCache` or fetching them                                                    |
 | Data layer    | MetricCache        | Holds fetched observations in the RAM so that data does not need to be fetched again                                                                            |
 | Data layer    | Source adapters    | Builds requests, parses responses, maps `City` identifiers and transforms incoming data into `Observation` (one adapter per external API)                       |
-| Shared        | Domain types       | Define the common language of all backend components (e.g. `City`, `Metric`and `Observation`)                                                                   |
+| Shared        | Domain types       | Define the common language of all backend components (e.g. `City`, `Metric` and `Observation`)                                                                  |
 
 ### 6.3 Backend REST API
 
-A first draft for the backend API contains the following endpoints. These might change in the future:
+The first draft for the backend API contains the following endpoints. These might change in the future:
 
 | Endpoint                                | Purpose                                                                                                              |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -306,14 +306,14 @@ A first draft for the backend API contains the following endpoints. These might 
 
 ### 6.4. Data acquisition
 
-It is still open when the backend fetches the external data. Currently, two approaches are being considered. In both cases the fetched data is stored dynamically and the scoring calculations are performed on cached data when requested by the user. The current MVP deliverable has the external data sources independent of the user's input, as in, the cities and metrics are pre-determined.
+It is still open when the backend fetches the external data. Currently, two approaches are being considered. In both cases the fetched data is stored dynamically and the scoring calculations are performed on cached data when requested by the user. In the currently planned deliverable the external data sources are independent of the user's input, since the cities and metrics are predetermined.
 
 | Approach | Description                                          | Advantages                                                          | Disadvantages                                                                                    |
 | -------- | ---------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Lazy     | Data is fetched with the first request that needs it | Fast application start and no work for data that is never requested | First request can be slow and depends on the external APIs                                       |
 | Eager    | All data is fetched once when the backend starts     | Requests are fast and independent of the external APIs afterwards   | Slow start and the application has to cope with partially loaded data if a source is unavailable |
 
-Because the cache sits behind `IMetricProvider`, switching between the two approaches only affects the data layer and potentially the startup code, but not the service or HTTP layer. The cache lives only in RAM and is empty after a restart. Persisting it throughout restarts could be a possible extension for later development phases.`
+Because the cache sits behind `IMetricProvider`, switching between the two approaches only affects the data layer and potentially the startup code, but not the service or HTTP layer. The cache lives only in RAM and is empty after a restart. Persisting it across restarts could be a possible extension for later development phases.
 
 ### 6.5 Interaction
 
@@ -365,20 +365,20 @@ sequenceDiagram
     FE-->>U: ranking, map and charts
 ```
 
-### 6.6 Resillience against errors
+### 6.6 Resillience to errors
 
-As already mentioned in the third section, missing data must not break the results. This does not only apply to single metrics, but also to sources in general. If fetching from a source fails, e.g. due to network errors or malformed responses, this needs to be handled properly. Missing values need to be excluded from scoring and marked in the UI. The exact communication of error results due to communication failures between external APIs and the backend but also the backend and the frontend will be defined during the implementation.
+As already mentioned in the third section, missing data must not break the results. This does not only apply to single metrics, but also to sources in general. If fetching from a source fails, e.g. due to network errors or malformed responses, this must be handled gracefully. Missing values need to be excluded from scoring and marked in the UI. The exact way errors are communicated, both between the external APIs and the backend and between the backend and the frontend, will be defined during the implementation.
 
 ## 7. Team and division of labour
 
-| Member            | Completed contributions                                                                                                                                                                                                                                                                                                                               | Future contributions                                                                                                                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Daniel Albu       | <ul><li>Topic discussion participation</li><li>API research</li><li>Extensive backend design collaboration</li><li>Backend structure planning</li><li>Meeting notes and data organization</li><li>Contribution to prototype submission</li></ul>                                                                                                      | <ul><li>**[TBD]**</li></ul>                                                                                                                                                                                      |
-| Jan Felix Fuchs   | <ul><li>Topic discussion participation</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li></li><li>Backend design collaboration</li><li>Significant documentation and diagrams for prototype submission</li><li>Backend structure planning</li><li>Contribution to prototype submission</li></ul> | <ul><li>Implementation of adapaters</li><li>Implementation of city catalogue</li><li>Potentially future React implementations, as addition to Jingjing future contributions</li></ul>                            |
-| Jingjing Yang     | <ul><li>Topic discussion participation</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                                                                                                        | <ul><li>Future React implementations, e.g. comparision page, sorting order</li><li>Implementation of API contracts between frontend and backend</li><li>HTTP layer implementation</li><li>Unit testing</li></ul> |
-| Miquel Agudo Juan | <ul><li>Topic discussion participation</li><li>Contribution to prototype design in Figma</li></li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                    | <ul><li>**[TBD]**</li></ul>                                                                                                                                                                                      |
+| Member            | Completed contributions                                                                                                                                                                                                                                                                                                                          | Future contributions                                                                                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Daniel Albu       | <ul><li>Topic discussion participation</li><li>API research</li><li>Extensive backend design collaboration</li><li>Backend structure planning</li><li>Meeting notes and data organisation</li><li>Contribution to prototype submission</li></ul>                                                                                                 | <ul><li>**[TBD]**</li></ul>                                                                                                                                                                                     |
+| Jan Felix Fuchs   | <ul><li>Topic discussion participation</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li><li>Backend design collaboration</li><li>Significant documentation and diagrams for prototype submission</li><li>Backend structure planning</li><li>Contribution to prototype submission</li></ul> | <ul><li>Implementation of adapaters</li><li>Implementation of city catalogue</li><li>Future React implementations, as addition to Jingjing future contributions</li></ul>                                       |
+| Jingjing Yang     | <ul><li>Topic discussion participation</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                                                                                                   | <ul><li>Future React implementations, e.g. comparison page, sorting order</li><li>Implementation of API contracts between frontend and backend</li><li>HTTP layer implementation</li><li>Unit testing</li></ul> |
+| Miquel Agudo Juan | <ul><li>Topic discussion participation</li><li>Contribution to prototype design in Figma</li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                    | <ul><li>**[TBD]**</li></ul>                                                                                                                                                                                     |
 
-Documentation, code review and testing are shared. Responsibilities may change throughout the project but will be document.
+Documentation, code review and testing are shared. Responsibilities may change during the project but will be documented.
 
 **[TBD: remove once future contributions are set]**
 
@@ -393,7 +393,7 @@ Documentation, code review and testing are shared. Responsibilities may change t
 > - Backend implementations
 >   - implementation of HTTP layer
 >   - implementation of adapaters
->   - implementation of data storage and organization
+>   - implementation of data storage and organisation
 >   - writing unit tests
 >   - creating catalogue for cities
 >   - planning and implementing scoring calculation

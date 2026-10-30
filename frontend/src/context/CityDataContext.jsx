@@ -1,14 +1,9 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-
-import { getCities, getScores } from "../api/cityApi";
+import { createContext, useContext, useEffect, useState } from 'react';
+import { getCities, getScores } from '../api/cityApi';
 
 const CityDataContext = createContext(null);
 
+// Slider values are 1–5. Backend uses them as relative weights.
 const defaultWeights = {
   quality_of_life: 3,
   housing: 3,
@@ -20,68 +15,47 @@ const defaultWeights = {
 export function CityDataProvider({ children }) {
   const [cities, setCities] = useState([]);
   const [scores, setScores] = useState([]);
-
-  const [draftWeights, setDraftWeights] = useState(defaultWeights);
-  const [appliedWeights, setAppliedWeights] = useState(defaultWeights);
-
-  const [loading, setLoading] = useState(false);
+  const [draftWeights, setDraftWeights] = useState({ ...defaultWeights });
+  const [appliedWeights, setAppliedWeights] = useState({ ...defaultWeights });
+  const [citiesLoading, setCitiesLoading] = useState(true);
+  const [scoresLoading, setScoresLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Load initial data
   useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-
-      try {
-        const [cityData, scoreData] = await Promise.all([
-          getCities(),
-          getScores(defaultWeights),
-        ]);
-
-        setCities(cityData.cities);
-        setScores(scoreData.cities);
-        setError(null);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadData();
+    let active = true;
+    Promise.allSettled([getCities(), getScores(defaultWeights)]).then(([cityResult, scoreResult]) => {
+      if (!active) return;
+      if (cityResult.status === 'fulfilled') setCities(cityResult.value.cities ?? []);
+      if (scoreResult.status === 'fulfilled') setScores(scoreResult.value.cities ?? []);
+      const failures = [cityResult, scoreResult].filter(x => x.status === 'rejected');
+      if (failures.length) setError(failures.map(x => x.reason.message).join('; '));
+      setCitiesLoading(false);
+      setScoresLoading(false);
+    });
+    return () => { active = false; };
   }, []);
 
-  // Called only when Apply is clicked
   async function applyPreferences() {
-    setLoading(true);
-
+    if (scoresLoading) return;
+    const requested = { ...draftWeights };
+    setScoresLoading(true);
+    setError(null);
     try {
-      const newWeights = { ...draftWeights };
-      const scoreData = await getScores(newWeights);
-
-      setScores(scoreData.cities);
-      setAppliedWeights(newWeights);
-      setError(null);
+      const result = await getScores(requested);
+      setScores(result.cities ?? []);
+      setAppliedWeights(requested);
     } catch (err) {
       setError(err.message);
     } finally {
-      setLoading(false);
+      setScoresLoading(false);
     }
   }
 
   return (
-    <CityDataContext.Provider
-      value={{
-        cities,
-        scores,
-        draftWeights,
-        setDraftWeights,
-        appliedWeights,
-        applyPreferences,
-        loading,
-        error,
-      }}
-    >
+    <CityDataContext.Provider value={{
+      cities, scores, draftWeights, setDraftWeights, appliedWeights,
+      applyPreferences, citiesLoading, scoresLoading, error,
+    }}>
       {children}
     </CityDataContext.Provider>
   );
@@ -89,10 +63,6 @@ export function CityDataProvider({ children }) {
 
 export function useCityData() {
   const context = useContext(CityDataContext);
-
-  if (!context) {
-    throw new Error("useCityData must be used within CityDataProvider");
-  }
-
+  if (!context) throw new Error('useCityData must be used within CityDataProvider');
   return context;
 }

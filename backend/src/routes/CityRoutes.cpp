@@ -48,7 +48,7 @@ void registerCityRoutes(httplib::Server &server) {
 
     for (const auto &city : dummy::cities()) {
       response["cities"].push_back({
-        {"id", city.id},
+        {"id", api::toKey(city.id)},
         {"name", city.name},
         {"country", city.countryCode},
         {"flag", city.flag},
@@ -95,7 +95,7 @@ void registerCityRoutes(httplib::Server &server) {
         const double overall = dummy::overallScore(city, priorities);
 
         response["cities"].push_back({
-          {"cityId", city.cityId},
+          {"cityId", api::toKey(city.cityId)},
           {"overallScore", overall},
           {"categoryScores", categoryScores}
         });

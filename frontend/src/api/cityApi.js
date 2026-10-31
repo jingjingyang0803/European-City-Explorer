@@ -1,12 +1,10 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api';
-
 async function readJson(response) {
   if (!response.ok) throw new Error(`API request failed: ${response.status}`);
   return response.json();
 }
 
 export async function getCities() {
-  return readJson(await fetch(`${API_BASE}/cities`));
+  return readJson(await fetch(`api/cities`));
 }
 
 export async function getScores(weights) {
@@ -14,5 +12,5 @@ export async function getScores(weights) {
   for (const [key, value] of Object.entries(weights)) {
     params.set(key, String(value));
   }
-  return readJson(await fetch(`${API_BASE}/scores?${params.toString()}`));
+  return readJson(await fetch(`api/scores?${params.toString()}`));
 }

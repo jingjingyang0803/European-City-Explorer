@@ -1,50 +1,53 @@
 import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
+import categories from '../../config/categoryMetadata';
+import scoreColor from '../../config/scoreColor';
 
-import { scoreColor } from '../../utils/scoring';
-import categories from '../../data/categories';
+const showScore = (value) => (value == null ? 'N/A' : Number(value).toFixed(1));
 
-export default function CityMarker({ capital, overallScore }) {
+export default function CityMarker({ city, scoreData }) {
+  const overallScore = scoreData?.overallScore;
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>
         <g style={{ cursor: 'pointer' }}>
-          <circle r={10} fill={scoreColor(overallScore)} stroke="#FFFFFF" strokeWidth={1.2} />
-          <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
-            {capital.flag}
-          </text>
+          <circle
+            r={10}
+            fill={overallScore == null ? '#A0A0A0' : scoreColor(overallScore)}
+            stroke="#FFFFFF"
+            strokeWidth={1.2}
+          />
+          {city.flag && (
+            <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
+              {city.flag}
+            </text>
+          )}
         </g>
       </HoverCard.Target>
-
-      <HoverCard.Dropdown p={0} w={180}>
+      <HoverCard.Dropdown p={0} w={190}>
         <Stack gap={7} p="xs">
           <Group justify="space-between" align="center" wrap="nowrap" gap={4}>
             <div style={{ minWidth: 0 }}>
-              <Text fw={600} size="sm" lh={1.2}>
-                {capital.name}
+              <Text fw={600} size="sm">
+                {city.name}
               </Text>
-              <Text size="xs" c="dimmed" lh={1.2}>
-                {capital.country}
+              <Text size="xs" c="dimmed">
+                {city.country}
               </Text>
             </div>
-
-            <Badge size="md" color={scoreColor(overallScore)}>
-              {overallScore}
+            <Badge color={overallScore == null ? 'gray' : scoreColor(overallScore)}>
+              {showScore(overallScore)}
             </Badge>
           </Group>
-
           <Divider />
-
-          {Object.entries(categories).map(([key, { label }]) => (
-            <Group key={key} justify="space-between" align="center" wrap="nowrap" gap={4}>
-              <Text size="xs" lh={1.3}>
-                {label}
-              </Text>
-
-              <Badge size="sm" color={scoreColor(capital.scores[key])} style={{ flexShrink: 0 }}>
-                {capital.scores[key]}
-              </Badge>
-            </Group>
-          ))}
+          {Object.entries(categories).map(([key, { label }]) => {
+            const value = scoreData?.categoryScores?.[categories[key].apiKey];
+            return (
+              <Group key={key} justify="space-between" wrap="nowrap" gap={4}>
+                <Text size="xs">{label}</Text>
+                <Badge color={value == null ? 'gray' : scoreColor(value)}>{showScore(value)}</Badge>
+              </Group>
+            );
+          })}
         </Stack>
       </HoverCard.Dropdown>
     </HoverCard>

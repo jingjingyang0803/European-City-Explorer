@@ -5,8 +5,7 @@ import { CursorIcon, PlusIcon, MinusIcon } from '@phosphor-icons/react';
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from 'react-simple-maps';
 
 import geography from '../../assets/geography.json';
-import cities from '../../data/cities';
-import { calculateScore } from '../../utils/ranking';
+import { useCityData } from '../../context/CityDataContext';
 
 import CityMarker from './CityMarker';
 import MapLegend from './MapLegend';
@@ -21,7 +20,9 @@ const MIN_ZOOM = 1;
 const MAX_ZOOM = 5;
 const ZOOM_STEP = 0.5;
 
-export default function CityMap({ appliedPreferences }) {
+export default function CityMap() {
+  const { cities, scores } = useCityData();
+  const scoresById = Object.fromEntries(scores.map((s) => [s.cityId, s]));
   const [position, setPosition] = useState({
     coordinates: DEFAULT_POSITION,
     zoom: DEFAULT_ZOOM,
@@ -103,8 +104,8 @@ export default function CityMap({ appliedPreferences }) {
           </Geographies>
 
           {cities.map((city) => (
-            <Marker key={city.name} coordinates={city.coordinates}>
-              <CityMarker capital={city} overallScore={calculateScore(city, appliedPreferences)} />
+            <Marker key={city.id} coordinates={[city.longitude, city.latitude]}>
+              <CityMarker city={city} scoreData={scoresById[city.id]} />
             </Marker>
           ))}
         </ZoomableGroup>

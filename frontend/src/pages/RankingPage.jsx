@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Card, Select, Stack, Text, Title, Group } from '@mantine/core';
 
-import categories from '../data/categories';
-import { getRanking } from '../utils/ranking';
+import { categories } from '../config/categoryMetadata';
+import { useCityData } from '../context/CityDataContext';
 import RankingChart from '../components/ranking/RankingChart';
 
-export default function RankingPage({ appliedPreferences }) {
+export default function RankingPage() {
+  const { cities, scores } = useCityData();
   const [category, setCategory] = useState('overall');
 
   const options = [
@@ -19,7 +20,19 @@ export default function RankingPage({ appliedPreferences }) {
     })),
   ];
 
-  const rankedCities = getRanking(category, appliedPreferences);
+  const citiesById = Object.fromEntries(cities.map((city) => [city.id, city]));
+  const rankedCities = scores
+    .map((score) => ({
+      ...citiesById[score.cityId],
+      cityId: score.cityId,
+      name: citiesById[score.cityId]?.name ?? score.cityId,
+      rankingScore:
+        category === 'overall'
+          ? score.overallScore
+          : score.categoryScores?.[categories[category].apiKey],
+    }))
+    .filter((city) => city.rankingScore != null)
+    .sort((a, b) => b.rankingScore - a.rankingScore || a.name.localeCompare(b.name));
 
   const selectedLabel = options.find((option) => option.value === category)?.label;
 

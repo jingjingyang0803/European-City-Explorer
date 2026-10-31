@@ -1,5 +1,5 @@
 import { Box, Group, Stack, Text, Title } from '@mantine/core';
-import categories from '../../data/categories';
+import categories from '../../config/categoryMetadata';
 
 export default function PreferencePieChart({ preferences }) {
   const entries = Object.entries(categories);

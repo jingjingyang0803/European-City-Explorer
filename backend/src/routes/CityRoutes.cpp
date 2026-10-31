@@ -1,64 +1,82 @@
 
 #include "routes/CityRoutes.h"
+#include "routes/ApiNames.h"
 #include "services/DummyCityService.h"
 
 #include <httplib.h>
 #include <nlohmann/json.hpp>
 
-#include <array>
-#include <cmath>
 #include <exception>
 #include <stdexcept>
 #include <string>
 
 using json = nlohmann::json;
 
+namespace {
+
+// Parses a weight from a query parameter (whole number from 1 to 5).
+// Anything else (text, decimals, too large, out of range) is an invalid
+// weight and leads to HTTP 400.
+int parseWeight(const std::string &key, const std::string &value) {
+  const std::string message = "Invalid weight for category: " + key;
+
+  size_t pos = 0;
+  int weight = 0;
+
+  try {
+    weight = std::stoi(value, &pos);
+  } catch (const std::exception &) {
+    // not a number or too large
+    throw std::invalid_argument(message);
+  }
+
+  if (pos != value.size() || weight < 1 || weight > 5) {
+    // traling text or out of range
+    throw std::invalid_argument(message);
+  }
+
+  return weight;
+}
+};
+
 void registerCityRoutes(httplib::Server &server) {
 
   // GET /api/cities
-  server.Get("/api/cities",
-             [](const httplib::Request &, httplib::Response &res) {
-               json response;
-               response["cities"] = json::array();
+  server.Get("/api/cities", [](const httplib::Request &, httplib::Response &res) {
+    json response;
+    response["cities"] = json::array();
 
-               for (const auto &city : dummy::cities()) {
-                 response["cities"].push_back({{"id", city.id},
-                                               {"name", city.name},
-                                               {"country", city.country},
-                                               {"flag", city.flag},
-                                               {"latitude", city.latitude},
-                                               {"longitude", city.longitude}});
-               }
+    for (const auto &city : dummy::cities()) {
+      response["cities"].push_back({
+        {"id", city.id},
+        {"name", city.name},
+        {"country", city.countryCode},
+        {"flag", city.flag},
+        {"latitude", city.latitude},
+        {"longitude", city.longitude}
+      });
+    }
 
-               res.set_content(response.dump(), "application/json");
-             });
+    res.set_content(response.dump(), "application/json");
+  });
 
   // GET /api/scores
-  server.Get("/api/scores", [](const httplib::Request &req,
-                               httplib::Response &res) {
+  server.Get("/api/scores", [](const httplib::Request &req, httplib::Response &res) {
     try {
-      // Default category weights: 3 (slider range 1–5)
-      std::array<double, 5> weights = {3, 3, 3, 3, 3};
-
       const auto &categories = dummy::categories();
 
+      // Default category weights: 3 (slider range 1–5)
+      domain::Priorities priorities;
+      for (const auto category : categories) {
+        priorities.weights[category] = 3;
+      }
+
       // Read individual query parameters
-      for (size_t i = 0; i < categories.size(); ++i) {
-        const std::string key = categories[i];
+      for (const auto category : categories) {
+        const std::string key = api::toKey(category);
 
         if (req.has_param(key)) {
-          const std::string value = req.get_param_value(key);
-
-          size_t pos = 0;
-          const double weight = std::stod(value, &pos);
-
-          // Reject invalid or out-of-range weights
-          if (pos != value.size() || !std::isfinite(weight) || weight < 1.0 ||
-              weight > 5.0) {
-            throw std::invalid_argument("Invalid weight for category: " + key);
-          }
-
-          weights[i] = weight;
+          priorities.weights[category] = parseWeight(key, req.get_param_value(key));
         }
       }
 
@@ -67,17 +85,20 @@ void registerCityRoutes(httplib::Server &server) {
 
       for (const auto &city : dummy::cityScores()) {
 
+        // categories without a score are left out of the response
         json categoryScores = json::object();
 
-        for (size_t i = 0; i < categories.size(); ++i) {
-          categoryScores[categories[i]] = city.categoryScores[i];
+        for (const auto &entry : city.categoryScores) {
+          categoryScores[api::toKey(entry.first)] = entry.second;
         }
 
-        const double overall = dummy::overallScore(city, weights);
+        const double overall = dummy::overallScore(city, priorities);
 
-        response["cities"].push_back({{"cityId", city.cityId},
-                                      {"overallScore", overall},
-                                      {"categoryScores", categoryScores}});
+        response["cities"].push_back({
+          {"cityId", city.cityId},
+          {"overallScore", overall},
+          {"categoryScores", categoryScores}
+        });
       }
 
       res.set_content(response.dump(), "application/json");

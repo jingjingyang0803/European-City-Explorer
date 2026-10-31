@@ -1,5 +1,5 @@
 import { Box, Card, Group, Stack, Text } from '@mantine/core';
-import { COLOR_STOPS } from '../../utils/scoring';
+import { COLOR_STOPS } from '../../utils/scoreColor';
 
 export default function MapLegend() {
   const gradient = `linear-gradient(to right, ${COLOR_STOPS.map(

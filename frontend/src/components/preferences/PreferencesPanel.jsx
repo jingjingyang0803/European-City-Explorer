@@ -3,7 +3,7 @@ import CategoryEntry from './PreferenceSlider';
 import PreferencePieChart from './PreferencePieChart';
 import categories from '../../data/categories';
 
-export default function Aside({ preferences, onPreferenceChange, onApply, loading }) {
+export default function PreferencesPanel({ preferences, onPreferenceChange, onApply, loading }) {
   return (
     <Stack gap="md">
       <Card p="md" radius="md">

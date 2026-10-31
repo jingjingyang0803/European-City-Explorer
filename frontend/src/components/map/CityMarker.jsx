@@ -1,5 +1,5 @@
 import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
-import { scoreColor } from '../../utils/scoring';
+import { scoreColor } from '../../utils/scoreColor';
 import categories from '../../data/categories';
 import { apiCategoryKeys } from '../../utils/categoryKeys';
 

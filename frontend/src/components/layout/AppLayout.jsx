@@ -2,7 +2,7 @@ import { AppShell, Burger, Drawer, Group, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 
-import routes from '../../routes/routes';
+import routes from '../../config/routes';
 import { useCityData } from '../../context/CityDataContext';
 import categories from '../../config/categoryMetadata';
 

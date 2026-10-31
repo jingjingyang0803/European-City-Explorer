@@ -8,7 +8,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { NavLink } from 'react-router';
-import routes from '../../routes/routes';
+import routes from '../../config/routes';
 import NavItem from './NavItem';
 
 export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) {

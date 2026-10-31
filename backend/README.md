@@ -45,8 +45,7 @@ backend/
 └── src/
     ├── main.cpp
     ├── models/
-    │   ├── City.h
-    │   └── CityScore.h
+    │   └── City.h
     ├── routes/
     │   ├── CityRoutes.h
     │   └── CityRoutes.cpp
@@ -58,15 +57,14 @@ backend/
 
 ### File Responsibilities
 
-| File                            | Description                                                                                       |
-| ------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `main.cpp`                      | Initializes the HTTP server, registers API routes, and starts listening for requests.             |
-| `models/City.h`                 | Defines the `City` struct containing city information (ID, name, country, flag, and coordinates). |
-| `models/CityScore.h`            | Defines the `CityScore` struct containing city IDs and category scores.                           |
-| `routes/CityRoutes.h`           | Declares the function for registering city-related HTTP endpoints.                                |
-| `routes/CityRoutes.cpp`         | Handles GET requests, parses query parameters, and returns JSON responses.                        |
-| `services/DummyCityService.h`   | Declares functions for accessing dummy data and calculating overall scores.                       |
-| `services/DummyCityService.cpp` | Stores temporary city and category score data and implements weighted score calculation.          |
-| `CMakeLists.txt`                | Configures the build and includes the required C++ source files.                                  |
+| File                            | Description                                                                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.cpp`                      | Initializes the HTTP server, registers API routes, and starts listening for requests.                                                   |
+| `models/City.h`                 | Defines the City and CityScore structs, storing city information (ID, name, country, flag, coordinates) and category scores separately. |
+| `routes/CityRoutes.h`           | Declares the function for registering city-related HTTP endpoints.                                                                      |
+| `routes/CityRoutes.cpp`         | Handles GET requests, parses query parameters, and returns JSON responses.                                                              |
+| `services/DummyCityService.h`   | Declares functions for accessing dummy data and calculating overall scores.                                                             |
+| `services/DummyCityService.cpp` | Stores temporary city and category score data and implements weighted score calculation.                                                |
+| `CMakeLists.txt`                | Configures the build and includes the required C++ source files.                                                                        |
 
 **Note:** These APIs are temporary and will be connected to the actual backend services later. Backend setup, running instructions, and UI details are documented elsewhere.

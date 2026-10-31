@@ -1,7 +1,6 @@
 #pragma once
 
 #include "models/City.h"
-#include "models/CityScore.h"
 
 #include <array>
 #include <vector>

@@ -3,7 +3,7 @@ import CategoryEntry from './PreferenceSlider';
 import PreferencePieChart from './PreferencePieChart';
 import categories from '../../data/categories';
 
-export default function Aside({ preferences, onPreferenceChange, onApply }) {
+export default function Aside({ preferences, onPreferenceChange, onApply, loading }) {
   return (
     <Stack gap="md">
       <Card p="md" radius="md">
@@ -28,7 +28,7 @@ export default function Aside({ preferences, onPreferenceChange, onApply }) {
             ))}
           </Stack>
 
-          <Button fullWidth onClick={onApply}>
+          <Button fullWidth onClick={onApply} loading={loading} disabled={loading}>
             Apply Changes
           </Button>
         </Stack>

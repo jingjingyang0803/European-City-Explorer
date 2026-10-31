@@ -1,19 +1,19 @@
 #pragma once
 
-#include "models/City.h"
+#include "domain/City.h"
+#include "domain/Scoring.h"
 
 #include <array>
 #include <vector>
 
 namespace dummy {
 
-const std::vector<City> &cities();
+const std::vector<domain::City> &cities();
 
-const std::vector<CityScore> &cityScores();
+const std::vector<domain::CityScore> &cityScores();
 
-const std::array<const char *, 5> &categories();
+const std::array<domain::Category, 5> &categories();
 
-double overallScore(const CityScore &city,
-                    const std::array<double, 5> &weights);
+double overallScore(const domain::CityScore &city, const domain::Priorities &priorities);
 
-} // namespace dummy
+}

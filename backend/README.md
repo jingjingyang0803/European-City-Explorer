@@ -4,3 +4,57 @@
 >
 > - [README.md for the instructions and overview](../README.md)
 > - [README.md for the frontend](/frontend/README.md)
+
+## Temporary Frontend-Testing API
+
+These two temporary APIs provide dummy city data and scores for frontend development and testing before the actual backend data fetching and scoring logic is implemented.
+
+- **GET /api/cities** – Returns city information, including names, countries, flags, and coordinates, for displaying markers on the map.
+- **GET /api/scores** – Returns all cities' category scores and calculates overall scores based on the provided category weights. This allows the frontend to test preference changes, rankings, and city score displays.
+
+### API Testing
+
+Once the backend server is running, the APIs can be tested directly in a browser:
+
+- [http://localhost:8080/api/cities](http://localhost:8080/api/cities)
+- [http://localhost:8080/api/scores](http://localhost:8080/api/scores)
+
+To test different preference weights:
+
+[http://localhost:8080/api/scores?quality_of_life=5&housing=1&mobility=3&labour_market=3&culture_tourism=3](http://localhost:8080/api/scores?quality_of_life=5&housing=1&mobility=3&labour_market=3&culture_tourism=3)
+
+Changing the weights should update the overall scores while keeping the category scores unchanged.
+
+### Project Structure
+
+```text
+backend/
+├── CMakeLists.txt
+└── src/
+    ├── main.cpp
+    ├── models/
+    │   ├── City.h
+    │   └── CityScore.h
+    ├── routes/
+    │   ├── CityRoutes.h
+    │   └── CityRoutes.cpp
+    ├── services/
+    │   ├── DummyCityService.h
+    │   └── DummyCityService.cpp
+    └── api_clients/
+```
+
+### File Responsibilities
+
+| File                            | Description                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `main.cpp`                      | Initializes the HTTP server, registers API routes, and starts listening for requests.             |
+| `models/City.h`                 | Defines the `City` struct containing city information (ID, name, country, flag, and coordinates). |
+| `models/CityScore.h`            | Defines the `CityScore` struct containing city IDs and category scores.                           |
+| `routes/CityRoutes.h`           | Declares the function for registering city-related HTTP endpoints.                                |
+| `routes/CityRoutes.cpp`         | Handles GET requests, parses query parameters, and returns JSON responses.                        |
+| `services/DummyCityService.h`   | Declares functions for accessing dummy data and calculating overall scores.                       |
+| `services/DummyCityService.cpp` | Stores temporary city and category score data and implements weighted score calculation.          |
+| `CMakeLists.txt`                | Configures the build and includes the required C++ source files.                                  |
+
+**Note:** These APIs are temporary and will be connected to the actual backend services later. Backend setup, running instructions, and UI details are documented elsewhere.

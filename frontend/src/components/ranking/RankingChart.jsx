@@ -5,10 +5,10 @@ export default function RankingChart({ cities }) {
   return (
     <Stack gap="xs">
       {cities.map((city, index) => {
-        const score = city.rankingScore;
+        const score = Number(city.rankingScore.toFixed(1));
 
         return (
-          <Box key={`${city.country}-${city.name}`}>
+          <Box key={city.cityId}>
             <Group justify="space-between" mb={4} gap="xs">
               <Group gap="xs" wrap="nowrap">
                 <Text size="sm" c="dimmed" w={28} ta="right">
@@ -16,7 +16,7 @@ export default function RankingChart({ cities }) {
                 </Text>
 
                 <Text size="32px" lh={1}>
-                  {city.flag}
+                  {city.flag || ''}
                 </Text>
 
                 <Box>

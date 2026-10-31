@@ -1,9 +1,248 @@
-import { Card } from '@mantine/core';
+import { useState } from 'react';
+import {
+  Box,
+  Card,
+  Divider,
+  Group,
+  Select,
+  SegmentedControl,
+  SimpleGrid,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
+
+import { categories } from '../config/categoryMetadata';
+import scoreColor from '../config/scoreColor';
+import { useCityData } from '../context/CityDataContext';
+
+const formatScore = (value) =>
+  value != null && Number.isFinite(Number(value)) ? Number(value).toFixed(1) : '—';
+
+function ScoreBar({ score }) {
+  const value = score == null ? null : Number(score);
+  const valid = value != null && Number.isFinite(value);
+
+  return (
+    <Group gap="xs" wrap="nowrap" align="center">
+      <Box
+        bg="gray.2"
+        h={8}
+        style={{
+          flex: 1,
+          borderRadius: 6,
+          overflow: 'hidden',
+        }}
+      >
+        {valid && (
+          <Box
+            h="100%"
+            w={`${Math.max(0, Math.min(100, value))}%`}
+            style={{
+              backgroundColor: scoreColor(value),
+              borderRadius: 6,
+            }}
+          />
+        )}
+      </Box>
+
+      <Text size="sm" fw={600} w={40} ta="right" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        {formatScore(score)}
+      </Text>
+    </Group>
+  );
+}
+
+function CityComparisonCard({ city, score }) {
+  return (
+    <Card withBorder radius="md" p="md" bg="gray.0" h="100%">
+      <Stack gap="lg">
+        {/* City information */}
+        <Stack gap="xs" align="center">
+          <Text size="32px" lh={1}>
+            {city?.flag || ' '}
+          </Text>
+
+          <Text fw={700} ta="center">
+            {city?.name ?? 'No city selected'}
+          </Text>
+
+          <Text size="xs" c="dimmed" ta="center">
+            {city?.country ?? ' '}
+          </Text>
+
+          <Text size="xs" c="dimmed" mt="xs">
+            Overall Score
+          </Text>
+
+          <Title
+            order={2}
+            c={score?.overallScore != null ? scoreColor(score.overallScore) : undefined}
+          >
+            {formatScore(score?.overallScore)}
+          </Title>
+
+          <Text size="xs" c="dimmed">
+            out of 100
+          </Text>
+        </Stack>
+
+        <Divider />
+
+        {/* Category breakdown */}
+        <Stack gap="md">
+          <Text fw={600}>Category Breakdown</Text>
+
+          {Object.entries(categories).map(([key, category]) => {
+            const Icon = category.icon;
+            const categoryScore = score?.categoryScores?.[category.apiKey];
+
+            return (
+              <Box key={key} miw={0}>
+                <Group gap={8} mb={6} wrap="nowrap">
+                  <Icon size={18} color={category.color} style={{ flexShrink: 0 }} />
+
+                  <Text size="sm" fw={500}>
+                    {category.label}
+                  </Text>
+                </Group>
+
+                <ScoreBar score={categoryScore} />
+              </Box>
+            );
+          })}
+        </Stack>
+      </Stack>
+    </Card>
+  );
+}
 
 export default function ComparisonPage() {
+  const { cities, scores, citiesLoading, scoresLoading } = useCityData();
+
+  const [count, setCount] = useState('2');
+  const [selectedIds, setSelectedIds] = useState([]);
+
+  const cityOptions = [...cities]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((city) => ({
+      value: String(city.id),
+      label: `${city.name}, ${city.country}`,
+    }));
+
+  // Select distinct cities by default.
+  const activeIds = [];
+
+  for (let index = 0; index < Number(count); index++) {
+    const preferred = selectedIds[index];
+
+    const id =
+      preferred &&
+      cityOptions.some(({ value }) => value === preferred) &&
+      !activeIds.includes(preferred)
+        ? preferred
+        : (cityOptions.find(({ value }) => !activeIds.includes(value))?.value ?? null);
+
+    activeIds.push(id);
+  }
+
+  const scoresById = new Map(scores.map((entry) => [String(entry.cityId), entry]));
+
+  const citiesById = new Map(cities.map((city) => [String(city.id), city]));
+
+  const compared = activeIds.map((id) => ({
+    id,
+    city: citiesById.get(id),
+    score: scoresById.get(id),
+  }));
+
+  function updateCity(index, value) {
+    setSelectedIds(() => {
+      const next = [...activeIds];
+      next[index] = value;
+      return next;
+    });
+  }
+
+  const loading = citiesLoading || scoresLoading;
+
   return (
-    <Card h="100%">
-      <h1>Comparision</h1>
-    </Card>
+    <Stack w="100%" miw={0}>
+      <Card withBorder radius="md" p="md" w="100%">
+        <Stack gap="lg">
+          {/* Page header */}
+          <Stack gap={4}>
+            <Title order={2}>Compare Cities</Title>
+
+            <Text size="sm" c="dimmed">
+              Compare European cities side by side based on your preferences.
+            </Text>
+          </Stack>
+
+          {/* City selection */}
+          <Group justify="space-between" align="center" wrap="wrap">
+            <Stack gap={4}>
+              <Title order={3}>Select Cities</Title>
+
+              <Text size="sm" c="dimmed">
+                Choose two or three different cities.
+              </Text>
+            </Stack>
+
+            <SegmentedControl
+              aria-label="Number of cities to compare"
+              data={[
+                { label: '2 Cities', value: '2' },
+                { label: '3 Cities', value: '3' },
+              ]}
+              value={count}
+              onChange={setCount}
+            />
+          </Group>
+
+          {/* City cards */}
+          <SimpleGrid
+            cols={{
+              base: 1,
+              sm: 2,
+              lg: Number(count),
+            }}
+            spacing="md"
+          >
+            {compared.map(({ id, city, score }, index) => (
+              <Stack key={index} gap="sm" miw={0}>
+                <Select
+                  label={`City ${index + 1}`}
+                  placeholder="Choose a city"
+                  searchable
+                  data={cityOptions.filter(
+                    ({ value }) => value === id || !activeIds.includes(value)
+                  )}
+                  value={id}
+                  onChange={(value) => updateCity(index, value)}
+                  allowDeselect={false}
+                  disabled={citiesLoading || !cityOptions.length}
+                  nothingFoundMessage="No cities found"
+                />
+
+                <CityComparisonCard city={city} score={score} />
+              </Stack>
+            ))}
+          </SimpleGrid>
+
+          {loading && (
+            <Text size="sm" c="dimmed">
+              Updating city data…
+            </Text>
+          )}
+
+          {!loading && cities.length === 0 && (
+            <Text size="sm" c="dimmed">
+              No cities available.
+            </Text>
+          )}
+        </Stack>
+      </Card>
+    </Stack>
   );
 }

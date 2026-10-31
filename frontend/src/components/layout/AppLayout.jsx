@@ -20,7 +20,9 @@ export default function AppLayout() {
 
   const location = useLocation();
 
-  const showPreferences = location.pathname === routes.home || location.pathname === routes.ranking;
+  const showPreferences = [routes.home, routes.ranking, routes.comparison].includes(
+    location.pathname
+  );
 
   const { draftWeights, setDraftWeights, applyPreferences, scoresLoading, error } = useCityData();
 

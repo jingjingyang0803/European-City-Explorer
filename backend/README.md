@@ -19,7 +19,19 @@ Once the backend server is running, the APIs can be tested directly in a browser
 - [http://localhost:8080/api/cities](http://localhost:8080/api/cities)
 - [http://localhost:8080/api/scores](http://localhost:8080/api/scores)
 
-To test different preference weights:
+**Default Category Weights**
+
+When calling `/api/scores` without query parameters, the backend automatically uses the default weight of `3` for all five categories.
+
+This is equivalent to:
+
+```http
+GET /api/scores?quality_of_life=3&housing=3&mobility=3&labour_market=3&culture_tourism=3
+```
+
+All five parameters are optional, with values ranging from **1 to 5**. If a parameter is omitted, its default value of `3` is used.
+
+**Test different preference weights**
 
 [http://localhost:8080/api/scores?quality_of_life=5&housing=1&mobility=3&labour_market=3&culture_tourism=3](http://localhost:8080/api/scores?quality_of_life=5&housing=1&mobility=3&labour_market=3&culture_tourism=3)
 

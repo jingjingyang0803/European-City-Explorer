@@ -11,8 +11,13 @@ endforeach()
 include(FetchContent)
 FetchContent_Declare(httplib
   GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
-  GIT_TAG v0.61.0)
-FetchContent_MakeAvailable(httplib)
+  GIT_TAG v0.61.0
+  GIT_SHALLOW TRUE)
+FetchContent_Declare(json
+  GIT_REPOSITORY https://github.com/nlohmann/json.git
+  GIT_TAG v3.11.3
+  GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(httplib json)
 
 add_executable(backend
   src/main.cpp
@@ -20,4 +25,7 @@ add_executable(backend
   src/services/DummyCityService.cpp
 )
 target_include_directories(backend PRIVATE src)
-target_link_libraries(backend PRIVATE httplib::httplib)
+target_link_libraries(backend PRIVATE 
+  httplib::httplib
+  nlohmann_json::nlohmann_json
+)

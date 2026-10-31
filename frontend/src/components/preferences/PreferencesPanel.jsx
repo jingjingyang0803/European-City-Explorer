@@ -1,7 +1,7 @@
 import { Button, Card, Stack, Title, Text } from '@mantine/core';
 import CategoryEntry from './PreferenceSlider';
 import PreferencePieChart from './PreferencePieChart';
-import categories from '../../data/categories';
+import categories from '../../config/categoryMetadata';
 
 export default function PreferencesPanel({ preferences, onPreferenceChange, onApply, loading }) {
   return (

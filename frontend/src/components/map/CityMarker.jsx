@@ -1,7 +1,6 @@
 import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
-import { scoreColor } from '../../utils/scoreColor';
-import categories from '../../data/categories';
-import { apiCategoryKeys } from '../../utils/categoryKeys';
+import categories from '../../config/categoryMetadata';
+import scoreColor from '../../config/scoreColor';
 
 const showScore = (value) => (value == null ? 'N/A' : Number(value).toFixed(1));
 
@@ -41,7 +40,7 @@ export default function CityMarker({ city, scoreData }) {
           </Group>
           <Divider />
           {Object.entries(categories).map(([key, { label }]) => {
-            const value = scoreData?.categoryScores?.[apiCategoryKeys[key]];
+            const value = scoreData?.categoryScores?.[categories[key].apiKey];
             return (
               <Group key={key} justify="space-between" wrap="nowrap" gap={4}>
                 <Text size="xs">{label}</Text>

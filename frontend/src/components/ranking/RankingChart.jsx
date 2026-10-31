@@ -1,5 +1,5 @@
 import { Box, Group, Stack, Text, Tooltip } from '@mantine/core';
-import { scoreColor } from '../../utils/scoreColor';
+import scoreColor from '../../config/scoreColor';
 
 export default function RankingChart({ cities }) {
   return (

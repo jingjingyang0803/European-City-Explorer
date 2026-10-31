@@ -23,16 +23,20 @@ export function CityDataProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([getCities(), getScores(defaultWeights)]).then(([cityResult, scoreResult]) => {
-      if (!active) return;
-      if (cityResult.status === 'fulfilled') setCities(cityResult.value.cities ?? []);
-      if (scoreResult.status === 'fulfilled') setScores(scoreResult.value.cities ?? []);
-      const failures = [cityResult, scoreResult].filter(x => x.status === 'rejected');
-      if (failures.length) setError(failures.map(x => x.reason.message).join('; '));
-      setCitiesLoading(false);
-      setScoresLoading(false);
-    });
-    return () => { active = false; };
+    Promise.allSettled([getCities(), getScores(defaultWeights)]).then(
+      ([cityResult, scoreResult]) => {
+        if (!active) return;
+        if (cityResult.status === 'fulfilled') setCities(cityResult.value.cities ?? []);
+        if (scoreResult.status === 'fulfilled') setScores(scoreResult.value.cities ?? []);
+        const failures = [cityResult, scoreResult].filter((x) => x.status === 'rejected');
+        if (failures.length) setError(failures.map((x) => x.reason.message).join('; '));
+        setCitiesLoading(false);
+        setScoresLoading(false);
+      }
+    );
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function applyPreferences() {
@@ -52,10 +56,19 @@ export function CityDataProvider({ children }) {
   }
 
   return (
-    <CityDataContext.Provider value={{
-      cities, scores, draftWeights, setDraftWeights, appliedWeights,
-      applyPreferences, citiesLoading, scoresLoading, error,
-    }}>
+    <CityDataContext.Provider
+      value={{
+        cities,
+        scores,
+        draftWeights,
+        setDraftWeights,
+        appliedWeights,
+        applyPreferences,
+        citiesLoading,
+        scoresLoading,
+        error,
+      }}
+    >
       {children}
     </CityDataContext.Provider>
   );

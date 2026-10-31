@@ -4,7 +4,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router';
 
 import routes from '../../routes/routes';
 import { useCityData } from '../../context/CityDataContext';
-import { apiCategoryKeys } from '../../utils/categoryKeys';
+import categories from '../../config/categoryMetadata';
 
 import Sidebar from './Sidebar';
 import PreferencesPanel from '../preferences/PreferencesPanel';
@@ -26,12 +26,12 @@ export default function AppLayout() {
 
   const preferenceProps = {
     preferences: Object.fromEntries(
-      Object.entries(apiCategoryKeys).map(([uiKey, apiKey]) => [uiKey, draftWeights[apiKey]])
+      Object.entries(categories).map(([uiKey, { apiKey }]) => [uiKey, draftWeights[apiKey]])
     ),
     onPreferenceChange: (key, value) =>
       setDraftWeights((prev) => ({
         ...prev,
-        [apiCategoryKeys[key]]: value,
+        [categories[key].apiKey]: value,
       })),
     onApply: applyPreferences,
     loading: scoresLoading,

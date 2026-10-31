@@ -56,3 +56,5 @@ export function scoreColor(score) {
 
   return COLOR_STOPS[COLOR_STOPS.length - 1].color;
 }
+
+export default scoreColor;

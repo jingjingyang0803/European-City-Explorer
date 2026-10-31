@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Card, Select, Stack, Text, Title, Group } from '@mantine/core';
 
-import categories from '../data/categories';
+import { categories } from '../config/categoryMetadata';
 import { useCityData } from '../context/CityDataContext';
-import { apiCategoryKeys } from '../utils/categoryKeys';
 import RankingChart from '../components/ranking/RankingChart';
 
 export default function RankingPage() {
@@ -30,7 +29,7 @@ export default function RankingPage() {
       rankingScore:
         category === 'overall'
           ? score.overallScore
-          : score.categoryScores?.[apiCategoryKeys[category]],
+          : score.categoryScores?.[categories[category].apiKey],
     }))
     .filter((city) => city.rankingScore != null)
     .sort((a, b) => b.rankingScore - a.rankingScore || a.name.localeCompare(b.name));

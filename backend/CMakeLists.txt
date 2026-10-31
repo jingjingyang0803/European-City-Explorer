@@ -14,5 +14,10 @@ FetchContent_Declare(httplib
   GIT_TAG v0.61.0)
 FetchContent_MakeAvailable(httplib)
 
-add_executable(backend src/main.cpp)
+add_executable(backend
+  src/main.cpp
+  src/routes/CityRoutes.cpp
+  src/services/DummyCityService.cpp
+)
+target_include_directories(backend PRIVATE src)
 target_link_libraries(backend PRIVATE httplib::httplib)

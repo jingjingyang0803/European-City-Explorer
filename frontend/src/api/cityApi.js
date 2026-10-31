@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080/api';
+const API_BASE = '/api';
 
 async function readJson(response) {
   if (!response.ok) throw new Error(`API request failed: ${response.status}`);

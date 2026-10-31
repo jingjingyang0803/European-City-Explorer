@@ -1,9 +1,9 @@
 import Map from '../components/map/CityMap';
 
-export default function ExplorePage({ appliedPreferences }) {
+export default function ExplorePage() {
   return (
     <section className="explore-map">
-      <Map appliedPreferences={appliedPreferences} />
+      <Map />
     </section>
   );
 }

@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { AppShell, Burger, Drawer, Group, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 
 import routes from '../../routes/routes';
-import { defaultPreferences } from '../../utils/ranking';
+import { useCityData } from '../../context/CityDataContext';
+import { apiCategoryKeys } from '../../utils/categoryKeys';
 
 import Sidebar from './Sidebar';
 import PreferencesPanel from '../preferences/PreferencesPanel';
@@ -22,29 +22,19 @@ export default function AppLayout() {
 
   const showPreferences = location.pathname === routes.home || location.pathname === routes.ranking;
 
-  const [preferences, setPreferences] = useState({
-    ...defaultPreferences,
-  });
-
-  const [appliedPreferences, setAppliedPreferences] = useState({
-    ...defaultPreferences,
-  });
-
-  function handlePreferenceChange(key, value) {
-    setPreferences((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  }
-
-  function handleApply() {
-    setAppliedPreferences({ ...preferences });
-  }
+  const { draftWeights, setDraftWeights, applyPreferences, scoresLoading, error } = useCityData();
 
   const preferenceProps = {
-    preferences,
-    onPreferenceChange: handlePreferenceChange,
-    onApply: handleApply,
+    preferences: Object.fromEntries(
+      Object.entries(apiCategoryKeys).map(([uiKey, apiKey]) => [uiKey, draftWeights[apiKey]])
+    ),
+    onPreferenceChange: (key, value) =>
+      setDraftWeights((prev) => ({
+        ...prev,
+        [apiCategoryKeys[key]]: value,
+      })),
+    onApply: applyPreferences,
+    loading: scoresLoading,
   };
 
   return (
@@ -97,6 +87,11 @@ export default function AppLayout() {
           className={`app-main ${location.pathname === routes.home ? 'map-main' : 'scroll-main'}`}
         >
           <div className="page-layout">
+            {error && (
+              <Text c="red" size="sm" role="alert">
+                {error}
+              </Text>
+            )}
             {showPreferences && (
               <section className="inline-preferences">
                 <PreferencesPanel {...preferenceProps} />
@@ -104,15 +99,9 @@ export default function AppLayout() {
             )}
 
             <Routes>
-              <Route
-                path={routes.home}
-                element={<ExplorePage appliedPreferences={appliedPreferences} />}
-              />
+              <Route path={routes.home} element={<ExplorePage />} />
 
-              <Route
-                path={routes.ranking}
-                element={<RankingPage appliedPreferences={appliedPreferences} />}
-              />
+              <Route path={routes.ranking} element={<RankingPage />} />
 
               <Route path={routes.comparison} element={<ComparisonPage />} />
 

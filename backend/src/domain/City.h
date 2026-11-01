@@ -20,7 +20,8 @@ struct City {
     double latitude{};
     double longitude{};
     BoundingBox boundingBox;
-    std::string eurostatCode; 
+    std::string eurostatUrbanAuditCode;   // Urban Audit code (dwellings, cars, hotels)
+    std::string eurostatSpatialRentCode;  // Spatial Rent code (rents)
     std::string flag;
 };
 }

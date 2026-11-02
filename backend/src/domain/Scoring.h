@@ -1,6 +1,7 @@
 #pragma once
  
 #include "domain/Ids.h"
+#include "domain/Category.h"
  
 #include <map>
 #include <optional>
@@ -20,7 +21,5 @@ struct CityScore {
 
 struct ScoreResult {
     std::vector<CityScore> scores;
-    std::vector<int> ranking;
-    Year referenceYear{};
 };
 }

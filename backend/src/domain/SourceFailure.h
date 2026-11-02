@@ -1,8 +1,12 @@
 #pragma once
-#include "domain/Source.h"
-#include "domain/Ids.h"
-#include "string_view"
 
+#include "domain/Ids.h"
+#include "domain/Source.h"
+
+#include <string>
+
+namespace domain {
+    
 enum class FailureReason{
     NotFound    = 1,
     Timeout     = 2,
@@ -15,10 +19,11 @@ Right now it shows failure on a metric by metric case for each city and each yea
 Do we need this level of resolution in the failure report?
 */ 
 struct SourceFailure {
-    domain::Source      source;
+    Source              source;
     domain::CityId      city;
     domain::MetricId    metric;
     domain::Year        year;
     FailureReason       reason;    
-    std::string_view    detail;     
+    std::string         detail;     
 };
+}

@@ -1,6 +1,8 @@
 #pragma once
 
 #include "domain/Ids.h"
+#include "domain/Category.h"
+#include "domain/Source.h"
 
 #include <string>
 
@@ -12,6 +14,7 @@ struct Metric {
     std::string name;
     std::string unit;
     bool higherIsBetter{};
-    std::string source;
+    Source source;
+    std::string sourceRef;
 };
 }

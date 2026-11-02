@@ -1,7 +1,7 @@
 #pragma once
 
-#include "storage/IObservationWriter.h"
-#include "storage/ISourceAdapter.h"
+#include "data_layer/ingestion/IObservationWriter.h"
+#include "data_layer/ingestion/adapter/ISourceAdapter.h"
 #include <memory>
 
 namespace data_layer {
@@ -14,7 +14,7 @@ class ObservationIngestor {
     
     private:
     IObservationWriter& writer_;
-    std::vector<std::unique_ptr<ISourceAdapter>>adapters_;
+    std::vector<std::unique_ptr<ISourceAdapter>> adapters_;
 };
 
 }

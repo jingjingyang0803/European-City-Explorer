@@ -1,6 +1,6 @@
 #pragma once
 
-#include "services/IObservationProvider.h"
+#include "service_layer/provision/IObservationProvider.h"
 
 namespace domain { class Selection; }
 
@@ -15,7 +15,7 @@ class ObservationCache;
 class ObservationProvider : public IObservationProvider {
 public:
     explicit ObservationProvider(const ObservationCache& cache) : cache_(cache) {}
-    FetchResult getObservations(const domain::Selection& selection) const override;
+    domain::FetchResult getObservations(const domain::Selection& selection) const override;
 
 private:
     const ObservationCache& cache_; 

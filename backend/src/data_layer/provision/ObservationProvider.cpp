@@ -1,11 +1,11 @@
-#include "ObservationProvider.h"
-#include "ObservationCache.h"
+#include "data_layer/provision/ObservationProvider.h"
+#include "data_layer/storage/ObservationCache.h"
 
 namespace data_layer {
 
-FetchResult ObservationProvider::getObservations(const domain::Selection& selection) const{
+domain::FetchResult ObservationProvider::getObservations(const domain::Selection& selection) const{
     
-    FetchResult fr;
+    domain::FetchResult fr;
     for(auto year : selection.years){
         for(auto city : selection.cities){
             for(auto metric : selection.metrics){

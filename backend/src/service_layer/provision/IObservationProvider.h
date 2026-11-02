@@ -9,6 +9,6 @@
  */
 class IObservationProvider {
 public:
-    virtual FetchResult getObservations(const domain::Selection& selection) const = 0;
+    virtual domain::FetchResult getObservations(const domain::Selection& selection) const = 0;
     virtual ~IObservationProvider() = default;
 };

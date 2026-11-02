@@ -34,7 +34,7 @@ nlohmann::json readJsonFile(const std::string &path) {
 City parseCity(const nlohmann::json& json) {
     City city;
 
-    city.id = json.at("id").get<std::string>();
+    city.id = json.at("id").get<int>();
     city.name = json.at("name").get<std::string>();
     city.countryCode = json.at("countryCode").get<std::string>();
 
@@ -59,7 +59,7 @@ City parseCity(const nlohmann::json& json) {
 Metric parseMetric(const nlohmann::json& json) {
     Metric metric;
 
-    metric.id = json.at("id").get<std::string>();
+    metric.id = json.at("id").get<int>();
     metric.category = categoryFromString(json.at("category").get<std::string>());
     metric.name = json.at("name").get<std::string>();
     metric.unit = json.at("unit").get<std::string>();
@@ -78,14 +78,14 @@ std::vector<T> parseArray(const nlohmann::json &jsonArray, const std::string &pa
     }
 
     std::vector<T> result;
-    std::set<std::string> seenIds;
+    std::set<int> seenIds;
 
     for (const nlohmann::json &jsonEntry : jsonArray) {
         try {
             T parsedObject = parser(jsonEntry);
 
             if (!seenIds.insert(parsedObject.id).second) {
-                throw std::runtime_error("duplicate id: " + parsedObject.id);
+                throw std::runtime_error("duplicate id: " + std::to_string(parsedObject.id));
             }
 
             result.push_back(std::move(parsedObject));

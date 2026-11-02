@@ -5,8 +5,8 @@
 
 namespace domain {
 
-using CityId = std::string;
-using MetricId = std::string;
+using CityId = int;
+using MetricId = int;
 
 // I extended prior to 2023 to allow fetching historical because Eurostat and World Bank metrics may require linear data interpolation
 enum class Year {

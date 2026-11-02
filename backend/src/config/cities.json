@@ -1,6 +1,6 @@
 [
   {
-    "id": "vienna",
+    "id": 1,
     "name": "Vienna",
     "countryCode": "AUT",
     "latitude": 48.2082,
@@ -15,7 +15,7 @@
     "flag": "🇦🇹"
   },
   {
-    "id": "berlin",
+    "id": 2,
     "name": "Berlin",
     "countryCode": "DEU",
     "latitude": 52.52,
@@ -30,7 +30,7 @@
     "flag": "🇩🇪"
   },
   {
-    "id": "helsinki",
+    "id": 3,
     "name": "Helsinki",
     "countryCode": "FIN",
     "latitude": 60.1699,
@@ -45,7 +45,7 @@
     "flag": "🇫🇮"
   },
   {
-    "id": "prague",
+    "id": 4,
     "name": "Prague",
     "countryCode": "CZE",
     "latitude": 50.0,
@@ -60,7 +60,7 @@
     "flag": "🇨🇿"
   },
   {
-    "id": "amsterdam",
+    "id": 5,
     "name": "Amsterdam",
     "countryCode": "NLD",
     "latitude": 52.3676,
@@ -75,7 +75,7 @@
     "flag": "🇳🇱"
   },
   {
-    "id": "paris",
+    "id": 6,
     "name": "Paris",
     "countryCode": "FRA",
     "latitude": 48.8566,
@@ -90,7 +90,7 @@
     "flag": "🇫🇷"
   },
   {
-    "id": "stockholm",
+    "id": 7,
     "name": "Stockholm",
     "countryCode": "SWE",
     "latitude": 59.3293,
@@ -105,7 +105,7 @@
     "flag": "🇸🇪"
   },
   {
-    "id": "madrid",
+    "id": 8,
     "name": "Madrid",
     "countryCode": "ESP",
     "latitude": 40.4168,
@@ -120,7 +120,7 @@
     "flag": "🇪🇸"
   },
   {
-    "id": "warsaw",
+    "id": 9,
     "name": "Warsaw",
     "countryCode": "POL",
     "latitude": 52.2297,
@@ -135,7 +135,7 @@
     "flag": "🇵🇱"
   },
   {
-    "id": "rome",
+    "id": 10,
     "name": "Rome",
     "countryCode": "ITA",
     "latitude": 41.9028,

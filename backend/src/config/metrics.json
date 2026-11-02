@@ -1,6 +1,6 @@
 [
   {
-    "id": "gdp_per_capita",
+    "id": 1,
     "category": "LabourMarket",
     "name": "GDP per Capita",
     "unit": "USD",
@@ -9,7 +9,7 @@
     "sourceRef": "NY.GDP.PCAP.CD"
   },
   {
-    "id": "income_inequality_gini",
+    "id": 2,
     "category": "LabourMarket",
     "name": "Income Inequality (Gini Index)",
     "unit": "index",
@@ -18,7 +18,7 @@
     "sourceRef": "SI.POV.GINI"
   },
   {
-    "id": "life_expectancy",
+    "id": 3,
     "category": "QualityOfLife",
     "name": "Life Expectancy",
     "unit": "years",
@@ -27,7 +27,7 @@
     "sourceRef": "SP.DYN.LE00.IN"
   },
   {
-    "id": "air_pollution_pm25",
+    "id": 4,
     "category": "QualityOfLife",
     "name": "Air Pollution (PM2.5)",
     "unit": "µg/m^3",
@@ -36,7 +36,7 @@
     "sourceRef": "pm2_5"
   },
   {
-    "id": "average_rent",
+    "id": 5,
     "category": "Housing",
     "name": "Average Rent Price",
     "unit": "EUR/m²",
@@ -45,7 +45,7 @@
     "sourceRef": "prc_colc_rents"
   },
   {
-    "id": "conventional_dwellings",
+    "id": 6,
     "category": "Housing",
     "name": "Conventional Dwellings",
     "unit": "dwellings",
@@ -54,7 +54,7 @@
     "sourceRef": "urb_clivcon"
   },
   {
-    "id": "train_metro_stations",
+    "id": 7,
     "category": "Mobility",
     "name": "Train & Metro Stations",
     "unit": "count",
@@ -63,7 +63,7 @@
     "sourceRef": "[\"railway\"=\"station\"]"
   },
   {
-    "id": "ev_charging_stations",
+    "id": 8,
     "category": "Mobility",
     "name": "EV Charging Stations",
     "unit": "count",
@@ -72,7 +72,7 @@
     "sourceRef": "[\"amenity\"=\"charging_station\"]"
   },
   {
-    "id": "tourist_arrivals",
+    "id": 9,
     "category": "CultureEducationAndTourism",
     "name": "International Tourist Arrivals",
     "unit": "arrivals",
@@ -81,7 +81,7 @@
     "sourceRef": "ST.INT.ARVL"
   },
   {
-    "id": "hotel_capacity",
+    "id": 10,
     "category": "CultureEducationAndTourism",
     "name": "Hotel Capacity",
     "unit": "bed places",

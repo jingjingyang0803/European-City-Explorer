@@ -4,7 +4,7 @@
 #include "storage/ISourceAdapter.h"
 #include <memory>
 
-namespace storage {
+namespace data_layer {
 
 class ObservationIngestor {
     public:

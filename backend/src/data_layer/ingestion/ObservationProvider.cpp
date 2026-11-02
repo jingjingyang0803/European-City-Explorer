@@ -1,7 +1,7 @@
 #include "ObservationProvider.h"
 #include "ObservationCache.h"
 
-namespace storage {
+namespace data_layer {
 
 FetchResult ObservationProvider::getObservations(const domain::Selection& selection) const{
     

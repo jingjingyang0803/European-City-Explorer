@@ -1,6 +1,6 @@
 #include "ObservationCache.h"
 
-namespace storage{
+namespace data_layer {
 
 
 const domain::Observation* ObservationCache::lookup( domain::CityId city_id, 

@@ -11,7 +11,7 @@
 #include <map>
 #include <vector>
 
-namespace storage {
+namespace data_layer {
 
 class ObservationCache : public IObservationWriter{
     public:

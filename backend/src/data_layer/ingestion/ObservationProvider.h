@@ -4,7 +4,7 @@
 
 namespace domain { class Selection; }
 
-namespace storage {
+namespace data_layer {
 
 class ObservationCache;
 

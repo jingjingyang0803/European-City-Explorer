@@ -48,8 +48,6 @@ class ObservationCache : public IObservationWriter{
      */
     void recordFailures(std::vector<domain::SourceFailure> failures) override;
     
-    
-    ~ObservationCache() = default;
     private:
     std::vector<domain::SourceFailure> failures_;
     

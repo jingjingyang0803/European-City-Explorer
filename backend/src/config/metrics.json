@@ -38,11 +38,11 @@
   {
     "id": 5,
     "category": "Housing",
-    "name": "Average Rent Price",
-    "unit": "EUR/m²",
+    "name": "Average Rent Price (2-bedroom flat)",
+    "unit": "EUR/month",
     "higherIsBetter": false,
     "source": "eurostat",
-    "sourceRef": "prc_colc_rents"
+    "sourceRef": "prc_colc_rents?building=FLAT2&currency=EUR"
   },
   {
     "id": 6,
@@ -51,7 +51,7 @@
     "unit": "dwellings",
     "higherIsBetter": true,
     "source": "eurostat",
-    "sourceRef": "urb_clivcon"
+    "sourceRef": "urb_clivcon?indic_ur=SA1001V"
   },
   {
     "id": 7,
@@ -87,6 +87,6 @@
     "unit": "bed places",
     "higherIsBetter": true,
     "source": "eurostat",
-    "sourceRef": "urb_ctour"
+    "sourceRef": "urb_ctour?indic_ur=CR2009V"
   }
 ]

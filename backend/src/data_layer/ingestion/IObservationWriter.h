@@ -6,6 +6,8 @@
 
 class IObservationWriter {
 public:  
-    virtual void store(std::vector<domain::Observation> obs);
-    virtual void recordFailures(std::vector<domain::SourceFailure> fails);
+    virtual ~IObservationWriter() = default;
+
+    virtual void store(std::vector<domain::Observation> obs) = 0;
+    virtual void recordFailures(std::vector<domain::SourceFailure> fails) = 0;
 };

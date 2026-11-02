@@ -5,6 +5,8 @@
 
 class ISourceAdapter {
 public:
+    virtual ~ISourceAdapter() = default;
+
     /**
      * @brief 
      * 

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "vienna",
+    "name": "Vienna",
+    "countryCode": "AUT",
+    "latitude": 48.2082,
+    "longitude": 16.3738,
+    "boundingBox": {
+      "south": 48.11,
+      "west": 16.18,
+      "north": 48.32,
+      "east": 16.57
+    },
+    "eurostatCode": "AT001C",
+    "flag": "🇦🇹"
+  },
+  {
+    "id": "berlin",
+    "name": "Berlin",
+    "countryCode": "DEU",
+    "latitude": 52.52,
+    "longitude": 13.405,
+    "boundingBox": {
+      "south": 52.36,
+      "west": 13.08,
+      "north": 52.67,
+      "east": 13.76
+    },
+    "eurostatCode": "DE001C",
+    "flag": "🇩🇪"
+  },
+  {
+    "id": "helsinki",
+    "name": "Helsinki",
+    "countryCode": "FIN",
+    "latitude": 60.1699,
+    "longitude": 24.9384,
+    "boundingBox": {
+      "south": 60.13,
+      "west": 24.82,
+      "north": 60.29,
+      "east": 25.18
+    },
+    "eurostatCode": "FI001C",
+    "flag": "🇫🇮"
+  },
+  {
+    "id": "prague",
+    "name": "Prague",
+    "countryCode": "CZE",
+    "latitude": 50.0,
+    "longitude": 14.4378,
+    "boundingBox": {
+      "south": 50.0,
+      "west": 14.22,
+      "north": 50.13,
+      "east": 14.7
+    },
+    "eurostatCode": "CZ001C",
+    "flag": "🇨🇿"
+  },
+  {
+    "id": "amsterdam",
+    "name": "Amsterdam",
+    "countryCode": "NLD",
+    "latitude": 52.3676,
+    "longitude": 4.9041,
+    "boundingBox": {
+      "south": 52.31,
+      "west": 4.73,
+      "north": 52.43,
+      "east": 5.07
+    },
+    "eurostatCode": "NL001C",
+    "flag": "🇳🇱"
+  },
+  {
+    "id": "paris",
+    "name": "Paris",
+    "countryCode": "FRA",
+    "latitude": 48.8566,
+    "longitude": 2.3522,
+    "boundingBox": {
+      "south": 48.81,
+      "west": 2.22,
+      "north": 48.9,
+      "east": 2.46
+    },
+    "eurostatCode": "FR001C",
+    "flag": "🇫🇷"
+  },
+  {
+    "id": "stockholm",
+    "name": "Stockholm",
+    "countryCode": "SWE",
+    "latitude": 59.3293,
+    "longitude": 18.0686,
+    "boundingBox": {
+      "south": 59.27,
+      "west": 17.91,
+      "north": 59.41,
+      "east": 18.18
+    },
+    "eurostatCode": "SE001C",
+    "flag": "🇸🇪"
+  },
+  {
+    "id": "madrid",
+    "name": "Madrid",
+    "countryCode": "ESP",
+    "latitude": 40.4168,
+    "longitude": -3.7038,
+    "boundingBox": {
+      "south": 40.31,
+      "west": -3.83,
+      "north": 40.56,
+      "east": -3.52
+    },
+    "eurostatCode": "ES001C",
+    "flag": "🇪🇸"
+  },
+  {
+    "id": "warsaw",
+    "name": "Warsaw",
+    "countryCode": "POL",
+    "latitude": 52.2297,
+    "longitude": 21.0122,
+    "boundingBox": {
+      "south": 52.09,
+      "west": 20.88,
+      "north": 52.36,
+      "east": 21.27
+    },
+    "eurostatCode": "PL001C",
+    "flag": "🇵🇱"
+  },
+  {
+    "id": "rome",
+    "name": "Rome",
+    "countryCode": "ITA",
+    "latitude": 41.9028,
+    "longitude": 12.4964,
+    "boundingBox": {
+      "south": 41.8,
+      "west": 12.38,
+      "north": 41.99,
+      "east": 12.62
+    },
+    "eurostatCode": "IT001C",
+    "flag": "🇮🇹"
+  }
+]

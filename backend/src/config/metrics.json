@@ -1,0 +1,92 @@
+[
+  {
+    "id": "gdp_per_capita",
+    "category": "LabourMarket",
+    "name": "GDP per Capita",
+    "unit": "USD",
+    "higherIsBetter": true,
+    "source": "worldbank",
+    "sourceRef": "NY.GDP.PCAP.CD"
+  },
+  {
+    "id": "income_inequality_gini",
+    "category": "LabourMarket",
+    "name": "Income Inequality (Gini Index)",
+    "unit": "index",
+    "higherIsBetter": false,
+    "source": "worldbank",
+    "sourceRef": "SI.POV.GINI"
+  },
+  {
+    "id": "life_expectancy",
+    "category": "QualityOfLife",
+    "name": "Life Expectancy",
+    "unit": "years",
+    "higherIsBetter": true,
+    "source": "worldbank",
+    "sourceRef": "SP.DYN.LE00.IN"
+  },
+  {
+    "id": "air_pollution_pm25",
+    "category": "QualityOfLife",
+    "name": "Air Pollution (PM2.5)",
+    "unit": "µg/m^3",
+    "higherIsBetter": false,
+    "source": "openmeteo",
+    "sourceRef": "pm2_5"
+  },
+  {
+    "id": "average_rent",
+    "category": "Housing",
+    "name": "Average Rent Price",
+    "unit": "EUR/m²",
+    "higherIsBetter": false,
+    "source": "eurostat",
+    "sourceRef": "prc_colc_rents"
+  },
+  {
+    "id": "conventional_dwellings",
+    "category": "Housing",
+    "name": "Conventional Dwellings",
+    "unit": "dwellings",
+    "higherIsBetter": true,
+    "source": "eurostat",
+    "sourceRef": "urb_clivcon"
+  },
+  {
+    "id": "train_metro_stations",
+    "category": "Mobility",
+    "name": "Train & Metro Stations",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "[\"railway\"=\"station\"]"
+  },
+  {
+    "id": "ev_charging_stations",
+    "category": "Mobility",
+    "name": "EV Charging Stations",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "[\"amenity\"=\"charging_station\"]"
+  },
+  {
+    "id": "tourist_arrivals",
+    "category": "CultureEducationAndTourism",
+    "name": "International Tourist Arrivals",
+    "unit": "arrivals",
+    "higherIsBetter": true,
+    "source": "worldbank",
+    "sourceRef": "ST.INT.ARVL"
+  },
+  {
+    "id": "hotel_capacity",
+    "category": "CultureEducationAndTourism",
+    "name": "Hotel Capacity",
+    "unit": "bed places",
+    "higherIsBetter": true,
+    "source": "eurostat",
+    "sourceRef": "urb_ctour"
+  }
+]

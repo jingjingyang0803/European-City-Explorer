@@ -9,8 +9,8 @@
 namespace domain {
 
 struct Selection {
-    std::vector<City> cities;
-    std::vector<Metric> metrics;
+    std::vector<CityId> cities;
+    std::vector<MetricId> metrics;
     std::vector<Year> years;
 };
 }

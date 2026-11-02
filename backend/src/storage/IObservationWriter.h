@@ -4,8 +4,12 @@
 #include "domain/SourceFailure.h"
 #include <vector>
 
+namespace storage {
+
 class IObservationWriter {
 public:  
-    virtual void store(std::vector<domain::Observation> obs);
-    virtual void recordFailures(std::vector<domain::SourceFailure> fails);
+    virtual void store(std::vector<domain::Observation> observations);
+    virtual void recordFailures(std::vector<domain::SourceFailure> failures);
 };
+
+}

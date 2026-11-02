@@ -3,8 +3,6 @@
 
 namespace domain {
 
-using Year = int;
-
 enum class CityId {
     Vienna = 1,
     Berlin = 2,
@@ -81,7 +79,7 @@ enum class Category {
 };
 
 // I extended prior to 2023 to allow fetching historical because Eurostat and World Bank metrics may require linear data interpolation
-enum class Year : std::uint16_t {
+enum class Year {
     Y2018 = 2018,
     Y2019 = 2019,
     Y2020 = 2020,

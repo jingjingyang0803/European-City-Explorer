@@ -3,6 +3,8 @@
 #include "domain/FetchResult.h"
 #include "domain/Selection.h"
 
+namespace storage {
+
 class ISourceAdapter {
 public:
     /**
@@ -13,3 +15,5 @@ public:
     virtual domain::Source source() const = 0;
     virtual domain::FetchResult fetch(const domain::Selection& selection) = 0;
 };
+
+}

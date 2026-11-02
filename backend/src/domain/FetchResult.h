@@ -6,6 +6,6 @@
 
 
 struct FetchResult {
-    std::vector<domain::Observation> observations;
+    std::vector<const domain::Observation*> observations;
     std::vector<domain::SourceFailure> failures;
 };

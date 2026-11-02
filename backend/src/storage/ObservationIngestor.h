@@ -1,5 +1,10 @@
 #pragma once
 
+#include "storage/IObservationWriter.h"
+#include "storage/ISourceAdapter.h"
+#include <memory>
+
+namespace storage {
 
 class ObservationIngestor {
 public:
@@ -9,5 +14,7 @@ public:
 
 private:
     IObservationWriter& writer_;
-    std::vector<unique_ptr<ISourceAdapter>>adapters_;
+    std::vector<std::unique_ptr<ISourceAdapter>>adapters_;
 };
+
+}

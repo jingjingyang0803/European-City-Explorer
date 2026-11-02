@@ -17,7 +17,6 @@ namespace api {
             case domain::CityId::Paris:      return "paris";
             case domain::CityId::Stockholm:  return "stockholm";
             case domain::CityId::Oslo:       return "oslo";
-            case domain::CityId::Copenhagen: return "copenhagen";
             case domain::CityId::Amsterdam:  return "amsterdam";
             case domain::CityId::Vienna:     return "vienna";
             case domain::CityId::Prague:     return "prague";

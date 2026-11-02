@@ -1,0 +1,24 @@
+#include "ObservationProvider.h"
+#include "ObservationCache.h"
+
+namespace storage {
+
+FetchResult ObservationProvider::getObservations(const domain::Selection& selection) const{
+    
+    FetchResult fr;
+    for(auto year : selection.years){
+        for(auto city : selection.cities){
+            for(auto metric : selection.metrics){
+                /*
+                Passing pointers to the observations held in cache means the data must outlive
+                the fetch result otherwise we have dangling pointers. fetch results should be destroyed after use
+                */
+                fr.observations.push_back(cache_.lookup(city, metric, year));
+                //TODO: Failures need to be categorized
+            }
+        }
+    }
+    return fr;
+}
+
+}

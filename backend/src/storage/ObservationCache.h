@@ -11,6 +11,7 @@
 #include <map>
 #include <vector>
 
+namespace storage {
 
 class ObservationCache : public IObservationWriter{
 public:
@@ -31,22 +32,23 @@ public:
      * @return Pointer to the stored observations, or nullptr if none are cached.
      *         The pointer is invalidated by a later call to store().
      */
-    std::vector<domain::Observation>* lookup(domain::CityId city_id, domain::MetricId metric_id, domain::Year year) const;
+    const domain::Observation* lookup(domain::CityId city_id, domain::MetricId metric_id, domain::Year year) const;
 
     /**
      * @brief Adds observations to the cache, taking ownership of them.
      *
      * @param obs Observations to store; moved from.
      */
-    void store(std::vector<domain::Observation> obs) override;
+    void store(std::vector<domain::Observation> observations) override;
 
     /**
-     * @brief 
+     * @brief Stores if a source failed to provide a metric for each city and year
      * 
      * @param failures 
      */
-    void recordFailures(std::vector<domain::SourceFailure> fails) override;
-
+    void recordFailures(std::vector<domain::SourceFailure> failures) override;
+    
+    
     ~ObservationCache() = default;
 private:
     std::vector<domain::SourceFailure> failures_;
@@ -54,5 +56,7 @@ private:
     std::map<domain::Year,
              std::map<domain::CityId,
                       std::map<domain::MetricId,
-                               std::vector<domain::Observation>>>> data_;
+                               domain::Observation>>> data_;
 };
+
+}

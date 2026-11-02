@@ -19,13 +19,18 @@ FetchContent_Declare(json
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(httplib json)
 
+find_package(CURL REQUIRED)
+
 add_executable(backend
   src/main.cpp
-  src/routes/CityRoutes.cpp
-  src/services/DummyCityService.cpp
+  src/domain/Catalogue.cpp
+  src/data_layer/ingestion/adapter/CurlClient.cpp
+  src/data_layer/ingestion/adapter/EurostatAdapter.cpp
+  src/data_layer/ingestion/adapter/WorldBankAdapter.cpp
 )
 target_include_directories(backend PRIVATE src)
 target_link_libraries(backend PRIVATE 
+  CURL::libcurl
   httplib::httplib
   nlohmann_json::nlohmann_json
 )

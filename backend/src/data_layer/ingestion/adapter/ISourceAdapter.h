@@ -3,10 +3,12 @@
 #include "domain/FetchResult.h"
 #include "domain/Selection.h"
 
-class ISourceAdapter {
-public:
-    virtual ~ISourceAdapter() = default;
+namespace data_layer {
 
+class ISourceAdapter {
+    public:
+    virtual ~ISourceAdapter() = default;
+    
     /**
      * @brief 
      * 
@@ -15,3 +17,4 @@ public:
     virtual domain::Source source() const = 0;
     virtual domain::FetchResult fetch(const domain::Selection& selection) = 0;
 };
+}

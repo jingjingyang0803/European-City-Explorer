@@ -4,10 +4,13 @@
 #include "domain/SourceFailure.h"
 #include <vector>
 
-class IObservationWriter {
-public:  
-    virtual ~IObservationWriter() = default;
+namespace data_layer {
 
+class IObservationWriter {
+    public:  
+    virtual ~IObservationWriter() = default;
+    
     virtual void store(std::vector<domain::Observation> obs) = 0;
     virtual void recordFailures(std::vector<domain::SourceFailure> fails) = 0;
 };
+}

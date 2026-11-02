@@ -1,13 +1,15 @@
 #pragma once
 
+namespace data_layer {
 
 class ObservationIngestor {
-public:
-
+    public:
+    
     ObservationIngestor() = default;
     ~ObservationIngestor() = default;
-
-private:
+    
+    private:
     IObservationWriter& writer_;
     std::vector<unique_ptr<ISourceAdapter>>adapters_;
 };
+}

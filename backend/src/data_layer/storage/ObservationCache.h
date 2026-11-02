@@ -11,17 +11,18 @@
 #include <map>
 #include <vector>
 
+namespace data_layer {
 
 class ObservationCache : public IObservationWriter{
-public:
+    public:
     ObservationCache() = default;
-
+    
     // Non-copyable (copies would be expensive and could drift apart), but movable.
     ObservationCache(const ObservationCache&) = delete;
     ObservationCache& operator=(const ObservationCache&) = delete;
     ObservationCache(ObservationCache&&) = default;
     ObservationCache& operator=(ObservationCache&&) = default;
-
+    
     /**
      * @brief Finds cached observations for one city, metric and year.
      *
@@ -32,27 +33,28 @@ public:
      *         The pointer is invalidated by a later call to store().
      */
     std::vector<domain::Observation>* lookup(domain::CityId city_id, domain::MetricId metric_id, domain::Year year) const;
-
+    
     /**
      * @brief Adds observations to the cache, taking ownership of them.
      *
      * @param obs Observations to store; moved from.
      */
     void store(std::vector<domain::Observation> obs) override;
-
+    
     /**
      * @brief 
      * 
      * @param failures 
      */
     void recordFailures(std::vector<domain::SourceFailure> fails) override;
-
+    
     ~ObservationCache() = default;
-private:
+    private:
     std::vector<domain::SourceFailure> failures_;
     
     std::map<domain::Year,
-             std::map<domain::CityId,
-                      std::map<domain::MetricId,
-                               std::vector<domain::Observation>>>> data_;
+    std::map<domain::CityId,
+    std::map<domain::MetricId,
+    std::vector<domain::Observation>>>> data_;
 };
+}

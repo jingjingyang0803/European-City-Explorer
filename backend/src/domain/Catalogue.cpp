@@ -136,12 +136,15 @@ const Metric *findMetric(const Catalogue &catalogue, MetricId id) {
 Selection getFullSelection(const Catalogue &catalogue) {
     Selection selection;
 
-    selection.cities = catalogue.cities;
-    selection.metrics = catalogue.metrics;
-
-    for (Year year = domain::kFirstYear; year <= domain::kLastYear; ++year) {
-        selection.years.push_back(year);
+    for (const City &city : catalogue.cities) {
+        selection.cities.push_back(city.id);
     }
+
+    for (const Metric &metric : catalogue.metrics) {
+        selection.metrics.push_back(metric.id);
+    }
+
+    selection.years = domain::allYears;
 
     return selection;
 }

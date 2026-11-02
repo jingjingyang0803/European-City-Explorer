@@ -1,8 +1,6 @@
 #pragma once
 
 #include "domain/Ids.h"
-#include "domain/City.h"
-#include "domain/Metric.h"
 
 #include <vector>
 

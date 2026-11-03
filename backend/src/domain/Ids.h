@@ -3,6 +3,10 @@
 
 namespace domain {
 
+/**
+ * @brief List of cities being used
+ * 
+ */
 enum class CityId {
     Vienna = 1,
     Berlin = 2,
@@ -29,6 +33,10 @@ enum class CityId {
     Sofia = 23
 };
 
+/**
+ * @brief list of metrics being used
+ * 
+ */
 enum class MetricId {
     // Labour Market
     GdpPerCapita = 1,
@@ -70,6 +78,10 @@ enum class MetricId {
     AcademicCitations = 29
 };
 
+/**
+ * @brief scoring categories being used
+ * 
+ */
 enum class Category {
     QualityOfLife = 1,
     Housing = 2,
@@ -78,7 +90,10 @@ enum class Category {
     CultureAndTourism = 5
 };
 
-// I extended prior to 2023 to allow fetching historical because Eurostat and World Bank metrics may require linear data interpolation
+/**
+ * @brief Years for which metric data will be requested
+ * 
+ */
 enum class Year {
     Y2018 = 2018,
     Y2019 = 2019,

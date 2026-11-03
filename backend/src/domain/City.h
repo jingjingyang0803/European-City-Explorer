@@ -13,6 +13,14 @@ struct BoundingBox {
     double east{};
 };
 
+/**
+ * @brief Defines a city
+ * name: human readable city name
+ * TODO: boundingBox:
+ * TODO: eurostatUrbanAuditCode:
+ * TODO: eurostatSpatialRentCode:
+ * TODO: flag: 
+ */
 struct City {
     CityId id{};
     std::string name;

@@ -2,7 +2,8 @@
 
 > Note: Course-related submissions can either be found from the documentation directory or from the list below
 >
-> - [First submission (Prototype submissions)](/docs/submissions/Prototype_Submission.md)
+> - [First submission (Prototype submission)](/docs/submissions/Prototype_Submission.md)
+> - [Second submission (Midterm submission)](/docs/submissions/Midterm_Submission.md)
 
 > Note: Detailed explanations to the front- and backend can be found in the corresponding README files inside the directories. This file focuses on a brief overview of the repository as well as the instructions on how to set everything up.
 >

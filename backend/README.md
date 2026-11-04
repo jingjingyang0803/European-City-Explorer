@@ -1,70 +1,209 @@
-# European City Explorer (team four) – Backend
+# European City Explorer – Backend
 
-> Note: Detailed explanations for the setup or the frontend can be found in the corresponding README.md files inside the directories. This file focuses on the frontend of the application.
->
-> - [README.md for the instructions and overview](../README.md)
-> - [README.md for the frontend](/frontend/README.md)
+The backend is written in C++ and provides city information and scores to the frontend.
 
-## Temporary Frontend-Testing API
+It is being extended to retrieve, store, and process real city data from external sources.
 
-These two temporary APIs provide dummy city data and scores for frontend development and testing before the actual backend data fetching and scoring logic is implemented.
+For the overall project, see the [root README](../README.md).
 
-- **GET /api/cities** – Returns city information, including names, countries, flags, and coordinates, for displaying markers on the map.
-- **GET /api/scores** – Returns all cities' category scores and calculates overall scores based on the provided category weights. This allows the frontend to test preference changes, rankings, and city score displays.
+## Technologies
 
-### API Testing
+- **C++17** – Backend implementation
+- **CMake 3.20+** – Build system
+- **cpp-httplib** – HTTP server and API routes
+- **nlohmann/json** – JSON handling
+- **CMake FetchContent** – Dependency management
 
-Once the backend server is running, the APIs can be tested directly in a browser:
+## Run Locally
 
-- [http://localhost:8080/api/cities](http://localhost:8080/api/cities)
-- [http://localhost:8080/api/scores](http://localhost:8080/api/scores)
+### Prerequisites
 
-**Default Category Weights**
+- C++17-compatible compiler
+- CMake 3.20 or later
+- Node.js and npm (for npm scripts)
+- Internet connection for the first dependency download
 
-When calling `/api/scores` without query parameters, the backend automatically uses the default weight of `3` for all five categories.
+### Option 1: Using npm Scripts (Recommended)
 
-This is equivalent to:
+From the project root:
 
-```http
-GET /api/scores?quality_of_life=3&housing=3&mobility=3&labour_market=3&culture_tourism=3
+**macOS / Linux:**
+
+```bash
+npm run backend:unix
 ```
 
-All five parameters are optional, with values ranging from **1 to 5**. If a parameter is omitted, its default value of `3` is used.
+**Windows:**
 
-**Test different preference weights**
+```bash
+npm run backend:windows
+```
 
-[http://localhost:8080/api/scores?quality_of_life=5&housing=1&mobility=3&labour_market=3&culture_tourism=3](http://localhost:8080/api/scores?quality_of_life=5&housing=1&mobility=3&labour_market=3&culture_tourism=3)
+To build without starting the server:
 
-Changing the weights should update the overall scores while keeping the category scores unchanged.
+```bash
+npm run backend:build
+```
 
-### Project Structure
+### Option 2: Using CMake Manually
+
+From the project root:
+
+```bash
+cd backend
+cmake -S . -B build
+cmake --build build --config Release
+```
+
+Run on macOS / Linux:
+
+```bash
+./build/bin/backend
+```
+
+Run on Windows:
+
+```powershell
+.\build\bin\backend.exe
+```
+
+The backend runs at `http://localhost:8080`.
+
+## API Endpoints
+
+The current endpoints use temporary dummy data for frontend development.
+
+| Endpoint          | Description                                   |
+| ----------------- | --------------------------------------------- |
+| `GET /api/cities` | Returns city information for the map.         |
+| `GET /api/scores` | Returns category and weighted overall scores. |
+
+### Query Parameters
+
+`/api/scores` accepts five optional weights (1–5, default 3):
+
+- `quality_of_life`
+- `housing`
+- `mobility`
+- `labour_market`
+- `culture_tourism`
+
+Example:
+
+```http
+GET /api/scores?quality_of_life=5&housing=2
+```
+
+### Test the API
+
+```bash
+curl http://localhost:8080/api/cities
+curl http://localhost:8080/api/scores
+```
+
+## Backend Architecture
+
+The backend separates HTTP handling, business logic, and data access. Shared models in `domain/` are used across these layers.
+
+```mermaid
+flowchart TB
+    Frontend["Frontend"]
+
+    subgraph HTTP["HTTP Layer"]
+        Routes["CityRoutes"]
+    end
+
+    subgraph Service["Service Layer"]
+        Dummy["DummyCityService"]
+        Facade["CityExplorerFacade (planned)"]
+        Scoring["ScoringService (planned)"]
+        Interface["IObservationProvider"]
+    end
+
+    subgraph Data["Data Layer"]
+        Provider["ObservationProvider (in progress)"]
+        Cache["ObservationCache"]
+        Ingestor["ObservationIngestor (in progress)"]
+        Writer["IObservationWriter"]
+        Adapter["ISourceAdapter"]
+    end
+
+    External["External Data Sources (planned)"]
+
+    Frontend --> Routes
+    Routes --> Dummy
+    Routes -.-> Facade
+    Facade -.-> Scoring
+    Facade -.-> Interface
+    Interface -.-> Provider
+    Provider --> Cache
+
+    External -.-> Adapter
+    Adapter -.-> Ingestor
+    Ingestor --> Writer
+    Writer -.-> Cache
+```
+
+**Solid arrows** show existing dependencies or calls. **Dashed arrows** show planned or incomplete integrations.
+
+Currently, `CityRoutes` uses `DummyCityService`.
+
+The intended architecture will use `CityExplorerFacade` to coordinate observation retrieval and scoring.
+
+The data ingestion workflow is separate from HTTP request handling.
+
+## Project Structure
 
 ```text
 backend/
-├── CMakeLists.txt
+├── CMakeLists.txt                 # Build configuration and dependencies
+├── README.md
 └── src/
-    ├── main.cpp
-    ├── models/
-    │   └── City.h
-    ├── routes/
-    │   ├── CityRoutes.h
-    │   └── CityRoutes.cpp
-    ├── services/
-    │   ├── DummyCityService.h
-    │   └── DummyCityService.cpp
-    └── api_clients/
+    ├── main.cpp                   # Starts the HTTP server
+    │
+    ├── routes/                    # HTTP API layer
+    │   ├── CityRoutes.*           # Handles requests and JSON responses
+    │   └── ApiNames.h             # Maps domain enums to API keys
+    │
+    ├── services/                  # Business logic layer
+    │   ├── DummyCityService.*     # Temporary city data and scoring
+    │   ├── IObservationProvider.h # Interface for retrieving observations
+    │   ├── CityExplorerFacade     # Coordinates services (planned)
+    │   └── ScoringService         # Calculates real-data scores (planned)
+    │
+    ├── domain/                    # Shared data models
+    │   ├── Catalogue.h            # Available cities and metrics
+    │   ├── Ids.h                  # City, category, metric and year IDs
+    │   ├── City.h                 # City information
+    │   ├── Observation.h          # Metric values for cities and years
+    │   ├── Scoring.h              # Priorities and scoring results
+    │   └── ...                    # Other shared models
+    │
+    ├── storage/                   # Data ingestion, retrieval and caching
+    │   ├── ObservationCache.*     # Stores observations and failures
+    │   ├── ObservationProvider.*  # Reads data from cache (in progress)
+    │   ├── ObservationIngestor.*  # Coordinates data import (in progress)
+    │   ├── ISourceAdapter.h       # Interface for external data sources
+    │   └── IObservationWriter.h   # Interface for storing imported data
+    │
+    └── api_clients/              # External source adapters (planned)
 ```
 
-### File Responsibilities
+### Directory Responsibilities
 
-| File                            | Description                                                                                                                             |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `main.cpp`                      | Initializes the HTTP server, registers API routes, and starts listening for requests.                                                   |
-| `models/City.h`                 | Defines the City and CityScore structs, storing city information (ID, name, country, flag, coordinates) and category scores separately. |
-| `routes/CityRoutes.h`           | Declares the function for registering city-related HTTP endpoints.                                                                      |
-| `routes/CityRoutes.cpp`         | Handles GET requests, parses query parameters, and returns JSON responses.                                                              |
-| `services/DummyCityService.h`   | Declares functions for accessing dummy data and calculating overall scores.                                                             |
-| `services/DummyCityService.cpp` | Stores temporary city and category score data and implements weighted score calculation.                                                |
-| `CMakeLists.txt`                | Configures the build and includes the required C++ source files.                                                                        |
+| Directory      | Responsibility                                        |
+| -------------- | ----------------------------------------------------- |
+| `routes/`      | HTTP endpoints, request handling, and JSON responses. |
+| `services/`    | Business logic, scoring, and coordination.            |
+| `domain/`      | Shared data structures, identifiers, and models.      |
+| `storage/`     | Observation caching, retrieval, and ingestion.        |
+| `api_clients/` | External data source adapters (planned).              |
+| `tests/`       | Automated tests (planned).                            |
 
-**Note:** These APIs are temporary and will be connected to the actual backend services later. Backend setup, running instructions, and UI details are documented elsewhere.
+### Development Status
+
+- **Implemented:** HTTP server, dummy city data, weighted scoring API, and observation cache structures.
+- **In progress:** Observation retrieval, ingestion, and their integration.
+- **Planned:** Real-data scoring service, facade integration, and external source adapters.
+
+The goal is to replace temporary dummy data with real observations while keeping the frontend API contract stable.

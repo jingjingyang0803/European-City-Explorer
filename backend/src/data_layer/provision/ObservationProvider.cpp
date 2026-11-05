@@ -13,8 +13,16 @@ domain::FetchResult ObservationProvider::getObservations(const domain::Selection
                 Passing pointers to the observations held in cache means the data must outlive
                 the fetch result otherwise we have dangling pointers. fetch results should be destroyed after use
                 */
-                fr.observations.push_back(cache_.lookup(city, metric, year));
-                //TODO: Failures need to be categorized
+                
+                // check lookup for potentially returned nullptr
+                const domain::Observation* observation = cache_.lookup(city, metric, year);
+ 
+                if (observation != nullptr) {
+                    fr.observations.push_back(observation);
+                } else {
+                    //TODO: Failures need to be categorized
+                }
+
             }
         }
     }

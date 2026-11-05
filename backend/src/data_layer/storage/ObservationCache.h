@@ -13,13 +13,20 @@
 
 namespace data_layer {
 
+/**
+ * @brief Holds the data that was retrieved from the external sources. Data organized by
+ * Year, City, Metric and containing Observation objects. Additionally keeps a vector record of
+ * metrics that could not be obtained.
+ * 
+ */
 class ObservationCache : public IObservationWriter{
     public:
     ObservationCache() = default;
-    
-    // Non-copyable (copies would be expensive and could drift apart), but movable.
+
+    // Non-copyable (copies would be expensive)
     ObservationCache(const ObservationCache&) = delete;
     ObservationCache& operator=(const ObservationCache&) = delete;
+    // Movable (transfer ownership)
     ObservationCache(ObservationCache&&) = default;
     ObservationCache& operator=(ObservationCache&&) = default;
     
@@ -48,7 +55,12 @@ class ObservationCache : public IObservationWriter{
      */
     void recordFailures(std::vector<domain::SourceFailure> failures) override;
     
-    private:
+    /**
+     * @brief Default destructor, container objects automatically destroyed
+     * 
+     */
+    ~ObservationCache() = default;
+private:
     std::vector<domain::SourceFailure> failures_;
     
     std::map<domain::Year,

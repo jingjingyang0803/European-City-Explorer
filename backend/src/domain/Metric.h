@@ -8,6 +8,14 @@
 
 namespace domain {
 
+/**
+ * @brief Defines a metric.
+ * Category: which score it contributes to
+ * name: Human readable description of metric
+ * unit: the units of the metric's data
+ * higherIsBetter: the metric should be maximized/minimized in calcs
+ * source: which external source was it obtained from
+ */
 struct Metric {
     MetricId id{};
     Category category{};

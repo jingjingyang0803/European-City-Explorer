@@ -6,6 +6,10 @@
 
 namespace domain {
 
+/**
+ * @brief Object containing the cities, metric, years for
+ * which data is desired
+ */
 struct Selection {
     std::vector<CityId> cities;
     std::vector<MetricId> metrics;

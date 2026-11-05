@@ -8,7 +8,10 @@ namespace domain {
 using CityId = int;
 using MetricId = int;
 
-// I extended prior to 2023 to allow fetching historical because Eurostat and World Bank metrics may require linear data interpolation
+/**
+ * @brief Years for which metric data will be requested
+ * 
+ */
 enum class Year {
     Y2018 = 2018,
     Y2019 = 2019,

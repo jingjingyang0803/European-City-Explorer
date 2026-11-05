@@ -7,6 +7,9 @@
 
 namespace domain {
     
+/**
+ * @brief Reasons for a metric to fail to be retrieved from a source
+ */
 enum class FailureReason{
     NotFound    = 1,
     Timeout     = 2,
@@ -14,16 +17,21 @@ enum class FailureReason{
     HttpError   = 4,
 };
 
-/*
-Right now it shows failure on a metric by metric case for each city and each year. 
-Do we need this level of resolution in the failure report?
-*/ 
+/**
+ * @brief A failed metric
+ * soource: the source it was attempted from
+ * cityId: the city for which the metric was attempted
+ * metricId: the metric that was attempted
+ * year: the year for which the metric was attempted
+ * reason: the reason for failure
+ * detail: a message describing the reason for failure
+ */
 struct SourceFailure {
-    Source              source;
-    domain::CityId      city;
-    domain::MetricId    metric;
-    domain::Year        year;
-    FailureReason       reason;    
-    std::string         detail;     
+    Source          source;
+    CityId          city;
+    MetricId        metric;
+    Year            year;
+    FailureReason   reason;    
+    std::string     detail;     
 };
 }

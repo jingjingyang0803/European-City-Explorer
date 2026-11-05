@@ -6,6 +6,9 @@
 
 namespace domain {
 
+/**
+ * @brief Sources for metrics
+ */
 enum class Source {
     Eurostat = 1,
     WorldBank = 2,
@@ -13,6 +16,9 @@ enum class Source {
     Overpass = 4
 };
 
+/**
+ * @brief List of all sources for metrics
+ */
 constexpr std::array<Source, 4> kAllSources = {
     Source::Eurostat,
     Source::WorldBank,
@@ -20,7 +26,9 @@ constexpr std::array<Source, 4> kAllSources = {
     Source::Overpass
 };
 
-// returns a string from a source input
+/**
+ * @brief returns a string from a source input
+ */
 inline std::string sourceToString(Source source) {
     switch (source) {
         case Source::Eurostat:      return "eurostat";
@@ -32,7 +40,9 @@ inline std::string sourceToString(Source source) {
     throw std::invalid_argument("Unknown source");
 }
 
-// returns a source from a string input
+/**
+ * @brief returns a source from a string input
+ */
 inline Source sourceFromString(const std::string &value) {
     for (Source source : kAllSources) {
         if (sourceToString(source) == value) {

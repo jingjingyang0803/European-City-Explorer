@@ -15,16 +15,19 @@ struct BoundingBox {
 
 /**
  * @brief Defines a city
+ * id: unique identifier for the city
  * name: human readable city name
- * TODO: boundingBox:
- * TODO: eurostatUrbanAuditCode:
- * TODO: eurostatSpatialRentCode:
- * TODO: flag: 
+ * latitude: latitude of the city
+ * longitude: longitude of the city
+ * country code: ISO 3 letter country code (e.g., ESP, DEU) for the WorldBank API (Life Expectancy, GDP, Employment Rate) metrics
+ * boundingBox: coordinate limits (south, west, north, east)
+ * eurostatCode: Eurostat code for the city (e.g., DE001C)
+ * flag: flag icon of the city 
  */
 struct City {
     CityId id{};
     std::string name;
-    std::string countryCode;              // ISO 3 letter country code (e.g., ESP, DEU) for the WorldBank API (Life Expectancy, GDP, Employment Rate) metrics
+    std::string countryCode;
     double latitude{};
     double longitude{};
     BoundingBox boundingBox;

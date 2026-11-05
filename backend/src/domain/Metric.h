@@ -15,6 +15,7 @@ namespace domain {
  * unit: the units of the metric's data
  * higherIsBetter: the metric should be maximized/minimized in calcs
  * source: which external source was it obtained from
+ * sourceRef: exact reference to the source of the metric's data
  */
 struct Metric {
     MetricId id{};

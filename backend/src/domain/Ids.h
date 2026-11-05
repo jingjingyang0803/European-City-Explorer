@@ -5,11 +5,18 @@
 
 namespace domain {
 
+/**
+ * @brief Unique identifier for a city
+ */
 using CityId = int;
+
+/**
+ * @brief Unique identifier for a metric
+ */
 using MetricId = int;
 
 /**
- * @brief Years for which metric data will be requested
+ * @brief Years enum contaiing all years which can be used for metric data requests
  * 
  */
 enum class Year {
@@ -23,6 +30,10 @@ enum class Year {
     Y2025 = 2025
 };
 
+/**
+ * @brief List of all years which are actually used for metric data requests
+ * 
+ */
 inline std::vector<Year> allYears = {
     Year::Y2023,
     Year::Y2024,

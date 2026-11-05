@@ -4,6 +4,10 @@
 #include <stdexcept>
 #include <string>
 
+/**
+ * @brief Categories for metrics
+ * 
+ */
 enum class Category {
     QualityOfLife,
     Housing,
@@ -12,6 +16,9 @@ enum class Category {
     CultureEducationAndTourism
 };
 
+/**
+ * @brief List of all categories for metrics
+ */
 constexpr std::array<Category, 5> kAllCategories = {
     Category::QualityOfLife,
     Category::LabourMarket,
@@ -20,7 +27,9 @@ constexpr std::array<Category, 5> kAllCategories = {
     Category::Mobility
 };
 
-// returns a string from a category input
+/**
+ * @brief returns a string from a category input
+ */
 inline std::string categoryToString(Category category) {
     switch (category) {
         case Category::QualityOfLife:              return "QualityOfLife";
@@ -33,7 +42,9 @@ inline std::string categoryToString(Category category) {
     throw std::invalid_argument("Unknown category");
 }
 
-// returns a category from a string input
+/**
+ * @brief returns a category from a string input
+ */
 inline Category categoryFromString(const std::string &value) {
     for (Category category : kAllCategories) {
         if (categoryToString(category) == value) {

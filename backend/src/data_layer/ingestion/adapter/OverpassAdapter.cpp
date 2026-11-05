@@ -7,33 +7,6 @@ namespace data_layer
     {
         const std::string kOverpassUrl = "https://overpass.openstreetmap.fr/api/interpreter";
 
-        std::string getMetricTag(domain::MetricId id)
-        {
-            switch (id)
-            {
-            case domain::MetricId::Hospitals:
-                return "nwr[\"amenity\"=\"hospital\"]";
-            case domain::MetricId::Parks:
-                return "nwr[\"leisure\"=\"park\"]";
-            case domain::MetricId::PoliceStations:
-                return "nwr[\"amenity\"=\"police\"]";
-            case domain::MetricId::BusStops:
-                return "nwr[\"highway\"=\"bus_stop\"]";
-            case domain::MetricId::TrainAndMetroStations:
-                return "nwr[\"railway\"~\"station|subway_entrance\"]";
-            case domain::MetricId::CyclewaySegments:
-                return "nwr[\"highway\"=\"cycleway\"]";
-            case domain::MetricId::EvChargingStations:
-                return "nwr[\"amenity\"=\"charging_station\"]";
-            case domain::MetricId::Museums:
-                return "nwr[\"tourism\"=\"museum\"]";
-            case domain::MetricId::Cinemas:
-                return "nwr[\"amenity\"=\"cinema\"]";
-            default:
-                return "";
-            }
-        }
-
         // Encodes the Overpass query because the HTTP requests require special characters to be accepted
         std::string encodeUrl(const std::string &input)
         {
@@ -165,10 +138,10 @@ namespace data_layer
         std::string query = "[out:json][timeout:35];";
         std::vector<const domain::Metric *> validMetrics;
 
-        // Creates the query with the valid metrics
+        // Creates the query with the valid metrics directly from metric->sourceRef
         for (const domain::Metric *metric : metrics)
         {
-            std::string tag = getMetricTag(metric->id);
+            const std::string &tag = metric->sourceRef;
             if (!tag.empty())
             {
                 query += tag + "(" + bbox + "); out count;";

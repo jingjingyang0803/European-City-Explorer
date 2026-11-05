@@ -19,6 +19,42 @@
   },
   {
     "id": 3,
+    "category": "labour_market",
+    "name": "Youth Unemployment",
+    "unit": "%",
+    "higherIsBetter": false,
+    "source": "worldbank",
+    "sourceRef": "SL.UEM.1524.ZS"
+  },
+  {
+    "id": 4,
+    "category": "labour_market",
+    "name": "Employment Rate",
+    "unit": "%",
+    "higherIsBetter": true,
+    "source": "worldbank",
+    "sourceRef": "SL.EMP.TOTL.SP.ZS"
+  },
+  {
+    "id": 5,
+    "category": "labour_market",
+    "name": "Labour-Force Participation",
+    "unit": "%",
+    "higherIsBetter": true,
+    "source": "worldbank",
+    "sourceRef": "SL.TLF.ACTI.ZS"
+  },
+  {
+    "id": 6,
+    "category": "labour_market",
+    "name": "Self-Employment",
+    "unit": "% of employment",
+    "higherIsBetter": true,
+    "source": "worldbank",
+    "sourceRef": "SL.EMP.SELF.ZS"
+  },
+  {
+    "id": 7,
     "category": "quality_of_life",
     "name": "Life Expectancy",
     "unit": "years",
@@ -27,7 +63,16 @@
     "sourceRef": "SP.DYN.LE00.IN"
   },
   {
-    "id": 4,
+    "id": 8,
+    "category": "quality_of_life",
+    "name": "CO2 Emissions per Capita",
+    "unit": "metric tons",
+    "higherIsBetter": false,
+    "source": "worldbank",
+    "sourceRef": "EN.GHG.CO2.PC.CE.AR5"
+  },
+  {
+    "id": 9,
     "category": "quality_of_life",
     "name": "Air Pollution (PM2.5)",
     "unit": "µg/m^3",
@@ -36,16 +81,70 @@
     "sourceRef": "pm2_5"
   },
   {
-    "id": 5,
+    "id": 10,
+    "category": "quality_of_life",
+    "name": "Daily Mean Temperature",
+    "unit": "°C",
+    "higherIsBetter": true,
+    "source": "openmeteo",
+    "sourceRef": "temperature_2m_mean"
+  },
+  {
+    "id": 11,
+    "category": "quality_of_life",
+    "name": "Precipitation",
+    "unit": "mm",
+    "higherIsBetter": false,
+    "source": "openmeteo",
+    "sourceRef": "precipitation_sum"
+  },
+  {
+    "id": 12,
+    "category": "quality_of_life",
+    "name": "Sunshine Duration",
+    "unit": "hours",
+    "higherIsBetter": true,
+    "source": "openmeteo",
+    "sourceRef": "sunshine_duration"
+  },
+  {
+    "id": 13,
+    "category": "quality_of_life",
+    "name": "Hospitals & Medical Facilities",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "nwr[\"amenity\"=\"hospital\"]"
+  },
+  {
+    "id": 14,
+    "category": "quality_of_life",
+    "name": "Parks & Green Areas",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "nwr[\"leisure\"=\"park\"]"
+  },
+  {
+    "id": 15,
+    "category": "quality_of_life",
+    "name": "Police Stations",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "nwr[\"amenity\"=\"police\"]"
+  },
+  {
+    "id": 16,
     "category": "housing",
-    "name": "Average Rent Price (2-bedroom flat)",
+    "name": "Average Rent Price",
     "unit": "EUR/month",
     "higherIsBetter": false,
     "source": "eurostat",
     "sourceRef": "prc_colc_rents?building=FLAT2&currency=EUR"
   },
   {
-    "id": 6,
+    "id": 17,
     "category": "housing",
     "name": "Conventional Dwellings",
     "unit": "dwellings",
@@ -54,25 +153,52 @@
     "sourceRef": "urb_clivcon?indic_ur=SA1001V"
   },
   {
-    "id": 7,
+    "id": 18,
+    "category": "mobility",
+    "name": "Bus & Public Transport Stops",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "nwr[\"highway\"=\"bus_stop\"]"
+  },
+  {
+    "id": 19,
     "category": "mobility",
     "name": "Train & Metro Stations",
     "unit": "count",
     "higherIsBetter": true,
     "source": "overpass",
-    "sourceRef": "[\"railway\"=\"station\"]"
+    "sourceRef": "nwr[\"railway\"~\"station|subway_entrance\"]"
   },
   {
-    "id": 8,
+    "id": 20,
+    "category": "mobility",
+    "name": "Cycleway Infrastructure Segments",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "nwr[\"highway\"=\"cycleway\"]"
+  },
+  {
+    "id": 21,
     "category": "mobility",
     "name": "EV Charging Stations",
     "unit": "count",
     "higherIsBetter": true,
     "source": "overpass",
-    "sourceRef": "[\"amenity\"=\"charging_station\"]"
+    "sourceRef": "nwr[\"amenity\"=\"charging_station\"]"
   },
   {
-    "id": 9,
+    "id": 22,
+    "category": "mobility",
+    "name": "Number of Cars",
+    "unit": "cars",
+    "higherIsBetter": false,
+    "source": "eurostat",
+    "sourceRef": "urb_ctran?indic_ur=TT1057V"
+  },
+  {
+    "id": 23,
     "category": "culture_education_and_tourism",
     "name": "International Tourist Arrivals",
     "unit": "arrivals",
@@ -81,12 +207,57 @@
     "sourceRef": "ST.INT.ARVL"
   },
   {
-    "id": 10,
+    "id": 24,
     "category": "culture_education_and_tourism",
     "name": "Hotel Capacity",
     "unit": "bed places",
     "higherIsBetter": true,
     "source": "eurostat",
-    "sourceRef": "urb_ctour?indic_ur=CR2009V"
+    "sourceRef": "urb_ctour?indic_ur=CR1003V"
+  },
+  {
+    "id": 25,
+    "category": "culture_education_and_tourism",
+    "name": "Museums",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "nwr[\"tourism\"=\"museum\"]"
+  },
+  {
+    "id": 26,
+    "category": "culture_education_and_tourism",
+    "name": "Cinemas",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "overpass",
+    "sourceRef": "nwr[\"amenity\"=\"cinema\"]"
+  },
+  {
+    "id": 27,
+    "category": "culture_education_and_tourism",
+    "name": "Universities & HEIs",
+    "unit": "count",
+    "higherIsBetter": true,
+    "source": "openalex",
+    "sourceRef": "institutions"
+  },
+  {
+    "id": 28,
+    "category": "culture_education_and_tourism",
+    "name": "Scholarly Output",
+    "unit": "publications",
+    "higherIsBetter": true,
+    "source": "openalex",
+    "sourceRef": "works"
+  },
+  {
+    "id": 29,
+    "category": "culture_education_and_tourism",
+    "name": "Academic Citations",
+    "unit": "citations",
+    "higherIsBetter": true,
+    "source": "openalex",
+    "sourceRef": "citations"
   }
 ]

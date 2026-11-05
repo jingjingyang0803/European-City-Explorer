@@ -1,8 +1,7 @@
 #include "ObservationIngestor.h"
-#include <vector>
-#include <memory>
+#include "domain/Selection.h"
 
-namespace storage{
+namespace data_layer {
 
 void ObservationIngestor::ingest(const domain::Selection& selection){
 

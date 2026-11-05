@@ -1,43 +1,61 @@
 #include "data_layer/ingestion/adapter/CurlClient.h"
 #include "data_layer/ingestion/adapter/EurostatAdapter.h"
 #include "data_layer/ingestion/adapter/WorldBankAdapter.h"
+#include "data_layer/ingestion/ObservationIngestor.h"
+#include "data_layer/provision/ObservationProvider.h"
+#include "data_layer/storage/ObservationCache.h"
+#include "http_layer/CityRoutes.h"
 #include "domain/Catalogue.h"
 
 #include <iostream>
+#include <memory>
+#include <vector>
 
 #include <httplib.h>
 
+// helper function for printing fetch results
 static void printResult(const std::string& name, const domain::FetchResult& result) {
-    std::cout << "=== " << name << ": " << result.observations.size() << " observations, "
-              << result.failures.size() << " failures ===\n";
+    std::cout << "=== " << name << ": " << result.observations.size() << " observations, " << result.failures.size() << " failures ===\n";
+
+    // printing observations
     for (const domain::Observation* o : result.observations) {
-        std::cout << o->cityId << "\t" << o->metricId << "\t"
-                  << static_cast<int>(o->year) << "\t" << o->value << "\n";
+        std::cout << o->cityId << "\t" << o->metricId << "\t" << static_cast<int>(o->year) << "\t" << o->value << "\n";
     }
+
+    // printing failures
     for (const domain::SourceFailure& f : result.failures) {
-        std::cout << "FAIL " << f.city << "\t" << f.metric << "\t" << static_cast<int>(f.year)
-                  << "\t" << static_cast<int>(f.reason) << "\t" << f.detail << "\n";
+        std::cout << "FAIL " << f.city << "\t" << f.metric << "\t" << static_cast<int>(f.year) << "\t" << static_cast<int>(f.reason) << "\t" << f.detail << "\n";
     }
 }
 
 int main() {
-    // httplib::Server server;
-    // server.Get("/api/example", [](const httplib::Request&, httplib::Response& response) {
-    //     response.status = 200;
-    //     response.set_content(R"({"content": "example"})", "application/json");
-    // });
-    // // registerCityRoutes(server);
-    // std::cout << "Listening on http://localhost:8080\n";
-    // if (!server.listen("127.0.0.1", 8080)) return 1;
-
-    const domain::Catalogue catalogue =
-        domain::loadCatalogue("backend/src/config/cities.json", "backend/src/config/metrics.json");
+    // ingesting data into the cache
+    const domain::Catalogue catalogue = domain::loadCatalogue("backend/src/config/cities.json", "backend/src/config/metrics.json");
+    
     const data_layer::CurlClient client;
+
+    data_layer::ObservationCache cache;
+
+    std::vector<std::unique_ptr<data_layer::ISourceAdapter>> adapters;
+    adapters.push_back(std::make_unique<data_layer::WorldBankAdapter>(catalogue, client));
+    adapters.push_back(std::make_unique<data_layer::EurostatAdapter>(catalogue, client));
+
+    data_layer::ObservationIngestor ingestor(cache, std::move(adapters));
+
     const domain::Selection selection = domain::getFullSelection(catalogue);
+    ingestor.ingest(selection);
 
-    data_layer::WorldBankAdapter worldBank(catalogue, client);
-    printResult("worldbank", worldBank.fetch(selection));
+    const data_layer::ObservationProvider provider(cache);
 
-    data_layer::EurostatAdapter eurostat(catalogue, client);
-    printResult("eurostat", eurostat.fetch(selection));
+    const domain::FetchResult result = provider.getObservations(selection);
+    printResult("cache", result);
+
+
+    // starting http server
+    dummy::DummyCityService cityService(catalogue);
+
+    httplib::Server server;
+    registerCityRoutes(server, cityService);
+    std::cout << "Listening on http://localhost:8080\n";
+    if (!server.listen("127.0.0.1", 8080)) return 1;
 }

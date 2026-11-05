@@ -48,7 +48,7 @@
     "id": 4,
     "name": "Prague",
     "countryCode": "CZE",
-    "latitude": 50.0,
+    "latitude": 50.0755,
     "longitude": 14.4378,
     "boundingBox": {
       "south": 50.0,
@@ -106,6 +106,51 @@
   },
   {
     "id": 8,
+    "name": "Bern",
+    "countryCode": "CHE",
+    "latitude": 46.948,
+    "longitude": 7.4474,
+    "boundingBox": {
+      "south": 46.91,
+      "west": 7.38,
+      "north": 46.98,
+      "east": 7.49
+    },
+    "eurostatCode": "CH001C",
+    "flag": "🇨🇭"
+  },
+  {
+    "id": 9,
+    "name": "Tallinn",
+    "countryCode": "EST",
+    "latitude": 59.437,
+    "longitude": 24.7536,
+    "boundingBox": {
+      "south": 59.37,
+      "west": 24.57,
+      "north": 59.5,
+      "east": 24.9
+    },
+    "eurostatCode": "EE001C",
+    "flag": "🇪🇪"
+  },
+  {
+    "id": 10,
+    "name": "Oslo",
+    "countryCode": "NOR",
+    "latitude": 59.9139,
+    "longitude": 10.7522,
+    "boundingBox": {
+      "south": 59.85,
+      "west": 10.62,
+      "north": 59.98,
+      "east": 10.88
+    },
+    "eurostatCode": "NO001C",
+    "flag": "🇳🇴"
+  },
+  {
+    "id": 11,
     "name": "Madrid",
     "countryCode": "ESP",
     "latitude": 40.4168,
@@ -120,7 +165,22 @@
     "flag": "🇪🇸"
   },
   {
-    "id": 9,
+    "id": 12,
+    "name": "London",
+    "countryCode": "GBR",
+    "latitude": 51.5074,
+    "longitude": -0.1278,
+    "boundingBox": {
+      "south": 51.38,
+      "west": -0.35,
+      "north": 51.67,
+      "east": 0.15
+    },
+    "eurostatCode": "UK001C",
+    "flag": "🇬🇧"
+  },
+  {
+    "id": 13,
     "name": "Warsaw",
     "countryCode": "POL",
     "latitude": 52.2297,
@@ -135,7 +195,67 @@
     "flag": "🇵🇱"
   },
   {
-    "id": 10,
+    "id": 14,
+    "name": "Brussels",
+    "countryCode": "BEL",
+    "latitude": 50.8503,
+    "longitude": 4.3517,
+    "boundingBox": {
+      "south": 50.8,
+      "west": 4.29,
+      "north": 50.91,
+      "east": 4.43
+    },
+    "eurostatCode": "BE001C",
+    "flag": "🇧🇪"
+  },
+  {
+    "id": 15,
+    "name": "Ljubljana",
+    "countryCode": "SVN",
+    "latitude": 46.0569,
+    "longitude": 14.5058,
+    "boundingBox": {
+      "south": 46.01,
+      "west": 14.44,
+      "north": 46.11,
+      "east": 14.57
+    },
+    "eurostatCode": "SI001C",
+    "flag": "🇸🇮"
+  },
+  {
+    "id": 16,
+    "name": "Luxembourg",
+    "countryCode": "LUX",
+    "latitude": 49.6116,
+    "longitude": 6.1319,
+    "boundingBox": {
+      "south": 49.58,
+      "west": 6.07,
+      "north": 49.65,
+      "east": 6.18
+    },
+    "eurostatCode": "LU001C",
+    "flag": "🇱🇺"
+  },
+  {
+    "id": 17,
+    "name": "Vilnius",
+    "countryCode": "LTU",
+    "latitude": 54.6872,
+    "longitude": 25.2797,
+    "boundingBox": {
+      "south": 54.62,
+      "west": 25.13,
+      "north": 54.75,
+      "east": 25.38
+    },
+    "eurostatCode": "LT001C",
+    "flag": "🇱🇹"
+  },
+  {
+    "id": 18,
     "name": "Rome",
     "countryCode": "ITA",
     "latitude": 41.9028,
@@ -148,5 +268,80 @@
     },
     "eurostatCode": "IT001C",
     "flag": "🇮🇹"
+  },
+  {
+    "id": 19,
+    "name": "Riga",
+    "countryCode": "LVA",
+    "latitude": 56.9496,
+    "longitude": 24.1052,
+    "boundingBox": {
+      "south": 56.88,
+      "west": 23.97,
+      "north": 57.08,
+      "east": 24.23
+    },
+    "eurostatCode": "LV001C",
+    "flag": "🇱🇻"
+  },
+  {
+    "id": 20,
+    "name": "Dublin",
+    "countryCode": "IRL",
+    "latitude": 53.3498,
+    "longitude": -6.2603,
+    "boundingBox": {
+      "south": 53.29,
+      "west": -6.38,
+      "north": 53.41,
+      "east": -6.11
+    },
+    "eurostatCode": "IE001C",
+    "flag": "🇮🇪"
+  },
+  {
+    "id": 21,
+    "name": "Zagreb",
+    "countryCode": "HRV",
+    "latitude": 45.815,
+    "longitude": 15.9819,
+    "boundingBox": {
+      "south": 45.75,
+      "west": 15.87,
+      "north": 45.87,
+      "east": 16.08
+    },
+    "eurostatCode": "HR001C",
+    "flag": "🇭🇷"
+  },
+  {
+    "id": 22,
+    "name": "Valletta",
+    "countryCode": "MLT",
+    "latitude": 35.8997,
+    "longitude": 14.5148,
+    "boundingBox": {
+      "south": 35.89,
+      "west": 14.5,
+      "north": 35.91,
+      "east": 14.52
+    },
+    "eurostatCode": "MT001C",
+    "flag": "🇲🇹"
+  },
+  {
+    "id": 23,
+    "name": "Sofia",
+    "countryCode": "BGR",
+    "latitude": 42.6977,
+    "longitude": 23.3219,
+    "boundingBox": {
+      "south": 42.63,
+      "west": 23.23,
+      "north": 42.75,
+      "east": 23.42
+    },
+    "eurostatCode": "BG001C",
+    "flag": "🇧🇬"
   }
 ]

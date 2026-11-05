@@ -42,7 +42,13 @@ private:
  
     const domain::Catalogue& catalogue_;
     const CurlClient& client_;
-    std::deque<domain::Observation> storage_;  // deque: stable pointers on push_back
+
+    // this uses std::deque and not vector because the push_back is used in the implementation
+    // of this adapter and push_back never invalidates references to existing elements.
+    // Therefore pointers handed out in FetchResult stay valid while the storage grows.
+    // Calling push_back on a vector could lead to a re-allocation and therefore dangling pointers.
+    // The storage is cleared on ever fetch() call, so callers must copy observations before the next call.
+    std::deque<domain::Observation> storage_; 
 };
  
 }

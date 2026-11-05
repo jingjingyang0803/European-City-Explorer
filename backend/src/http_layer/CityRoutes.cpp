@@ -1,7 +1,5 @@
-
-#include "routes/CityRoutes.h"
-#include "routes/ApiNames.h"
-#include "services/DummyCityService.h"
+#include "http_layer/CityRoutes.h"
+#include "service_layer/DummyCityService.h"
 
 #include <httplib.h>
 #include <nlohmann/json.hpp>
@@ -39,16 +37,16 @@ int parseWeight(const std::string &key, const std::string &value) {
 }
 };
 
-void registerCityRoutes(httplib::Server &server) {
+void registerCityRoutes(httplib::Server &server, const dummy::DummyCityService &service) {
 
   // GET /api/cities
-  server.Get("/api/cities", [](const httplib::Request &, httplib::Response &res) {
+  server.Get("/api/cities", [&service](const httplib::Request &, httplib::Response &res) {
     json response;
     response["cities"] = json::array();
 
-    for (const auto &city : dummy::cities()) {
+    for (const auto &city : service.cities()) {
       response["cities"].push_back({
-        {"id", api::toKey(city.id)},
+        {"id", city.id},
         {"name", city.name},
         {"country", city.countryCode},
         {"flag", city.flag},
@@ -61,41 +59,32 @@ void registerCityRoutes(httplib::Server &server) {
   });
 
   // GET /api/scores
-  server.Get("/api/scores", [](const httplib::Request &req, httplib::Response &res) {
+  server.Get("/api/scores", [&service](const httplib::Request &req, httplib::Response &res) {
     try {
-      const auto &categories = dummy::categories();
-
-      // Default category weights: 3 (slider range 1–5)
+      // Default category weights: 3 (slider range 1–5), overwritten by query params
       domain::Priorities priorities;
-      for (const auto category : categories) {
-        priorities.weights[category] = 3;
-      }
+      for (const auto category : kAllCategories) {
+        const std::string key = categoryToString(category);
 
-      // Read individual query parameters
-      for (const auto category : categories) {
-        const std::string key = api::toKey(category);
-
-        if (req.has_param(key)) {
-          priorities.weights[category] = parseWeight(key, req.get_param_value(key));
-        }
+        priorities.weights[category] = req.has_param(key) ? parseWeight(key, req.get_param_value(key)) : 3;
       }
 
       json response;
       response["cities"] = json::array();
 
-      for (const auto &city : dummy::cityScores()) {
+      for (const auto &city : service.cityScores()) {
 
         // categories without a score are left out of the response
         json categoryScores = json::object();
 
         for (const auto &entry : city.categoryScores) {
-          categoryScores[api::toKey(entry.first)] = entry.second;
+          categoryScores[categoryToString(entry.first)] = entry.second;
         }
 
         const double overall = dummy::overallScore(city, priorities);
 
         response["cities"].push_back({
-          {"cityId", api::toKey(city.cityId)},
+          {"cityId", city.cityId},
           {"overallScore", overall},
           {"categoryScores", categoryScores}
         });

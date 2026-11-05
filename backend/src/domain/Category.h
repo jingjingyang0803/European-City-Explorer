@@ -32,11 +32,11 @@ constexpr std::array<Category, 5> kAllCategories = {
  */
 inline std::string categoryToString(Category category) {
     switch (category) {
-        case Category::QualityOfLife:              return "QualityOfLife";
-        case Category::LabourMarket:               return "LabourMarket";
-        case Category::CultureEducationAndTourism: return "CultureEducationAndTourism";
-        case Category::Housing:                    return "Housing";
-        case Category::Mobility:                   return "Mobility";
+        case Category::QualityOfLife:              return "quality_of_life";
+        case Category::LabourMarket:               return "labour_market";
+        case Category::CultureEducationAndTourism: return "culture_education_and_tourism";
+        case Category::Housing:                    return "housing";
+        case Category::Mobility:                   return "mobility";
     }
 
     throw std::invalid_argument("Unknown category");

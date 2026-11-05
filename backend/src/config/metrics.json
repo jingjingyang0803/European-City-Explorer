@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "category": "LabourMarket",
+    "category": "labour_market",
     "name": "GDP per Capita",
     "unit": "USD",
     "higherIsBetter": true,
@@ -10,7 +10,7 @@
   },
   {
     "id": 2,
-    "category": "LabourMarket",
+    "category": "labour_market",
     "name": "Income Inequality (Gini Index)",
     "unit": "index",
     "higherIsBetter": false,
@@ -19,7 +19,7 @@
   },
   {
     "id": 3,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Life Expectancy",
     "unit": "years",
     "higherIsBetter": true,
@@ -28,7 +28,7 @@
   },
   {
     "id": 4,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Air Pollution (PM2.5)",
     "unit": "µg/m^3",
     "higherIsBetter": false,
@@ -37,7 +37,7 @@
   },
   {
     "id": 5,
-    "category": "Housing",
+    "category": "housing",
     "name": "Average Rent Price (2-bedroom flat)",
     "unit": "EUR/month",
     "higherIsBetter": false,
@@ -46,7 +46,7 @@
   },
   {
     "id": 6,
-    "category": "Housing",
+    "category": "housing",
     "name": "Conventional Dwellings",
     "unit": "dwellings",
     "higherIsBetter": true,
@@ -55,7 +55,7 @@
   },
   {
     "id": 7,
-    "category": "Mobility",
+    "category": "mobility",
     "name": "Train & Metro Stations",
     "unit": "count",
     "higherIsBetter": true,
@@ -64,7 +64,7 @@
   },
   {
     "id": 8,
-    "category": "Mobility",
+    "category": "mobility",
     "name": "EV Charging Stations",
     "unit": "count",
     "higherIsBetter": true,
@@ -73,7 +73,7 @@
   },
   {
     "id": 9,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "International Tourist Arrivals",
     "unit": "arrivals",
     "higherIsBetter": true,
@@ -82,7 +82,7 @@
   },
   {
     "id": 10,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "Hotel Capacity",
     "unit": "bed places",
     "higherIsBetter": true,

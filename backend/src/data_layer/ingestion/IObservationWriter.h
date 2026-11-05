@@ -10,9 +10,6 @@ namespace data_layer {
  * 
  */
 class IObservationWriter {
-    public:  
-    virtual ~IObservationWriter() = default;
-      
 public:  
     /**
      * @brief store a vector of observations in the cache.
@@ -27,6 +24,8 @@ public:
      * @param failures vector of SourceFailure objects
      */
     virtual void recordFailures(std::vector<domain::SourceFailure> failures);
+
+    virtual ~IObservationWriter() = default;
 };
 
 }

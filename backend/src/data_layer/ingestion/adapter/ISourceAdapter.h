@@ -10,9 +10,7 @@ namespace data_layer {
  * 
  */
 class ISourceAdapter {
-    public:
-    virtual ~ISourceAdapter() = default;
-    
+public:
     /**
      * @brief 
      * 
@@ -28,5 +26,7 @@ class ISourceAdapter {
      * and a vector of failures for metrics that couldnt be obtained
      */
     virtual domain::FetchResult fetch(const domain::Selection& selection) = 0;
+
+    virtual ~ISourceAdapter() = default;
 };
 }

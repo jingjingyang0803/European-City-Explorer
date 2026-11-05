@@ -1,6 +1,7 @@
 #pragma once
 
 #include "domain/Observation.h"
+#include "domain/SourceFailure.h"
 #include <vector>
 
 namespace data_layer {

@@ -3,6 +3,7 @@
 #include "domain/Catalogue.h"
 #include "domain/Ids.h"
 #include "domain/Observation.h"
+#include "domain/FetchResult.h"
  
 #include <vector>
 

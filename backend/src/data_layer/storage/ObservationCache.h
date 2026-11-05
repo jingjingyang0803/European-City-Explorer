@@ -1,12 +1,9 @@
 #pragma once
 
 #include "domain/Ids.h"
-#include "domain/City.h"
-#include "domain/Metric.h"
-#include "domain/Selection.h"
 #include "domain/Observation.h"
 #include "domain/SourceFailure.h"
-#include "IObservationWriter.h"
+#include "data_layer/ingestion/IObservationWriter.h"
 
 #include <map>
 #include <vector>

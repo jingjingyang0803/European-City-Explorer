@@ -17,14 +17,14 @@ public:
      * 
      * @param observations the vector of observation objects to be stored
      */
-    virtual void store(std::vector<domain::Observation> observations);
+    virtual void store(std::vector<domain::Observation> observations) = 0;
     /**
      * @brief stores the failure logs into the cache. These are metrics that were
      * not able to be obtained from the external sources.
      * 
      * @param failures vector of SourceFailure objects
      */
-    virtual void recordFailures(std::vector<domain::SourceFailure> failures);
+    virtual void recordFailures(std::vector<domain::SourceFailure> failures) = 0;
 
     virtual ~IObservationWriter() = default;
 };

@@ -32,7 +32,7 @@ export const categories = {
     color: '#E9A23B',
   },
   cultureAndTourism: {
-    apiKey: 'culture_tourism',
+    apiKey: 'culture_education_and_tourism',
     icon: CameraIcon,
     label: 'Culture & Tourism',
     color: '#328CCB',

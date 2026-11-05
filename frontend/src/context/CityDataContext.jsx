@@ -9,7 +9,7 @@ const defaultWeights = {
   housing: 3,
   mobility: 3,
   labour_market: 3,
-  culture_tourism: 3,
+  culture_education_and_tourism: 3,
 };
 
 export function CityDataProvider({ children }) {

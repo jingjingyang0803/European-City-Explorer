@@ -21,25 +21,25 @@ Unchanged from the prototype submission: European City Explorer ranks European c
 
 The technologies are unchanged from the prototype submission. The table shows where and why they are used.
 
-| Area     | Technology                    | Used for                                                  | Reason                                                                                            |
-| -------- | ----------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Frontend | React 19                      | UI components                                             | Component-based UI that maps well to the Figma prototype; team members already had experience     |
-| Frontend | Vite                          | Development server and build                              | Fast start and hot reload; minimal configuration                                                  |
-| Frontend | React Router                  | Routing between views                                     | Standard routing solution for React                                                               |
-| Frontend | Mantine                       | Pre-built UI components                                   | Saves effort for standard components so that time goes into the application logic                 |
-| Frontend | Recharts (via Mantine charts) | Ranking chart and pie chart of the priorities             | Integrated in Mantine, so it matches the component styling without extra setup                    |
-| Frontend | react-simple-maps             | Interactive map of Europe                                 | Lightweight map component that is sufficient for showing capitals; no full mapping library needed |
-| Frontend | Phosphor Icons                | Icons                                                     | Consistent icon set                                                                               |
-| Frontend | ESLint, Prettier              | Static code analysis and formatting                       | Consistent code style and early error detection in a team                                         |
-| Frontend | Node.js                       | Runtime                                                   | Required by Vite                                                                                  |
-| Backend  | C++17                         | All backend logic                                         | Required by the task description (core functionality in C++); C++17 provides the needed features  |
-| Backend  | CMake                         | Build system                                              | De facto standard for C++; simplifies dependency handling and building on the TA’s machine        |
-| Backend  | cpp-httplib                   | HTTP server for the REST API (Routes)                     | Header-only and easy to integrate; sufficient for a few local endpoints                           |
-| Backend  | libcurl                       | Requests to the external APIs (source adapters)           | Widely used and well documented HTTP client for C++                                               |
-| Backend  | nlohmann/json                 | Parsing API responses (adapters) and JSON output (Routes) | Intuitive API and wide adoption; avoids hand-written parsing                                      |
-| Backend  | C++ STL (incl. `std::async`)  | In-memory data processing, cache (maps), parallel loading | No extra dependency needed; cache and parallel startup need only standard features                |
-| Backend  | Catch2                        | Unit testing                                              | Simple syntax and easy CMake integration                                                          |
-| Design   | Figma                         | UI prototype                                              | Fast iteration on the design before implementation; shared work in the team                       |
+| Area     | Technology                    | Used for                                                                    | Reason                                                                                            |
+| -------- | ----------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Frontend | React 19                      | UI components                                                               | Component-based UI that maps well to the Figma prototype; team members already had experience     |
+| Frontend | Vite                          | Development server and build                                                | Fast start and hot reload; minimal configuration                                                  |
+| Frontend | React Router                  | Routing between views                                                       | Standard routing solution for React                                                               |
+| Frontend | Mantine                       | Pre-built UI components                                                     | Saves effort for standard components so that time goes into the application logic                 |
+| Frontend | Recharts (via Mantine charts) | Ranking chart and pie chart of the priorities                               | Integrated in Mantine, so it matches the component styling without extra setup                    |
+| Frontend | react-simple-maps             | Interactive map of Europe                                                   | Lightweight map component that is sufficient for showing capitals; no full mapping library needed |
+| Frontend | Phosphor Icons                | Icons                                                                       | Consistent icon set                                                                               |
+| Frontend | ESLint, Prettier              | Static code analysis and formatting                                         | Consistent code style and early error detection in a team                                         |
+| Frontend | Node.js                       | Runtime                                                                     | Required by Vite                                                                                  |
+| Backend  | C++17                         | All backend logic                                                           | Required by the task description (core functionality in C++); C++17 provides the needed features  |
+| Backend  | CMake                         | Build system                                                                | De facto standard for C++; simplifies dependency handling and building on the TA’s machine        |
+| Backend  | cpp-httplib                   | HTTP server for the REST API (Routes)                                       | Header-only and easy to integrate; sufficient for a few local endpoints                           |
+| Backend  | libcurl                       | Requests to the external APIs (source adapters)                             | Widely used and well documented HTTP client for C++                                               |
+| Backend  | nlohmann/json                 | Parsing API responses (adapters) and JSON output/input (Routes & Catalogue) | Intuitive API and wide adoption; avoids hand-written parsing                                      |
+| Backend  | C++ STL (incl. `std::async`)  | In-memory data processing, cache (maps), parallel loading                   | No extra dependency needed; cache and parallel startup need only standard features                |
+| Backend  | Catch2                        | Unit testing                                                                | Simple syntax and easy CMake integration                                                          |
+| Design   | Figma                         | UI prototype                                                                | Fast iteration on the design before implementation; shared work in the team                       |
 
 ## 3. Implementation status
 
@@ -47,18 +47,18 @@ The frontend implementation was continued and now retrieves dummy data from the 
 
 The following table summarises an Excel sheet the group used for tracking the implementation. "Merge pending" means that the code exists on a separate branch that has not been merged into main yet.
 
-| Area          | Components                                                                                                                                         | Status                                             |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Domain types  | `City`, `Metric`, `Observation`, `Selection`, `FetchResult`, `SourceFailure`, `CityDetails`, `Catalogue`, `CityID`, `MetricID`, `Category`, `Year` | Declared and commented; `Catalogue` merge pending  |
-| Domain types  | `ScoreResult`, `CityScore`, `Priorities`                                                                                                           | Merge pending                                      |
-| Data layer    | `IObservationWriter`, `ISourceAdapter`                                                                                                             | Declared and commented                             |
-| Data layer    | `ObservationCache`, `ObservationProvider`                                                                                                          | Declared and commented, implementation in progress |
-| Data layer    | `ObservationIngestor`                                                                                                                              | Declared and commented, implementation in progress |
-| Data layer    | `EurostatAdapter`, `WorldBankAdapter`, `OverpassAdapter`                                                                                           | Implemented, merge pending                         |
-| Data layer    | `OpenMeteoAdapter`                                                                                                                                 | Not started                                        |
-| Service layer | `IObservationProvider`                                                                                                                             | Declared and commented                             |
-| Service layer | `CityExplorerFacade`, `ScoringService`                                                                                                             | Not started                                        |
-| HTTP layer    | `Routes`, `Main`                                                                                                                                   | Dummy implementation                               |
+| Area          | Components                                                                                                                                                      | Status                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Domain types  | `City`, `Metric`, `Observation`, `Selection`, `FetchResult`, `SourceFailure`, `CityDetails`, `Catalogue`, `CityID`, `MetricID`, `Category`, `Year`, `Catalogue` | Declared and commented                             |
+| Domain types  | `ScoreResult`, `CityScore`, `Priorities`                                                                                                                        | Implementation in progress                         |
+| Data layer    | `IObservationWriter`, `ISourceAdapter`                                                                                                                          | Declared and commented                             |
+| Data layer    | `ObservationCache`, `ObservationProvider`                                                                                                                       | Declared and commented, implementation in progress |
+| Data layer    | `ObservationIngestor`                                                                                                                                           | Declared and commented, implementation in progress |
+| Data layer    | `EurostatAdapter`, `WorldBankAdapter`, `OverpassAdapter`                                                                                                        | Implementation in progress                         |
+| Data layer    | `OpenMeteoAdapter`                                                                                                                                              | Not started                                        |
+| Service layer | `IObservationProvider`                                                                                                                                          | Declared and commented                             |
+| Service layer | `CityExplorerFacade`, `ScoringService`                                                                                                                          | Not started                                        |
+| HTTP layer    | `Routes`, `Main`                                                                                                                                                | Dummy implementation                               |
 
 ## 4. Architecture
 
@@ -72,76 +72,78 @@ The application consists of a React frontend and a C++ backend with three layers
 
 Looking at these layers, dependencies point downwards only, with the deliberate exception of dependency inversion via `IObservationProvider`, which is owned by the service layer. With this approach an upper layer never directly depends on the technological details of a lower layer, allowing an easy replacement and mocking for tests. All layers communicate based on a set of shared domain types, shown in the second diagram.
 
-**Layers**
+**Layers:**
 
 ```mermaid
 classDiagram
     class Main {
-        +main() int
+        - cityExplorer: CityExplorerFacade
+        - routes: Routes
+        - ingestor: ObservationIngestor
+        - cache: ObservationCache
+        - catalogue: const Catalogue
+        + main() int
     }
 
     namespace HTTP_layer {
         class Routes {
-            -catalogue_ : const Catalogue&
-            +registerEndpoints()
+            - catalogue_: const Catalogue&
+            + registerEndpoints()
         }
     }
 
     namespace Service_layer {
         class CityExplorerFacade {
-            -catalogue_ : const Catalogue&
-            +computeScores(priorities, cityIds) ScoreResult
-            +getCityDetails(cityId) CityDetails
+            - catalogue_: const Catalogue&
+            + computeScores(priorities, cityIds) ScoreResult
+            + getCityDetails(cityId) CityDetails
         }
 
         class ScoringService {
-            +score(observations, metrics, priorities) vector~CityScore~
+            + score(observations, metrics, priorities) vector~CityScore~
         }
 
         class IObservationProvider {
             <<abstract>>
-            +getObservations(selection : const Selection&) FetchResult
+            + getObservations(selection : const Selection&) FetchResult
         }
     }
 
     namespace Data_layer {
-        class ObservationProvider {
-            -cache_ : const ObservationCache&
-            +getObservations(selection : const Selection&) FetchResult
-        }
 
+        class ObservationProvider {
+            - cache_ : const ObservationCache&
+            + getObservations(selection : const Selection&) FetchResult
+
+        }
         class ObservationIngestor {
-            -writer_ : IObservationWriter&
-            -adapters_ : vector~unique_ptr~ISourceAdapter~~
-            +ingest(selection : const Selection&)
+            - writer_ : IObservationWriter&
+            - adapters_ : vector~unique_ptr~ISourceAdapter~~
+            + ingest(const Selection&)
         }
 
         class IObservationWriter {
             <<abstract>>
-            +store(observations : vector~Observation~) void
-            +recordFailures(failures : vector~SourceFailure~) void
+            + store(observations : vector<Observation>) void
+            + recordFailures(failures : vector<SourceFailure>) void
         }
 
         class ObservationCache {
-            -failures_ : vector~SourceFailure~
-            -data_ : map~MetricID, map~CityID, map~Year, Observation~~~
-            +lookup(cityId, metricId, year)
-            +store(observations : vector~Observation~) void
-            +recordFailures(failures : vector~SourceFailure~) void
+            - failures_:vector~SourceFailure~
+            - data: map~MetricId map~CityID Map~Year Observation~~~
+            + lookup(cityId, metricId, year)
+            + store(observations : vector<Observation>) void
+            + recordFailures(failures : vector<SourceFailure>) void
         }
 
         class ISourceAdapter {
             <<abstract>>
-            +source() Source
-            +fetch(selection) FetchResult
+            + source(): Source
+            + fetch(selection): FetchResult
         }
 
         class EurostatAdapter {
-            +fetch(selection) FetchResult
-        }
-
-        class WorldBankAdapter {
-            +fetch(selection) FetchResult
+            + fetch(selection) FetchResult
         }
 
         class OpenMeteoAdapter {
@@ -149,7 +151,7 @@ classDiagram
         }
 
         class OverpassAdapter {
-            +fetch(selection) FetchResult
+            + fetch(selection) FetchResult
         }
     }
 
@@ -169,151 +171,153 @@ classDiagram
     ObservationIngestor --> IObservationWriter
 
     ISourceAdapter <|.. EurostatAdapter
-    ISourceAdapter <|.. WorldBankAdapter
     ISourceAdapter <|.. OpenMeteoAdapter
     ISourceAdapter <|.. OverpassAdapter
 ```
 
-**Domain types**
+**Domain types:**
 
 ```mermaid
 classDiagram
-    class CityID {
+    class CityId {
         <<enumeration>>
-        HELSINKI
-        BERLIN
-        ...
+        HELSINKI: 1
+        BERLIN: 2
+        ..
     }
-
-    class MetricID {
+    class MetricId {
         <<enumeration>>
-        EMPLOYMENT_RATE
-        CRIME_RATE
-        ...
-    }
+        EMPLOYMENT_RATE: 1
+        CRIME_RATE: 2
+        ..
 
-    class Category {
-        <<enumeration>>
-        Housing
-        LabourMarket
-        Climate
-        Infrastructure
-        Education
     }
-
     class City {
         <<struct>>
-        +id : CityID
-        +name : string
-        +countryCode : string
-        +latitude : double
-        +longitude : double
-        +boundingBox
-        +eurostatCode : string
-    }
-
-    class Metric {
-        <<struct>>
-        +id : MetricID
-        +category : Category
-        +name : string
-        +unit : string
-        +higherIsBetter : bool
-        +source : string
+        + id: CityID
+        + name: string
+        + countryCode: string
+        + latitude: double
+        + longitude: double
+        + boundingBox
+        + eurostatCode: string
     }
 
     class Catalogue {
         <<struct>>
-        +cities : const vector~City~
-        +metrics : const vector~Metric~
+        + cities: const vector~City~
+        + metrics: const vector~Metric~
+        + findCity(catalgue: Catalogue&, id: CityID) const City *city_ptr
+        + findMetric(catalgue: Catalogue&, id: CityID) const Metric *met_ptr
+        + fullSelection(catalogue)
+    }
+
+    class Category {
+        <<enumeration>>
+        Housing: 1
+        LabourMarket: 2
+        Climate: 3
+        Infrastructure: 4
+        Education: 5
+    }
+
+    class Metric {
+        <<struct>>
+        + id: MetricId
+        + category: Category
+        + name: string
+        + unit: string
+        + higherIsBetter: bool
+        + source: string
     }
 
     class Observation {
         <<struct>>
-        +cityId : CityID
-        +metricId : MetricID
-        +year : Year
-        +value : double
+        + cityId: CityId
+        + metricId: MetricId
+        + year: Year
+        + value: double
     }
 
     class Selection {
         <<struct>>
-        +cities : vector~CityID~
-        +metrics : vector~MetricID~
-        +years : vector~Year~
+        + cities: vector~CityId~
+        + metrics: vector~MetricId~
+        + years: vector~Year~
     }
 
     class SourceFailure {
         <<struct>>
-        +source : string
-        +message : string
+        + source: string
+        + message: string
     }
 
     class FetchResult {
         <<struct>>
-        +observations : vector~Observation~
-        +failures : vector~SourceFailure~
+        + observations: vector~const Observation*~
+        + failures: vector~const SourceFailure*~
     }
 
     class Priorities {
         <<struct>>
-        +weights : map~Category, int~
+        + weights: map~Category, int~
     }
 
     class CityScore {
         <<struct>>
-        +cityId : CityID
-        +categoryScores
-        +overallScore : optional~double~
+        + cityId: CityId
+        + categoryScores
+        + overallScore: optional~double~
     }
 
     class ScoreResult {
         <<struct>>
-        +scores : vector~CityScore~
-        +ranking : vector~int~
-        +referenceYear : Year
+        + scores: vector~CityScore~
+        + ranking: vector~int~
+        + referenceYear: Year
     }
 
     class CityDetails {
         <<struct>>
-        +city : City
-        +referenceYear : vector~Year~
-        +years_data : vector~FetchResult~
-        +missingMetrics : vector~MetricID~
+        + city: City
+        + referenceYear: vector~Year~
+        + years_data: vector~FetchResult~
+        + missingMetrics: vector~MetricId~
     }
 
     Metric --> Category
     Priorities --> Category
-    CityScore --> Category
-    Selection o-- CityID
-    Selection o-- MetricID
+    Selection o-- CityId
+    Selection o-- MetricId
     FetchResult o-- Observation
     FetchResult o-- SourceFailure
+    CityScore --> Category
     ScoreResult o-- CityScore
     CityDetails o-- City
-    CityDetails o-- FetchResult
+    CityDetails o-- Observation
     Catalogue o-- City
     Catalogue o-- Metric
 ```
 
 ### 4.2 Components and responsibilities
 
-| Layer         | Component              | Responsibility                                                                                                                                                 |
-| ------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend      | UI components          | Unchanged: Takes priority input and renders ranking, map and comparison view (incl. potential data limitations)                                                |
-| Frontend      | Backend API client     | Unchanged: Calls the backend and maps responses to UI models                                                                                                   |
-| Application   | `Main`                 | Composition root; creates and wires all components and loads all data before the server starts listening                                                       |
-| HTTP layer    | `Routes`               | Defines routes, validates incoming requests, converts between JSON and internal types and serves list endpoints from the `Catalogue`                           |
-| Service layer | `CityExplorerFacade`   | Single entry point to the logic. Validates, resolves cities, reads observations, decides coverage, calls scoring and assembles the result. Const and stateless |
-| Service layer | `ScoringService`       | Normalises values and computes category and overall scores from usable metrics only                                                                            |
-| Service layer | `IObservationProvider` | Interface through which the facade requests observations; owned by the service layer                                                                           |
-| Data layer    | `ObservationProvider`  | Implements `IObservationProvider`; reads the cache through a const reference and decides what a query means (keys, gaps, attached failures)                    |
-| Data layer    | `ObservationCache`     | Holds observations and source failures in RAM; offers `lookup` (read side) and `store`/`recordFailures` (write side)                                           |
-| Data layer    | `IObservationWriter`   | Write interface of the cache used by the ingestor                                                                                                              |
-| Data layer    | `ObservationIngestor`  | Owns the source adapters, runs them in parallel at startup and writes results and failures through `IObservationWriter`                                        |
-| Data layer    | Source adapters        | Build requests, parse responses, map city identifiers and transform data into `Observation` (one adapter per external API)                                     |
-| Domain types  | `Catalogue`            | Read-only lists of cities and metrics; built once before startup                                                                                               |
-| Domain types  | Other types            | Shared data structures without invariants                                                                                                                      |
+| Layer               | Component                       | Responsibility                                                                                                                                                 |
+| ------------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend            | UI components                   | Unchanged: Takes priority input and renders ranking, map and comparison view (incl. potential data limitations)                                                |
+| Frontend            | Backend API client              | Unchanged: Calls the backend and maps responses to UI models                                                                                                   |
+| Application         | `Main`                          | Composition root; creates and wires all components and loads all data before the server starts listening                                                       |
+| HTTP layer          | `Routes`                        | Defines routes, validates incoming requests, converts between JSON and internal types and serves list endpoints from the `Catalogue`                           |
+| Service layer       | `CityExplorerFacade`            | Single entry point to the logic. Validates, resolves cities, reads observations, decides coverage, calls scoring and assembles the result. Const and stateless |
+| Service layer       | `ScoringService`                | Normalises values and computes category and overall scores from usable metrics only                                                                            |
+| Service layer       | `IObservationProvider`          | Interface through which the facade requests observations; owned by the service layer                                                                           |
+| Data layer          | `ObservationProvider`           | Implements `IObservationProvider`; reads the cache through a const reference and decides what a query means (keys, gaps, attached failures)                    |
+| Data layer          | `ObservationCache`              | Holds observations and source failures in RAM; offers `lookup` (read side) and `store`/`recordFailures` (write side)                                           |
+| Data layer          | `IObservationWriter`            | Write interface of the cache used by the ingestor                                                                                                              |
+| Data layer          | `ObservationIngestor`           | Owns the source adapters, runs them in parallel at startup and writes results and failures through `IObservationWriter`                                        |
+| Data layer          | Source adapters                 | Build requests, parse responses, map city identifiers and transform data into `Observation` (one adapter per external API)                                     |
+| Domain types        | `Catalogue`                     | Read-only lists of cities and metrics; built once before startup                                                                                               |
+| Domain types        | Other types                     | Shared data structures without invariants                                                                                                                      |
+| Configuration files | `cities.json` and `metric.json` | JSON files from which cities are metrics are loaded into the catalogue                                                                                         |
 
 #### Frontend data flow
 
@@ -475,27 +479,28 @@ The remaining features (ingestor, facade, scoring, routes, remaining adapter and
 
 ## 7. Division of labour
 
-| Member            | Completed contributions: Prototype phase                                                                                                                                                                                                                                                                                                         | Completed contributions: Midterm phase                                                                                                                                       | Future contributions                                                                                                                                                                                                                                                                                                     |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Daniel Albu       | <ul><li>Topic discussion participation</li><li>API research</li><li>Extensive backend design collaboration</li><li>Backend structure planning</li><li>Meeting notes and data organisation</li><li>Contribution to prototype submission</li></ul> | <ul><li>Class diagram iteration</li><li>Defined and implemented Cache</li><li>Defined and implemented Provider and Writer for reading/writing to cache</li><li>Defined and implemented Ingestor</li><li>Contributed to Domain definitions</li><li>Created project management tool for team to track completion</li> | <ul><li>Testing data storage structure</li><li>Testing reading/writing to cache</li><li>Contributing to scoring calculations as needed</li><li>System testing collaboration</li></ul> |
-| Jan Felix Fuchs   | <ul><li>Topic discussion participation</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li><li>Backend design collaboration</li><li>Significant documentation and diagrams for prototype submission</li><li>Backend structure planning</li><li>Contribution to prototype submission</li></ul> | [TODO: FILL OUT]                                                                                                                                                             | [TODO: UPDATE] <ul><li>Implementation of adapters</li><li>Implementation of city catalogue</li><li>Future React implementations, as addition to A future contributions</li></ul>                                                                                                                                         |
-| Jingjing Yang     | <ul><li>Topic discussion participation</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                                                                                                   | <ul><li>Implemented dummy backend service and API endpoints</li><li>Integrated frontend with dummy backend service</li><li>Implemented comparison page in frontend</li></ul> | [TODO: UPDATE] <ul><li>Future React implementations, e.g. comparison page, sorting order</li><li>Implementation of API contracts between frontend and backend</li><li>HTTP layer implementation</li><li>Unit testing</li></ul>                                                                                           |
-| Miquel Agudo Juan | <ul><li>Topic discussion participation</li><li>Contribution to prototype design in Figma</li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                    | <ul><li>Analyzed API data availability across sources to select the optimal 23 cities and 29 metrics</li><li>Designed OverpassAdapter to fetch infrastructure data</li><li>Participated in Domain definitions</li></ul>                                                                                                                                                     | <ul><li>Participating in backend testing and validation of data fetching functions</li><li>Participating in handling missing metrics scenarios</li><li>Assisting with backend-frontend API integration and testing</li><li>Support in data normalization logic for scoring calculations</li></ul> |
+| Member            | Completed contributions: Prototype phase                                                                                                                                                                                                                                                                                                         | Completed contributions: Midterm phase                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Future contributions                                                                                                                                                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Daniel Albu       | <ul><li>Topic discussion participation</li><li>API research</li><li>Extensive backend design collaboration</li><li>Backend structure planning</li><li>Meeting notes and data organisation</li><li>Contribution to prototype submission</li></ul>                                                                                                 | <ul><li>Class diagram iteration</li><li>Defined and implemented Cache</li><li>Defined and implemented Provider and Writer for reading/writing to cache</li><li>Defined and implemented Ingestor</li><li>Contributed to Domain definitions</li><li>Created project management tool for team to track completion</li><li>Contribution to midterm submission</li></ul>                                                                                                                              | <ul><li>Testing data storage structure</li><li>Testing reading/writing to cache</li><li>Contributing to scoring calculations as needed</li><li>System testing collaboration</li></ul>                                                                                                             |
+| Jan Felix Fuchs   | <ul><li>Topic discussion participation</li><li>Repository setup and first frontend implementation</li><li>Suggestions for UI improvements</li><li>Backend design collaboration</li><li>Significant documentation and diagrams for prototype submission</li><li>Backend structure planning</li><li>Contribution to prototype submission</li></ul> | <ul><li>Participated in Domain definitions</li><li>Refactoring of repository structure</li><li>Implementation of catalogue using JSON configuration files for cities and metrics instead of hardcoding them</li><li>Implementation of preliminary copy-based ObservationIngestor</li><li>Merging together existing implementations for the presented submission</li><li>Implementation of Curl client, WorldBankAdapter and EurostatAdapter</li><li>Contribution to midterm submission</li></ul> | <ul><li>Implementation of remaining adapters</li><li>System testing collaboration</li><li>Future React implementations, as addition to Jingjings future contributions</li><li>Further support in implementation or refactoring where needed</li></ul>                                             |
+| Jingjing Yang     | <ul><li>Topic discussion participation</li><li>Prototype design in Figma</li><li>Continued React frontend implementation</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                                                                                                   | <ul><li>Implemented dummy backend service and API endpoints</li><li>Integrated frontend with dummy backend service</li><li>Implemented comparison page in frontend</li><li>Contribution to midterm submission</li></ul>                                                                                                                                                                                                                                                                          | <ul><li>Future React implementations, e.g. comparison page, sorting order</li><li>Implementation of API contracts between frontend and backend</li><li>HTTP layer implementation</li><li>Unit testing</li></ul>                                                                                   |
+| Miquel Agudo Juan | <ul><li>Topic discussion participation</li><li>Contribution to prototype design in Figma</li><li>API research</li><li>API testing</li><li>Research on process-blocking behaviour and potential problems</li><li>Common discussion on backend structure</li><li>Contribution to prototype submission</li></ul>                                    | <ul><li>Analyzed API data availability across sources to select the optimal 23 cities and 29 metrics</li><li>Designed OverpassAdapter to fetch infrastructure data</li><li>Participated in Domain definitions</li><li>Contribution to midterm submission</li></ul>                                                                                                                                                                                                                               | <ul><li>Participating in backend testing and validation of data fetching functions</li><li>Participating in handling missing metrics scenarios</li><li>Assisting with backend-frontend API integration and testing</li><li>Support in data normalization logic for scoring calculations</li></ul> |
 
 Generally speaking, the team members' contributions during the midterm phase were aligned with the planned contributions at the end of the prototype phase. The main difference was that testing has only taken place manually so far. No unit test have been written yet. Unchanged from the previous submission the documentation, code reviews and testing are shared responsibilities.
 
 ## 8. Use of AI tools
 
-| Phase     | Member            | Area                  | Tool             | How it was used                                                                             |
-| --------- | ----------------- | --------------------- | ---------------- | ------------------------------------------------------------------------------------------- |
-| Prototype | Jingjing Yang     | Frontend development  | ChatGPT 6 (Web)  | Assisted with React implementation                                                          |
-| Prototype | Daniel Albu       | Backend development   | ChatGPT 6 (Web)  | Learning more about interface design                                                        |
-| Prototype | Daniel Albu       | Backend development   | ChatGPT 6 (Web)  | Design pattern usage and implementation guidance                                            |
-| Prototype | Miquel Agudo Juan | Backend development   | Gemini (Web)     | API testing                                                                                 |
-| Prototype | Miquel Agudo Juan | Backend development   | Gemini (Web)     | Learning about C++ libraries                                                                |
-| Prototype | Jan Felix Fuchs   | Idea brainstorming    | Claude (Desktop) | Evaluated initial topic ideas for feasibility and project requirements after own assessment |
-| Prototype | Jan Felix Fuchs   | Document creation     | Claude (Desktop) | Language refinement on submission document                                                  |
-| Midterm   | Jingjing Yang     | dummy backend service | ChatGPT 6 (Web)  | API integration guidance and debugging                                                      |
-| Midterm   | Daniel Albu       | Backend development  | Claude Sonnet 5.5 | Learning about httplib/HTTP communication intricacies |
-| Midterm   | Miquel Agudo Juan |Data research      | Gemini (Web) | Guidance in writing the script to analyze API coverage                                                                           |
-| Midterm   | Jan Felix Fuchs   | [TODO: FILL OUT]      | [TODO: FILL OUT] | [TODO: FILL OUT]                                                                            |
+| Phase     | Member            | Area                  | Tool              | How it was used                                                                             |
+| --------- | ----------------- | --------------------- | ----------------- | ------------------------------------------------------------------------------------------- |
+| Prototype | Jingjing Yang     | Frontend development  | ChatGPT 6 (Web)   | Assisted with React implementation                                                          |
+| Prototype | Daniel Albu       | Backend development   | ChatGPT 6 (Web)   | Learning more about interface design                                                        |
+| Prototype | Daniel Albu       | Backend development   | ChatGPT 6 (Web)   | Design pattern usage and implementation guidance                                            |
+| Prototype | Miquel Agudo Juan | Backend development   | Gemini (Web)      | API testing                                                                                 |
+| Prototype | Miquel Agudo Juan | Backend development   | Gemini (Web)      | Learning about C++ libraries                                                                |
+| Prototype | Jan Felix Fuchs   | Idea brainstorming    | Claude (Desktop)  | Evaluated initial topic ideas for feasibility and project requirements after own assessment |
+| Prototype | Jan Felix Fuchs   | Document creation     | Claude (Desktop)  | Language refinement on submission document                                                  |
+| Midterm   | Jingjing Yang     | dummy backend service | ChatGPT 6 (Web)   | API integration guidance and debugging                                                      |
+| Midterm   | Daniel Albu       | Backend development   | Claude Sonnet 5.5 | Learning about httplib/HTTP communication intricacies                                       |
+| Midterm   | Miquel Agudo Juan | Data research         | Gemini (Web)      | Guidance in writing the script to analyze API coverage                                      |
+| Midterm   | Jan Felix Fuchs   | Backend development   | Claude (Desktop)  | Supported the implementation of the WorldBank- and EurostatAdapter                          |
+| Midterm   | Jan Felix Fuchs   | Backend development   | Claude (Desktop)  | Debugging (e.g. linker errors)                                                              |

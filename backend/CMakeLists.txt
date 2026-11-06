@@ -24,7 +24,6 @@ find_package(CURL REQUIRED)
 add_executable(backend
   src/main.cpp
   src/domain/Catalogue.cpp
-  src/service_layer/DummyCityService.cpp
   src/data_layer/storage/ObservationCache.cpp
   src/data_layer/provision/ObservationProvider.cpp
   src/data_layer/ingestion/ObservationIngestor.cpp

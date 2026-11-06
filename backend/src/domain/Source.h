@@ -13,16 +13,18 @@ enum class Source {
     Eurostat = 1,
     WorldBank = 2,
     OpenMeteo = 3,
-    Overpass = 4
+    OpenAlex = 4,
+    Overpass = 5
 };
 
 /**
  * @brief List of all sources for metrics
  */
-constexpr std::array<Source, 4> kAllSources = {
+constexpr std::array<Source, 5> kAllSources = {
     Source::Eurostat,
     Source::WorldBank,
     Source::OpenMeteo,
+    Source::OpenAlex,
     Source::Overpass
 };
 
@@ -34,6 +36,7 @@ inline std::string sourceToString(Source source) {
         case Source::Eurostat:      return "eurostat";
         case Source::WorldBank:     return "worldbank";
         case Source::OpenMeteo:     return "openmeteo";
+        case Source::OpenAlex:       return "openalex";
         case Source::Overpass:      return "overpass";
     }
 

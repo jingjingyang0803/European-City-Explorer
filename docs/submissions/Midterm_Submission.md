@@ -406,7 +406,7 @@ sequenceDiagram
 
 Httplib thread-pooling was benchmarked and showed adequate single worker latency in back-end responses. The project scope covers a single client using the UI at a time, therefore it was determined as of this stage that a single worker implementation is adequate. 
 
-<img src="../images/endpoint_benchmark.png" alt="HTTP Benchmark" width="50%">
+<img src="../images/endpoint_benchmark.jpg" alt="HTTP Benchmark" width="50%">
 
 
 ### 4.8 Resilience to errors

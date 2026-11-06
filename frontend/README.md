@@ -1,5 +1,10 @@
 # European City Explorer — Frontend
 
+> Note: Detailed explanations to the backend can be found in the corresponding README file inside the backend directory. An overview on the project can be found from the README file inside the root of this repository.
+>
+> - [README.md for the backend](/backend/README.md)
+> - [README.md for the project overview](../README.md)
+
 ## Overview
 
 The frontend provides an interactive interface for exploring, comparing, and ranking European capitals based on user preferences.
@@ -56,8 +61,12 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` in your browser (or the URL printed by Vite).
+Alternatively you can run the following command from the project root, which uses a custom npm script
+
+```bash
+npm run frontend
+```
+
+Both ways enable hot-reloading for a faster application of changes during development. You can then open `http://localhost:5173` in your browser (or the URL printed by Vite).
 
 During local development, Vite proxies `/api` requests to `http://localhost:8080`, so the frontend can use relative API paths.
-
-For backend setup and additional project instructions, see the [root README](../README.md).

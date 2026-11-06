@@ -1,5 +1,5 @@
 #include "http_layer/CityRoutes.h"
-#include "service_layer/DummyCityService.h"
+#include "service_layer/facade/CityExplorerFacade.h"
 
 #include <httplib.h>
 #include <nlohmann/json.hpp>
@@ -37,7 +37,7 @@ int parseWeight(const std::string &key, const std::string &value) {
 }
 };
 
-void registerCityRoutes(httplib::Server &server, const dummy::DummyCityService &service) {
+void registerCityRoutes(httplib::Server &server, const service_layer::CityExplorerFacade &service) {
 
   // GET /api/cities
   server.Get("/api/cities", [&service](const httplib::Request &, httplib::Response &res) {
@@ -48,7 +48,7 @@ void registerCityRoutes(httplib::Server &server, const dummy::DummyCityService &
       response["cities"].push_back({
         {"id", city.id},
         {"name", city.name},
-        {"country", city.countryCode},
+        {"country", city.countryName},
         {"flag", city.flag},
         {"latitude", city.latitude},
         {"longitude", city.longitude}
@@ -72,7 +72,9 @@ void registerCityRoutes(httplib::Server &server, const dummy::DummyCityService &
       json response;
       response["cities"] = json::array();
 
-      for (const auto &city : service.cityScores()) {
+      const domain::ScoreResult result = service.computeScores(priorities);
+
+      for (const auto &city : result.scores) {
 
         // categories without a score are left out of the response
         json categoryScores = json::object();
@@ -81,7 +83,7 @@ void registerCityRoutes(httplib::Server &server, const dummy::DummyCityService &
           categoryScores[categoryToString(entry.first)] = entry.second;
         }
 
-        const double overall = dummy::overallScore(city, priorities);
+        const double overall = city.overallScore ? json(*city.overallScore) : json(nullptr);
 
         response["cities"].push_back({
           {"cityId", city.cityId},

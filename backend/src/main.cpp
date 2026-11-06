@@ -31,7 +31,7 @@ static void printResult(const std::string& name, const domain::FetchResult& resu
 int main() {
     // ingesting data into the cache
     const domain::Catalogue catalogue = domain::loadCatalogue("backend/src/config/cities.json", "backend/src/config/metrics.json");
-    
+
     const data_layer::CurlClient client;
 
     data_layer::ObservationCache cache;
@@ -52,7 +52,7 @@ int main() {
 
 
     // starting http server
-    dummy::DummyCityService cityService(catalogue);
+    service_layer::CityExplorerFacade cityService(catalogue, provider);
 
     httplib::Server server;
     registerCityRoutes(server, cityService);

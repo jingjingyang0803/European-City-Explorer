@@ -404,11 +404,15 @@ sequenceDiagram
 
 `cpp-httplib` handles requests on a thread pool. All objects shared between request threads are immutable after the startup. The catalogue and cache are only read, and provider, scoring service and facade hold only const references or no state. All writes finish before the server starts listening, so no locks are needed. This invariant is documented on the cache. If mutable state is added later (e.g. reloading while serving), the lock belongs inside that component (e.g. a `shared_mutex` in the cache).
 
-The thread pool configuration has not been finalized yet, but for now the group assumes that one worker is enough. A benchmark run by one team member and manual tests showed no problems. Given these results, the fact that the application will only be used locally by one person at a time, and the limited scope of the project, the group does not see a need for further tuning at this stage and will adapt the configuration if necessary.
+Httplib thread-pooling was benchmarked and showed adequate single worker latency in back-end responses. The project scope covers a single client using the UI at a time, therefore it was determined as of this stage that a single worker implementation is adequate. 
+
+![HTTP Benchmark](../images/endpoint_benchmark.png)
+
 
 ### 4.8 Resilience to errors
 
 Unchanged from prototype submission: Missing data and failing sources must not break the results. Failures are recorded per source, excluded metrics are reported with a reason and marked in the UI. The exact error format between backend and frontend is defined with the HTTP layer implementation.
+
 
 ## 5. Changes and design decisions
 
@@ -425,7 +429,7 @@ Unchanged from prototype submission: Missing data and failing sources must not b
 | Missing data and coverage | Rules open                                  | Fixed rule with reported exclusion reasons (section 4.5)                                                       | Scoring cities on different inputs would make the ranking meaningless. A coverage threshold was rejected, since it adds assumptions that would have to be explained to users |
 | Facade and routes         | Facade forwarded catalogue data             | Facade offers only `computeScores` and `getCityDetails`; `Routes` serves list endpoints from the catalogue     | No forwarding methods. Scores depend on the whole selection and the coverage rule, details are raw values of one city, so one function would have to apply two gap rules     |
 | Source adapters           | Eurostat, Open-Meteo, Overpass              | Additional `WorldBankAdapter`; `ISourceAdapter` also exposes `source()`                                        | World Bank data is needed for country-level metrics; the ingestor needs to identify the source of a failure                                                                  |
-| Concurrency               | Not discussed                               | Immutable after startup (section 4.7)                                                                          | Removes the need for locks                                                                                                                                                   |
+| Concurrency               | Not discussed                               | Immutable after startup (section 4.7)                                                                          | Read only to cache, HTTP communication frontend/backend tested with single worker                                                                                                                                                   |
 | Frontend                  | React implementation with local static data | Implementation continued; data retrieved from the backend (currently dummy data)                               | Backend integration started                                                                                                                                                  |
 
 ### 5.2 SOLID mapping
@@ -473,7 +477,7 @@ The intensive design work in the prototype phase made the implementation conside
 
 The remaining features (ingestor, facade, scoring, routes, remaining adapter and the connection to the frontend) build on interfaces that are already declared, so we expect the design to support them well. The largest uncertainty is in the parts not implemented yet, especially the facade, since the coverage decision and the assembly of results have not been tried in practice. Anticipated (potential) changes:
 
-- Thread pool configuration (section 4.7) and the policy if all sources fail at startup (section 4.4).
+- Concurrent source loading if delay is too long (section 4.7) and the policy if all sources fail at startup (section 4.4).
 - The coverage rule (section 4.5) may be relaxed by a threshold if too many metrics are excluded.
 - The error format between backend and frontend is defined with the HTTP layer.
 

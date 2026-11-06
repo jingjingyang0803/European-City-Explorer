@@ -88,7 +88,7 @@ classDiagram
     namespace HTTP_layer {
         class Routes {
             - catalogue_: const Catalogue&
-            + registerEndpoints()
+            + registerEndpoints() void
         }
     }
 
@@ -119,7 +119,7 @@ classDiagram
         class ObservationIngestor {
             - writer_ : IObservationWriter&
             - adapters_ : vector~unique_ptr~ISourceAdapter~~
-            + ingest(const Selection&)
+            + ingest(const Selection&) void
         }
 
         class IObservationWriter {
@@ -131,15 +131,15 @@ classDiagram
         class ObservationCache {
             - failures_:vector~SourceFailure~
             - data: map~MetricId map~CityID Map~Year Observation~~~
-            + lookup(cityId, metricId, year)
+            + lookup(cityId, metricId, year) Observation
             + store(observations : vector<Observation>) void
             + recordFailures(failures : vector<SourceFailure>) void
         }
 
         class ISourceAdapter {
             <<abstract>>
-            + source(): Source
-            + fetch(selection): FetchResult
+            + source() Source
+            + fetch(selection) FetchResult
         }
 
         class EurostatAdapter {
@@ -194,7 +194,7 @@ classDiagram
     }
     class City {
         <<struct>>
-        + id: CityID
+        + id: CityId
         + name: string
         + countryCode: string
         + latitude: double
@@ -207,9 +207,9 @@ classDiagram
         <<struct>>
         + cities: const vector~City~
         + metrics: const vector~Metric~
-        + findCity(catalgue: Catalogue&, id: CityID) const City *city_ptr
-        + findMetric(catalgue: Catalogue&, id: CityID) const Metric *met_ptr
-        + fullSelection(catalogue)
+        + findCity(catalgue: Catalogue&, id: CityId) const City *city_ptr
+        + findMetric(catalgue: Catalogue&, id: CityId) const Metric *met_ptr
+        + fullSelection(catalogue) const Catalogue *catalogue
     }
 
     class Category {
@@ -254,8 +254,8 @@ classDiagram
 
     class FetchResult {
         <<struct>>
-        + observations: vector~const Observation*~
-        + failures: vector~const SourceFailure*~
+        + observations: vector~Observation~
+        + failures: vector~SourceFailure~
     }
 
     class Priorities {
@@ -404,7 +404,7 @@ sequenceDiagram
 
 `cpp-httplib` handles requests on a thread pool. All objects shared between request threads are immutable after the startup. The catalogue and cache are only read, and provider, scoring service and facade hold only const references or no state. All writes finish before the server starts listening, so no locks are needed. This invariant is documented on the cache. If mutable state is added later (e.g. reloading while serving), the lock belongs inside that component (e.g. a `shared_mutex` in the cache).
 
-The thread pool configuration is not agreed yet. The group knows about this topic, but will continue with the implementation for now and adapt if necessary.
+The thread pool configuration has not been finalized yet, but for now the group assumes that one worker is enough. A benchmark run by one team member and manual tests showed no problems. Given these results, the fact that the application will only be used locally by one person at a time, and the limited scope of the project, the group does not see a need for further tuning at this stage and will adapt the configuration if necessary.
 
 ### 4.8 Resilience to errors
 

@@ -1,5 +1,6 @@
 #include "data_layer/ingestion/adapter/CurlClient.h"
 #include "data_layer/ingestion/adapter/EurostatAdapter.h"
+#include "data_layer/ingestion/adapter/OverpassAdapter.h"
 #include "data_layer/ingestion/adapter/WorldBankAdapter.h"
 #include "domain/Catalogue.h"
 
@@ -35,9 +36,6 @@ int main() {
     const data_layer::CurlClient client;
     const domain::Selection selection = domain::getFullSelection(catalogue);
 
-    data_layer::WorldBankAdapter worldBank(catalogue, client);
-    printResult("worldbank", worldBank.fetch(selection));
-
-    data_layer::EurostatAdapter eurostat(catalogue, client);
-    printResult("eurostat", eurostat.fetch(selection));
+    data_layer::OverpassAdapter overpass(catalogue, client);
+    printResult("overpass", overpass.fetch(selection));
 }

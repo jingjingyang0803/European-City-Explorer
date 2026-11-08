@@ -44,7 +44,7 @@ src/
 - **Explore Map:** Interactive city map with zoom controls and score-based markers.
 - **City Preferences:** Adjustable category weights (1–5).
 - **Preference Distribution:** Pie chart showing the selected weights.
-- **City Rankings:** Sort cities by overall weighted score or individual categories.
+- **City Rankings:** Rank cities by overall weighted score or individual categories, with ascending and descending sorting.
 - **City Comparison:** Compare selected cities and their category scores side by side.
 
 ## Development

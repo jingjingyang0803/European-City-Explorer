@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Card, Select, Stack, Text, Title, Group, Box, Tooltip } from '@mantine/core';
+import { Card, Select, Stack, Text, Title, Group, Box, Tooltip, ActionIcon } from '@mantine/core';
 import scoreColor from '../config/scoreColor';
 
 import { categories } from '../config/categoryMetadata';
 import { useCityData } from '../context/CityDataContext';
+
+import { SortAscendingIcon, SortDescendingIcon } from '@phosphor-icons/react';
 
 function RankingChart({ cities }) {
   return (
@@ -69,6 +71,7 @@ function RankingChart({ cities }) {
 export default function RankingPage() {
   const { cities, scores } = useCityData();
   const [category, setCategory] = useState('overall');
+  const [sortAscending, setSortAscending] = useState(false);
 
   const options = [
     {
@@ -93,7 +96,11 @@ export default function RankingPage() {
           : score.categoryScores?.[categories[category].apiKey],
     }))
     .filter((city) => city.rankingScore != null)
-    .sort((a, b) => b.rankingScore - a.rankingScore || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        (sortAscending ? a.rankingScore - b.rankingScore : b.rankingScore - a.rankingScore) ||
+        a.name.localeCompare(b.name)
+    );
 
   const selectedLabel = options.find((option) => option.value === category)?.label;
 
@@ -116,14 +123,31 @@ export default function RankingPage() {
               </Text>
             </Stack>
 
-            <Select
-              label="Metric"
-              data={options}
-              value={category}
-              onChange={(value) => setCategory(value || 'overall')}
-              w={{ base: '100%', sm: 240 }}
-              allowDeselect={false}
-            />
+            <Group gap="xs" align="end" wrap="nowrap">
+              <Select
+                label="Metric"
+                data={options}
+                value={category}
+                onChange={(value) => setCategory(value || 'overall')}
+                w={{ base: '100%', sm: 240 }}
+                allowDeselect={false}
+              />
+
+              <Tooltip label={sortAscending ? 'Ascending' : 'Descending'}>
+                <ActionIcon
+                  variant="default"
+                  size={36}
+                  aria-label={sortAscending ? 'Sort descending' : 'Sort ascending'}
+                  onClick={() => setSortAscending((prev) => !prev)}
+                >
+                  {sortAscending ? (
+                    <SortAscendingIcon size={18} />
+                  ) : (
+                    <SortDescendingIcon size={18} />
+                  )}
+                </ActionIcon>
+              </Tooltip>
+            </Group>
           </Group>
 
           <RankingChart cities={rankedCities} />

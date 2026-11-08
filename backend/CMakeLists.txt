@@ -24,7 +24,6 @@ find_package(CURL REQUIRED)
 add_executable(backend
   src/main.cpp
   src/domain/Catalogue.cpp
-  src/service_layer/DummyCityService.cpp
   src/data_layer/storage/ObservationCache.cpp
   src/data_layer/provision/ObservationProvider.cpp
   src/data_layer/ingestion/ObservationIngestor.cpp
@@ -32,9 +31,11 @@ add_executable(backend
   src/data_layer/ingestion/adapter/EurostatAdapter.cpp
   src/data_layer/ingestion/adapter/WorldBankAdapter.cpp
   src/http_layer/CityRoutes.cpp
+  src/service_layer/scoring/ScoringService.cpp
+  src/service_layer/facade/CityExplorerFacade.cpp
 )
 target_include_directories(backend PRIVATE src)
-target_link_libraries(backend PRIVATE 
+target_link_libraries(backend PRIVATE
   CURL::libcurl
   httplib::httplib
   nlohmann_json::nlohmann_json

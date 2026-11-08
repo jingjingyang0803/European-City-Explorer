@@ -37,6 +37,7 @@ City parseCity(const nlohmann::json& json) {
     city.id = json.at("id").get<int>();
     city.name = json.at("name").get<std::string>();
     city.countryCode = json.at("countryCode").get<std::string>();
+    city.countryName = json.at("countryName").get<std::string>();
 
     city.latitude = json.at("latitude").get<double>();
     city.longitude = json.at("longitude").get<double>();

@@ -23,6 +23,7 @@ namespace data_layer
         std::vector<const domain::Metric *> weatherMetrics;
         std::vector<const domain::Metric *> airMetrics;
 
+        // Filter metrics that belong to Open-Meteo from the selection
         for (domain::MetricId id : selection.metrics)
         {
             if (const domain::Metric *metric = domain::findMetric(catalogue_, id))
@@ -65,6 +66,7 @@ namespace data_layer
         const std::vector<const domain::Metric *> &airMetrics,
         domain::FetchResult &result)
     {
+        // Format annual start and end date for API queries (YYYY-01-01 to YYYY-12-31)
         const std::string yearString = std::to_string(int(year));
         const std::string startDate = yearString + "-01-01";
         const std::string endDate = yearString + "-12-31";
@@ -72,15 +74,30 @@ namespace data_layer
         // Process daily weather metrics (temperature, precipitation, sunshine)
         if (!weatherMetrics.empty())
         {
+            // Creation of the query parameters
+            std::string dailyParams;
+            for (size_t i = 0; i < weatherMetrics.size(); ++i)
+            {
+                dailyParams += weatherMetrics[i]->sourceRef;
+                if (i + 1 < weatherMetrics.size())
+                {
+                    dailyParams += ",";
+                }
+            }
+
+            // Create the archive API endpoint URL for the weatherMetrics vector
             std::string weatherUrl = "https://archive-api.open-meteo.com/v1/archive?latitude=" +
                                      std::to_string(city.latitude) +
                                      "&longitude=" + std::to_string(city.longitude) +
                                      "&start_date=" + startDate +
                                      "&end_date=" + endDate +
-                                     "&daily=temperature_2m_mean,precipitation_sum,sunshine_duration&timezone=auto";
+                                     "&daily=" + dailyParams +
+                                     "&timezone=auto";
 
+            // Execute GET HTTP request
             HttpResponse response = client_.get(weatherUrl);
 
+            // Handle the HTTP failure by registering errors for all metrics and their year
             if (!response.error.empty() || response.status != 200)
             {
                 domain::FailureReason reason;
@@ -113,6 +130,7 @@ namespace data_layer
             {
                 try
                 {
+                    // Parse response body into a JSON structure
                     auto json = nlohmann::json::parse(response.body);
                     const auto &daily = json.at("daily"); // Access the 'daily' object holding the data for each metric
 
@@ -180,15 +198,28 @@ namespace data_layer
         // Process the hourly air quality metric (pm2_5)
         if (!airMetrics.empty())
         {
+            // Creation of the query parameters
+            std::string hourlyParams;
+            for (size_t i = 0; i < airMetrics.size(); ++i)
+            {
+                hourlyParams += airMetrics[i]->sourceRef;
+                if (i + 1 < airMetrics.size())
+                {
+                    hourlyParams += ",";
+                }
+            }
+
             std::string airUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" +
                                  std::to_string(city.latitude) +
                                  "&longitude=" + std::to_string(city.longitude) +
                                  "&start_date=" + startDate +
                                  "&end_date=" + endDate +
-                                 "&hourly=pm2_5";
+                                 "&hourly=" + hourlyParams;
 
+            // Execute GET HTTP request
             HttpResponse response = client_.get(airUrl);
 
+            // Handle the HTTP failure by registering errors for all metrics and their year
             if (!response.error.empty() || response.status != 200)
             {
                 domain::FailureReason reason;
@@ -221,6 +252,7 @@ namespace data_layer
             {
                 try
                 {
+                    // Parse response body into a JSON structure
                     auto json = nlohmann::json::parse(response.body);
                     const auto &hourly = json.at("hourly"); // Access the 'hourly' object holding the data for the metric
                     for (const domain::Metric *metric : airMetrics)

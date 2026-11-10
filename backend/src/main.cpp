@@ -2,6 +2,7 @@
 #include "data_layer/ingestion/adapter/EurostatAdapter.h"
 #include "data_layer/ingestion/adapter/WorldBankAdapter.h"
 #include "data_layer/ingestion/adapter/OverpassAdapter.h"
+#include "data_layer/ingestion/adapter/OpenMeteoAdapter.h"
 #include "data_layer/ingestion/ObservationIngestor.h"
 #include "data_layer/provision/ObservationProvider.h"
 #include "data_layer/storage/ObservationCache.h"
@@ -41,6 +42,7 @@ int main() {
     adapters.push_back(std::make_unique<data_layer::WorldBankAdapter>(catalogue, client));
     adapters.push_back(std::make_unique<data_layer::EurostatAdapter>(catalogue, client));
     adapters.push_back(std::make_unique<data_layer::OverpassAdapter>(catalogue, client));
+    adapters.push_back(std::make_unique<data_layer::OpenMeteoAdapter>(catalogue, client));
 
     data_layer::ObservationIngestor ingestor(cache, std::move(adapters));
 

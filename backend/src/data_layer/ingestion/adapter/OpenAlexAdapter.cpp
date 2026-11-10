@@ -1,0 +1,220 @@
+#include "data_layer/ingestion/adapter/OpenAlexAdapter.h"
+
+#include <nlohmann/json.hpp>
+
+namespace data_layer
+{
+    namespace
+    {
+        // Encodes the OpenAlex query because the HTTP requests require special characters to be accepted
+        std::string encodeUrl(const std::string &input)
+        {
+            // Lookup table of the 256 ASCII byte values to convert non-accepted characters into hexadecimal strings (%XX)
+            static const char *lookupTable[256] = {
+                "%00", "%01", "%02", "%03", "%04", "%05", "%06", "%07",
+                "%08", "%09", "%0A", "%0B", "%0C", "%0D", "%0E", "%0F",
+                "%10", "%11", "%12", "%13", "%14", "%15", "%16", "%17",
+                "%18", "%19", "%1A", "%1B", "%1C", "%1D", "%1E", "%1F",
+                "%20", "%21", "%22", "%23", "%24", "%25", "%26", "%27",
+                "%28", "%29", "%2A", "%2B", "%2C", "-", ".", "%2F",
+                "0", "1", "2", "3", "4", "5", "6", "7",
+                "8", "9", "%3A", "%3B", "%3C", "%3D", "%3E", "%3F",
+                "%40", "A", "B", "C", "D", "E", "F", "G",
+                "H", "I", "J", "K", "L", "M", "N", "O",
+                "P", "Q", "R", "S", "T", "U", "V", "W",
+                "X", "Y", "Z", "%5B", "%5C", "%5D", "%5E", "_",
+                "%60", "a", "b", "c", "d", "e", "f", "g",
+                "h", "i", "j", "k", "l", "m", "n", "o",
+                "p", "q", "r", "s", "t", "u", "v", "w",
+                "x", "y", "z", "%7B", "%7C", "%7D", "~", "%7F",
+                "%80", "%81", "%82", "%83", "%84", "%85", "%86", "%87",
+                "%88", "%89", "%8A", "%8B", "%8C", "%8D", "%8E", "%8F",
+                "%90", "%91", "%92", "%93", "%94", "%95", "%96", "%97",
+                "%98", "%99", "%9A", "%9B", "%9C", "%9D", "%9E", "%9F",
+                "%A0", "%A1", "%A2", "%A3", "%A4", "%A5", "%A6", "%A7",
+                "%A8", "%A9", "%AA", "%AB", "%AC", "%AD", "%AE", "%AF",
+                "%B0", "%B1", "%B2", "%B3", "%B4", "%B5", "%B6", "%B7",
+                "%B8", "%B9", "%BA", "%BB", "%BC", "%BD", "%BE", "%BF",
+                "%C0", "%C1", "%C2", "%C3", "%C4", "%C5", "%C6", "%C7",
+                "%C8", "%C9", "%CA", "%CB", "%CC", "%CD", "%CE", "%CF",
+                "%D0", "%D1", "%D2", "%D3", "%D4", "%D5", "%D6", "%D7",
+                "%D8", "%D9", "%DA", "%DB", "%DC", "%DD", "%DE", "%DF",
+                "%E0", "%E1", "%E2", "%E3", "%E4", "%E5", "%E6", "%E7",
+                "%E8", "%E9", "%EA", "%EB", "%EC", "%ED", "%EE", "%EF",
+                "%F0", "%F1", "%F2", "%F3", "%F4", "%F5", "%F6", "%F7",
+                "%F8", "%F9", "%FA", "%FB", "%FC", "%FD", "%FE", "%FF"};
+
+            std::string result;
+
+            // Iterate through input bytes and substitute each with its hexadecimal string
+            for (unsigned char c : input)
+            {
+                result += lookupTable[c];
+            }
+
+            return result;
+        }
+    }
+
+    domain::FetchResult OpenAlexAdapter::fetch(const domain::Selection &selection)
+    {
+        storage_.clear();
+        domain::FetchResult result;
+
+        // Finds the City objects from their CityIds to access their name
+        std::vector<const domain::City *> cities;
+        for (const domain::CityId &id : selection.cities)
+        {
+            if (const domain::City *city = domain::findCity(catalogue_, id))
+            {
+                cities.push_back(city);
+            }
+        }
+
+        // Filter metrics that belong to OpenAlex from the selection
+        std::vector<const domain::Metric *> alexMetrics;
+        for (domain::MetricId id : selection.metrics)
+        {
+            if (const domain::Metric *metric = domain::findMetric(catalogue_, id))
+            {
+                if (metric->source == domain::Source::OpenAlex)
+                {
+                    alexMetrics.push_back(metric);
+                }
+            }
+        }
+
+        if (cities.empty() || alexMetrics.empty() || selection.years.empty())
+        {
+            return result;
+        }
+
+        for (const domain::City *city : cities)
+        {
+            fetchCity(*city, alexMetrics, selection.years, result);
+        }
+
+        return result;
+    }
+
+    void OpenAlexAdapter::fetchCity(
+        const domain::City &city,
+        const std::vector<const domain::Metric *> &metrics,
+        const std::vector<domain::Year> &years,
+        domain::FetchResult &result)
+    {
+        // Creates the query with the city name
+        const std::string alexUrl = "https://api.openalex.org/institutions?filter=geo.city:" +
+                                    encodeUrl(city.name) + "&per_page=100";
+
+        // Execute GET HTTP request
+        const HttpResponse response = client_.get(alexUrl);
+
+        // Handle the HTTP failure by registering errors for all metrics and their years
+        if (!response.error.empty() || response.status != 200)
+        {
+            domain::FailureReason reason;
+            std::string detail;
+
+            if (response.timedOut)
+            {
+                reason = domain::FailureReason::Timeout;
+            }
+            else
+            {
+                reason = domain::FailureReason::HttpError;
+            }
+
+            if (response.error.empty())
+            {
+                detail = ("HTTP status " + std::to_string(response.status));
+            }
+            else
+            {
+                detail = response.error;
+            }
+
+            for (const domain::Metric *metric : metrics)
+            {
+                for (domain::Year year : years)
+                {
+                    result.failures.push_back({domain::Source::OpenAlex, city.id, metric->id, year, reason, detail});
+                }
+            }
+            return;
+        }
+
+        try
+        {
+            // Parse response body into a JSON structure
+            auto json = nlohmann::json::parse(response.body);
+
+            // Extract total number of institutions matching the city filter
+            long int institutionCount = 0;
+
+            if (json.contains("meta"))
+            {
+                const auto &meta = json.at("meta");
+                if (meta.contains("count") && !meta.at("count").is_null())
+                {
+                    institutionCount = meta.at("count").get<int>();
+                }
+            }
+
+            // Aggregate publications and citations across all institutions
+            long int totalWorks = 0;
+            long int totalCitations = 0;
+
+            if (json.contains("results") && json.at("results").is_array())
+            {
+                for (const auto &value : json.at("results"))
+                {
+                    if (value.contains("works_count") && !value.at("works_count").is_null())
+                    {
+                        totalWorks += value.at("works_count").get<long int>();
+                    }
+                    if (value.contains("cited_by_count") && !value.at("cited_by_count").is_null())
+                    {
+                        totalCitations += value.at("cited_by_count").get<long int>();
+                    }
+                }
+            }
+
+            // Map the values to their matching metric source references
+            for (const domain::Metric *metric : metrics)
+            {
+                double finalValue = 0;
+                if (metric->sourceRef == "institutions")
+                {
+                    finalValue = institutionCount;
+                }
+                else if (metric->sourceRef == "works")
+                {
+                    finalValue = totalWorks;
+                }
+                else if (metric->sourceRef == "citations")
+                {
+                    finalValue = totalCitations;
+                }
+
+                // Replicate the result across all requested years because OpenAlex can not filter by year
+                for (domain::Year year : years)
+                {
+                    storage_.push_back({city.id, metric->id, year, finalValue});
+                    result.observations.push_back(&storage_.back());
+                }
+            }
+        }
+        catch (const std::exception &error)
+        {
+            // Catch JSON parsing errors
+            for (const domain::Metric *metric : metrics)
+            {
+                for (domain::Year year : years)
+                {
+                    result.failures.push_back({domain::Source::OpenAlex, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});
+                }
+            }
+        }
+    }
+}

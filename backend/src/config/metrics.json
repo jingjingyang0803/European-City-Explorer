@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "category": "LabourMarket",
+    "category": "labour_market",
     "name": "GDP per Capita",
     "unit": "USD",
     "higherIsBetter": true,
@@ -10,7 +10,7 @@
   },
   {
     "id": 2,
-    "category": "LabourMarket",
+    "category": "labour_market",
     "name": "Income Inequality (Gini Index)",
     "unit": "index",
     "higherIsBetter": false,
@@ -19,7 +19,7 @@
   },
   {
     "id": 3,
-    "category": "LabourMarket",
+    "category": "labour_market",
     "name": "Youth Unemployment",
     "unit": "%",
     "higherIsBetter": false,
@@ -28,7 +28,7 @@
   },
   {
     "id": 4,
-    "category": "LabourMarket",
+    "category": "labour_market",
     "name": "Employment Rate",
     "unit": "%",
     "higherIsBetter": true,
@@ -37,7 +37,7 @@
   },
   {
     "id": 5,
-    "category": "LabourMarket",
+    "category": "labour_market",
     "name": "Labour-Force Participation",
     "unit": "%",
     "higherIsBetter": true,
@@ -46,7 +46,7 @@
   },
   {
     "id": 6,
-    "category": "LabourMarket",
+    "category": "labour_market",
     "name": "Self-Employment",
     "unit": "% of employment",
     "higherIsBetter": true,
@@ -55,7 +55,7 @@
   },
   {
     "id": 7,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Life Expectancy",
     "unit": "years",
     "higherIsBetter": true,
@@ -64,7 +64,7 @@
   },
   {
     "id": 8,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "CO2 Emissions per Capita",
     "unit": "metric tons",
     "higherIsBetter": false,
@@ -73,7 +73,7 @@
   },
   {
     "id": 9,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Air Pollution (PM2.5)",
     "unit": "µg/m^3",
     "higherIsBetter": false,
@@ -82,7 +82,7 @@
   },
   {
     "id": 10,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Daily Mean Temperature",
     "unit": "°C",
     "higherIsBetter": true,
@@ -91,7 +91,7 @@
   },
   {
     "id": 11,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Precipitation",
     "unit": "mm",
     "higherIsBetter": false,
@@ -100,7 +100,7 @@
   },
   {
     "id": 12,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Sunshine Duration",
     "unit": "hours",
     "higherIsBetter": true,
@@ -109,7 +109,7 @@
   },
   {
     "id": 13,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Hospitals & Medical Facilities",
     "unit": "count",
     "higherIsBetter": true,
@@ -118,7 +118,7 @@
   },
   {
     "id": 14,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Parks & Green Areas",
     "unit": "count",
     "higherIsBetter": true,
@@ -127,7 +127,7 @@
   },
   {
     "id": 15,
-    "category": "QualityOfLife",
+    "category": "quality_of_life",
     "name": "Police Stations",
     "unit": "count",
     "higherIsBetter": true,
@@ -136,7 +136,7 @@
   },
   {
     "id": 16,
-    "category": "Housing",
+    "category": "housing",
     "name": "Average Rent Price",
     "unit": "EUR/month",
     "higherIsBetter": false,
@@ -145,7 +145,7 @@
   },
   {
     "id": 17,
-    "category": "Housing",
+    "category": "housing",
     "name": "Conventional Dwellings",
     "unit": "dwellings",
     "higherIsBetter": true,
@@ -154,7 +154,7 @@
   },
   {
     "id": 18,
-    "category": "Mobility",
+    "category": "mobility",
     "name": "Bus & Public Transport Stops",
     "unit": "count",
     "higherIsBetter": true,
@@ -163,7 +163,7 @@
   },
   {
     "id": 19,
-    "category": "Mobility",
+    "category": "mobility",
     "name": "Train & Metro Stations",
     "unit": "count",
     "higherIsBetter": true,
@@ -172,7 +172,7 @@
   },
   {
     "id": 20,
-    "category": "Mobility",
+    "category": "mobility",
     "name": "Cycleway Infrastructure Segments",
     "unit": "count",
     "higherIsBetter": true,
@@ -181,7 +181,7 @@
   },
   {
     "id": 21,
-    "category": "Mobility",
+    "category": "mobility",
     "name": "EV Charging Stations",
     "unit": "count",
     "higherIsBetter": true,
@@ -190,7 +190,7 @@
   },
   {
     "id": 22,
-    "category": "Mobility",
+    "category": "mobility",
     "name": "Number of Cars",
     "unit": "cars",
     "higherIsBetter": false,
@@ -199,7 +199,7 @@
   },
   {
     "id": 23,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "International Tourist Arrivals",
     "unit": "arrivals",
     "higherIsBetter": true,
@@ -208,7 +208,7 @@
   },
   {
     "id": 24,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "Hotel Capacity",
     "unit": "bed places",
     "higherIsBetter": true,
@@ -217,7 +217,7 @@
   },
   {
     "id": 25,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "Museums",
     "unit": "count",
     "higherIsBetter": true,
@@ -226,7 +226,7 @@
   },
   {
     "id": 26,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "Cinemas",
     "unit": "count",
     "higherIsBetter": true,
@@ -235,7 +235,7 @@
   },
   {
     "id": 27,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "Universities & HEIs",
     "unit": "count",
     "higherIsBetter": true,
@@ -244,7 +244,7 @@
   },
   {
     "id": 28,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "Scholarly Output",
     "unit": "publications",
     "higherIsBetter": true,
@@ -253,7 +253,7 @@
   },
   {
     "id": 29,
-    "category": "CultureEducationAndTourism",
+    "category": "culture_education_and_tourism",
     "name": "Academic Citations",
     "unit": "citations",
     "higherIsBetter": true,

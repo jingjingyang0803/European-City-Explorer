@@ -32,6 +32,7 @@ add_executable(backend
   src/data_layer/ingestion/adapter/WorldBankAdapter.cpp
   src/data_layer/ingestion/adapter/OverpassAdapter.cpp
   src/data_layer/ingestion/adapter/OpenMeteoAdapter.cpp
+  src/data_layer/ingestion/adapter/OpenAlexAdapter.cpp
   src/http_layer/CityRoutes.cpp
   src/service_layer/scoring/ScoringService.cpp
   src/service_layer/facade/CityExplorerFacade.cpp

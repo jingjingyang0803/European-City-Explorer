@@ -3,6 +3,7 @@ import {
   CityIcon,
   ListNumbersIcon,
   MapPinAreaIcon,
+  QuestionIcon,
   ScalesIcon,
   XIcon,
 } from '@phosphor-icons/react';
@@ -93,6 +94,14 @@ export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) 
               route={routes.comparison}
               collapsed={!opened}
               label="Compare Cities"
+              onClick={onNavigate}
+            />
+
+            <NavItem
+              icon={QuestionIcon}
+              route={routes.howToUse}
+              collapsed={!opened}
+              label="How to Use"
               onClick={onNavigate}
             />
           </Stack>

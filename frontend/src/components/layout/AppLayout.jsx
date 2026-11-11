@@ -11,6 +11,7 @@ import PreferencesPanel from '../preferences/PreferencesPanel';
 import ExplorePage from '../../pages/ExplorePage';
 import RankingPage from '../../pages/RankingPage';
 import ComparisonPage from '../../pages/ComparisonPage';
+import HowToUsePage from '../../pages/HowToUsePage';
 import LoadingState from '../common/LoadingState';
 
 import '@mantine/core/styles.css';
@@ -25,7 +26,8 @@ export default function AppLayout() {
     location.pathname
   );
 
-  const { draftWeights, setDraftWeights, applyPreferences, scoresLoading, error, citiesLoading } = useCityData();
+  const { draftWeights, setDraftWeights, applyPreferences, scoresLoading, error, citiesLoading } =
+    useCityData();
 
   const initialLoading = citiesLoading || scoresLoading;
 
@@ -104,15 +106,16 @@ export default function AppLayout() {
             )}
 
             {initialLoading ? (
-                <LoadingState />
-              ) : (
-                <Routes>
-                  <Route path={routes.home} element={<ExplorePage />} />
-                  <Route path={routes.ranking} element={<RankingPage />} />
-                  <Route path={routes.comparison} element={<ComparisonPage />} />
-                  <Route path="*" element={<Navigate to={routes.home} replace />} />
-                </Routes>
-              )}
+              <LoadingState />
+            ) : (
+              <Routes>
+                <Route path={routes.home} element={<ExplorePage />} />
+                <Route path={routes.ranking} element={<RankingPage />} />
+                <Route path={routes.comparison} element={<ComparisonPage />} />
+                <Route path={routes.howToUse} element={<HowToUsePage />} />
+                <Route path="*" element={<Navigate to={routes.home} replace />} />
+              </Routes>
+            )}
           </div>
         </AppShell.Main>
 

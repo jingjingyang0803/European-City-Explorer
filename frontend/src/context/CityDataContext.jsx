@@ -23,19 +23,47 @@ export function CityDataProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    Promise.allSettled([getCities(), getScores(defaultWeights)]).then(
-      ([cityResult, scoreResult]) => {
+    let retryTimer;
+
+    // Retry settings: currently ~5 minutes (99 × 3 seconds, plus request time).
+    // Can be reduced if backend startup becomes faster.
+    const retryDelay = 3000;
+    const maxAttempts = 100;
+
+    async function loadData(attempt = 1) {
+      try {
+        const [cityResult, scoreResult] = await Promise.all([
+          getCities(),
+          getScores(defaultWeights),
+        ]);
+
         if (!active) return;
-        if (cityResult.status === 'fulfilled') setCities(cityResult.value.cities ?? []);
-        if (scoreResult.status === 'fulfilled') setScores(scoreResult.value.cities ?? []);
-        const failures = [cityResult, scoreResult].filter((x) => x.status === 'rejected');
-        if (failures.length) setError(failures.map((x) => x.reason.message).join('; '));
+
+        setCities(cityResult.cities ?? []);
+        setScores(scoreResult.cities ?? []);
+        setError(null);
         setCitiesLoading(false);
         setScoresLoading(false);
+      } catch (err) {
+        if (!active) return;
+
+        if (attempt < maxAttempts) {
+          retryTimer = setTimeout(() => {
+            loadData(attempt + 1);
+          }, retryDelay);
+        } else {
+          setError(err.message);
+          setCitiesLoading(false);
+          setScoresLoading(false);
+        }
       }
-    );
+    }
+
+    loadData();
+
     return () => {
       active = false;
+      clearTimeout(retryTimer);
     };
   }, []);
 

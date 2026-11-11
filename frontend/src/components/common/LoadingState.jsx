@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Center, Loader, Progress, Stack, Text, Title } from '@mantine/core';
+import { useCityData } from '../../context/CityDataContext';
 
-const MAX_WAIT_SECONDS = 300; // Approx. 5 minutes
+const MAX_WAIT_SECONDS = 300; // Approximately 5 minutes
 
 export default function LoadingState() {
-  const [elapsed, setElapsed] = useState(0);
+  const { loadingStartTime } = useCityData();
+
+  const [elapsed, setElapsed] = useState(() => Math.floor((Date.now() - loadingStartTime) / 1000));
 
   useEffect(() => {
-    const start = Date.now();
-
     const timer = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - start) / 1000));
+      setElapsed(Math.floor((Date.now() - loadingStartTime) / 1000));
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [loadingStartTime]);
 
   const formatTime = (seconds) => {
     const minutes = Math.floor(seconds / 60);

@@ -21,6 +21,8 @@ export function CityDataProvider({ children }) {
   const [scoresLoading, setScoresLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [loadingStartTime] = useState(() => Date.now());
+
   useEffect(() => {
     let active = true;
     let retryTimer;
@@ -94,6 +96,7 @@ export function CityDataProvider({ children }) {
         applyPreferences,
         citiesLoading,
         scoresLoading,
+        loadingStartTime,
         error,
       }}
     >

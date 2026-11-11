@@ -29,7 +29,7 @@ export default function AppLayout() {
   const { draftWeights, setDraftWeights, applyPreferences, scoresLoading, error, citiesLoading } =
     useCityData();
 
-  const initialLoading = citiesLoading || scoresLoading;
+  const initialLoading = (citiesLoading || scoresLoading) && location.pathname !== routes.howToUse;
 
   const preferenceProps = {
     preferences: Object.fromEntries(
@@ -94,7 +94,7 @@ export default function AppLayout() {
           className={`app-main ${location.pathname === routes.home ? 'map-main' : 'scroll-main'}`}
         >
           <div className="page-layout">
-            {error && (
+            {error && location.pathname !== routes.howToUse && (
               <Text c="red" size="sm" role="alert">
                 {error}
               </Text>

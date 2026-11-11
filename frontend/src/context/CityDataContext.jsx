@@ -12,25 +12,30 @@ const defaultWeights = {
   culture_education_and_tourism: 3,
 };
 
+// Retry settings: approximately 5 minutes, plus request time.
+// Can be reduced if backend startup becomes faster.
+const retryDelay = 3000;
+const maxAttempts = 100;
+
 export function CityDataProvider({ children }) {
   const [cities, setCities] = useState([]);
   const [scores, setScores] = useState([]);
   const [draftWeights, setDraftWeights] = useState({ ...defaultWeights });
   const [appliedWeights, setAppliedWeights] = useState({ ...defaultWeights });
+
   const [citiesLoading, setCitiesLoading] = useState(true);
   const [scoresLoading, setScoresLoading] = useState(true);
+  const [initialLoadFailed, setInitialLoadFailed] = useState(false);
+  const [loadingStartTime, setLoadingStartTime] = useState(() => Date.now());
+
   const [error, setError] = useState(null);
 
-  const [loadingStartTime] = useState(() => Date.now());
+  // Changing this value starts a new retry cycle.
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     let active = true;
     let retryTimer;
-
-    // Retry settings: currently ~5 minutes (99 × 3 seconds, plus request time).
-    // Can be reduced if backend startup becomes faster.
-    const retryDelay = 3000;
-    const maxAttempts = 100;
 
     async function loadData(attempt = 1) {
       try {
@@ -44,6 +49,7 @@ export function CityDataProvider({ children }) {
         setCities(cityResult.cities ?? []);
         setScores(scoreResult.cities ?? []);
         setError(null);
+        setInitialLoadFailed(false);
         setCitiesLoading(false);
         setScoresLoading(false);
       } catch (err) {
@@ -54,7 +60,7 @@ export function CityDataProvider({ children }) {
             loadData(attempt + 1);
           }, retryDelay);
         } else {
-          setError(err.message);
+          setInitialLoadFailed(true);
           setCitiesLoading(false);
           setScoresLoading(false);
         }
@@ -67,7 +73,16 @@ export function CityDataProvider({ children }) {
       active = false;
       clearTimeout(retryTimer);
     };
-  }, []);
+  }, [retryCount]);
+
+  function retryLoading() {
+    setCitiesLoading(true);
+    setScoresLoading(true);
+    setInitialLoadFailed(false);
+    setError(null);
+    setLoadingStartTime(Date.now());
+    setRetryCount((prev) => prev + 1);
+  }
 
   async function applyPreferences() {
     if (scoresLoading) return;
@@ -96,7 +111,9 @@ export function CityDataProvider({ children }) {
         applyPreferences,
         citiesLoading,
         scoresLoading,
+        initialLoadFailed,
         loadingStartTime,
+        retryLoading,
         error,
       }}
     >
@@ -107,6 +124,10 @@ export function CityDataProvider({ children }) {
 
 export function useCityData() {
   const context = useContext(CityDataContext);
-  if (!context) throw new Error('useCityData must be used within CityDataProvider');
+
+  if (!context) {
+    throw new Error('useCityData must be used within CityDataProvider');
+  }
+
   return context;
 }

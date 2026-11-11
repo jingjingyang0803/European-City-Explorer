@@ -26,10 +26,18 @@ export default function AppLayout() {
     location.pathname
   );
 
-  const { draftWeights, setDraftWeights, applyPreferences, scoresLoading, error, citiesLoading } =
-    useCityData();
+  const {
+    draftWeights,
+    setDraftWeights,
+    applyPreferences,
+    scoresLoading,
+    citiesLoading,
+    initialLoadFailed,
+    error,
+  } = useCityData();
 
-  const initialLoading = (citiesLoading || scoresLoading) && location.pathname !== routes.howToUse;
+  const showLoading =
+    (citiesLoading || scoresLoading || initialLoadFailed) && location.pathname !== routes.howToUse;
 
   const preferenceProps = {
     preferences: Object.fromEntries(
@@ -105,7 +113,7 @@ export default function AppLayout() {
               </section>
             )}
 
-            {initialLoading ? (
+            {showLoading ? (
               <LoadingState />
             ) : (
               <Routes>

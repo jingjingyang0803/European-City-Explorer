@@ -58,9 +58,6 @@ export function CityDataProvider({ children }) {
 
     const requested = { ...targetWeightsRef.current };
 
-    // Wait 2 seconds before displaying the loading page.
-    setShowDelayedLoading(false);
-
     loadingTimer = setTimeout(() => {
       if (active) {
         setShowDelayedLoading(true);

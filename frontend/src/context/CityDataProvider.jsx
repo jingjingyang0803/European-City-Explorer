@@ -15,8 +15,8 @@ const defaultWeights = {
 const retryDelay = 3000;
 const maxWaitTime = 300000; // 5 minutes
 
-// Show the loading page only after 1 second.
-const loadingDelay = 1000;
+// Show the loading page only after 0.1 second.
+const loadingDelay = 100;
 
 // Check whether an error may be caused by a temporarily unavailable backend.
 function isConnectionError(err) {
@@ -69,6 +69,7 @@ export function CityDataProvider({ children }) {
 
       clearTimeout(retryTimer);
       clearTimeout(loadingTimer);
+      clearTimeout(timeoutTimer);
 
       setInitialLoadFailed(true);
       setShowDelayedLoading(false);
@@ -79,8 +80,10 @@ export function CityDataProvider({ children }) {
       console.error('Unable to load city data within 5 minutes.');
     }
 
-    // Maximum loading time: 5 minutes.
-    timeoutTimer = setTimeout(finishWithTimeout, maxWaitTime);
+    // Calculate the remaining time based on the loading start time.
+    const remainingTime = Math.max(0, maxWaitTime - (Date.now() - loadingStartTime));
+
+    timeoutTimer = setTimeout(finishWithTimeout, remainingTime);
 
     // Show loading page if loading takes more than 2 seconds.
     loadingTimer = setTimeout(() => {
@@ -142,7 +145,7 @@ export function CityDataProvider({ children }) {
       clearTimeout(loadingTimer);
       clearTimeout(timeoutTimer);
     };
-  }, [retryCount]);
+  }, [retryCount, loadingStartTime]);
 
   // Restart the loading and retry cycle.
   function retryLoading() {

@@ -11,10 +11,9 @@ const defaultWeights = {
   culture_education_and_tourism: 3,
 };
 
-// Retry settings: approximately 5 minutes, including request time.
-// Can be adjusted if backend startup becomes faster.
+// Retry settings.
 const retryDelay = 3000;
-const maxAttempts = 95;
+const maxWaitTime = 300000; // 5 minutes
 
 // Show the loading page only after 2 seconds.
 const loadingDelay = 2000;
@@ -29,6 +28,7 @@ function isConnectionError(err) {
 export function CityDataProvider({ children }) {
   const [cities, setCities] = useState([]);
   const [scores, setScores] = useState([]);
+
   const [draftWeights, setDraftWeights] = useState({ ...defaultWeights });
   const [appliedWeights, setAppliedWeights] = useState({ ...defaultWeights });
 
@@ -42,6 +42,8 @@ export function CityDataProvider({ children }) {
   const [loadingStartTime, setLoadingStartTime] = useState(() => Date.now());
 
   const [error, setError] = useState(null);
+
+  // Changing this value starts a new retry cycle.
   const [retryCount, setRetryCount] = useState(0);
 
   const applyTimerRef = useRef(null);
@@ -52,24 +54,52 @@ export function CityDataProvider({ children }) {
   // Initial loading and reconnection.
   useEffect(() => {
     let active = true;
+    let completed = false;
+
     let retryTimer;
     let loadingTimer;
+    let timeoutTimer;
 
     const requested = { ...targetWeightsRef.current };
 
+    function finishWithTimeout() {
+      if (!active || completed) return;
+
+      completed = true;
+
+      clearTimeout(retryTimer);
+      clearTimeout(loadingTimer);
+
+      setInitialLoadFailed(true);
+      setShowDelayedLoading(false);
+      setDataLoading(false);
+      setCitiesLoading(false);
+      setScoresLoading(false);
+
+      console.error('Unable to load city data within 5 minutes.');
+    }
+
+    // Maximum loading time: 5 minutes.
+    timeoutTimer = setTimeout(finishWithTimeout, maxWaitTime);
+
+    // Show loading page if loading takes more than 2 seconds.
     loadingTimer = setTimeout(() => {
-      if (active) {
+      if (active && !completed) {
         setShowDelayedLoading(true);
       }
     }, loadingDelay);
 
-    async function loadData(attempt = 1) {
+    async function loadData() {
       try {
         const [cityResult, scoreResult] = await Promise.all([getCities(), getScores(requested)]);
 
-        if (!active) return;
+        if (!active || completed) return;
 
+        completed = true;
+
+        clearTimeout(retryTimer);
         clearTimeout(loadingTimer);
+        clearTimeout(timeoutTimer);
 
         setCities(cityResult.cities ?? []);
         setScores(scoreResult.cities ?? []);
@@ -82,22 +112,23 @@ export function CityDataProvider({ children }) {
         setCitiesLoading(false);
         setScoresLoading(false);
       } catch (err) {
-        if (!active) return;
+        if (!active || completed) return;
 
-        if (attempt < maxAttempts) {
-          retryTimer = setTimeout(() => {
-            loadData(attempt + 1);
-          }, retryDelay);
+        // Keep retrying until the 5-minute timeout is reached.
+        if (isConnectionError(err)) {
+          retryTimer = setTimeout(loadData, retryDelay);
         } else {
-          clearTimeout(loadingTimer);
+          completed = true;
 
+          clearTimeout(loadingTimer);
+          clearTimeout(timeoutTimer);
+
+          setError(err.message);
           setInitialLoadFailed(true);
           setShowDelayedLoading(false);
           setDataLoading(false);
           setCitiesLoading(false);
           setScoresLoading(false);
-
-          console.error('Unable to load city data:', err);
         }
       }
     }
@@ -106,8 +137,10 @@ export function CityDataProvider({ children }) {
 
     return () => {
       active = false;
+
       clearTimeout(retryTimer);
       clearTimeout(loadingTimer);
+      clearTimeout(timeoutTimer);
     };
   }, [retryCount]);
 
@@ -122,6 +155,7 @@ export function CityDataProvider({ children }) {
 
     setCitiesLoading(true);
     setScoresLoading(true);
+
     setLoadingStartTime(Date.now());
 
     setRetryCount((prev) => prev + 1);
@@ -132,6 +166,7 @@ export function CityDataProvider({ children }) {
     if (scoresLoading || dataLoading || initialLoadFailed) return;
 
     const requested = { ...draftWeights };
+    let recovering = false;
 
     setScoresLoading(true);
     setError(null);
@@ -151,6 +186,8 @@ export function CityDataProvider({ children }) {
       console.error('Failed to update scores:', err);
 
       if (isConnectionError(err)) {
+        recovering = true;
+
         // Retry the requested weights once the backend is available.
         targetWeightsRef.current = requested;
         retryLoading();
@@ -159,7 +196,11 @@ export function CityDataProvider({ children }) {
       }
     } finally {
       clearTimeout(applyTimerRef.current);
-      setScoresLoading(false);
+
+      if (!recovering) {
+        setScoresLoading(false);
+        setShowDelayedLoading(false);
+      }
     }
   }
 

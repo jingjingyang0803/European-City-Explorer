@@ -30,17 +30,25 @@ export default function AppLayout() {
   ].includes(location.pathname);
 
   const {
+    cities,
+    scores,
     draftWeights,
     setDraftWeights,
     applyPreferences,
     scoresLoading,
+    dataLoading,
     initialLoadFailed,
     error,
     showDelayedLoading,
   } = useCityData();
 
-  const showLoading =
-    (initialLoadFailed || showDelayedLoading) && location.pathname !== routes.howToUse;
+  const isHowToUse = location.pathname === routes.howToUse;
+
+  const showLoading = !isHowToUse && (initialLoadFailed || showDelayedLoading);
+
+  // Avoid rendering empty pages during the first 2 seconds of loading.
+  const hideEmptyPage =
+    !isHowToUse && dataLoading && !showLoading && (cities.length === 0 || scores.length === 0);
 
   const preferenceProps = {
     preferences: Object.fromEntries(
@@ -105,13 +113,13 @@ export default function AppLayout() {
           className={`app-main ${location.pathname === routes.home ? 'map-main' : 'scroll-main'}`}
         >
           <div className="page-layout">
-            {error && location.pathname !== routes.howToUse && (
+            {error && !isHowToUse && (
               <Text c="red" size="sm" role="alert">
                 {error}
               </Text>
             )}
 
-            {showPreferences && location.pathname !== routes.howToUse && (
+            {showPreferences && !isHowToUse && (
               <section className="inline-preferences">
                 <PreferencesPanel {...preferenceProps} />
               </section>
@@ -119,7 +127,7 @@ export default function AppLayout() {
 
             {showLoading ? (
               <LoadingState />
-            ) : (
+            ) : !hideEmptyPage ? (
               <Routes>
                 <Route path={routes.home} element={<ExplorePage />} />
                 <Route path={routes.ranking} element={<RankingPage />} />
@@ -127,7 +135,7 @@ export default function AppLayout() {
                 <Route path={routes.howToUse} element={<HowToUsePage />} />
                 <Route path="*" element={<Navigate to={routes.home} replace />} />
               </Routes>
-            )}
+            ) : null}
           </div>
         </AppShell.Main>
 

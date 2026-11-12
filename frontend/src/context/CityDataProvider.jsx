@@ -15,8 +15,8 @@ const defaultWeights = {
 const retryDelay = 3000;
 const maxWaitTime = 300000; // 5 minutes
 
-// Show the loading page only after 2 seconds.
-const loadingDelay = 2000;
+// Show the loading page only after 1 second.
+const loadingDelay = 1000;
 
 // Check whether an error may be caused by a temporarily unavailable backend.
 function isConnectionError(err) {

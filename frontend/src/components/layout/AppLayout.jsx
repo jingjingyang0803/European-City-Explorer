@@ -22,9 +22,12 @@ export default function AppLayout() {
 
   const location = useLocation();
 
-  const showPreferences = [routes.home, routes.ranking, routes.comparison].includes(
-    location.pathname
-  );
+  const showPreferences = [
+    routes.home,
+    routes.ranking,
+    routes.comparison,
+    routes.howToUse,
+  ].includes(location.pathname);
 
   const {
     draftWeights,
@@ -107,7 +110,8 @@ export default function AppLayout() {
                 {error}
               </Text>
             )}
-            {showPreferences && (
+
+            {showPreferences && location.pathname !== routes.howToUse && (
               <section className="inline-preferences">
                 <PreferencesPanel {...preferenceProps} />
               </section>

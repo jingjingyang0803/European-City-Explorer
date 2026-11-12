@@ -31,13 +31,13 @@ export default function AppLayout() {
     setDraftWeights,
     applyPreferences,
     scoresLoading,
-    citiesLoading,
     initialLoadFailed,
     error,
+    showDelayedLoading,
   } = useCityData();
 
   const showLoading =
-    (citiesLoading || scoresLoading || initialLoadFailed) && location.pathname !== routes.howToUse;
+    (initialLoadFailed || showDelayedLoading) && location.pathname !== routes.howToUse;
 
   const preferenceProps = {
     preferences: Object.fromEntries(

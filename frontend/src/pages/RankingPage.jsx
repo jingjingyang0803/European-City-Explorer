@@ -3,7 +3,7 @@ import { Card, Select, Stack, Text, Title, Group, Box, Tooltip, ActionIcon } fro
 import scoreColor from '../config/scoreColor';
 
 import { categories } from '../config/categoryMetadata';
-import { useCityData } from '../context/CityDataContext';
+import { useCityData } from '../context/useCityData';
 
 import { SortAscendingIcon, SortDescendingIcon } from '@phosphor-icons/react';
 

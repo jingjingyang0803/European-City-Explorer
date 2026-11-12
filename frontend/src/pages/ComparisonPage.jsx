@@ -14,7 +14,7 @@ import {
 
 import { categories } from '../config/categoryMetadata';
 import scoreColor from '../config/scoreColor';
-import { useCityData } from '../context/CityDataContext';
+import { useCityData } from '../context/useCityData';
 
 const formatScore = (value) =>
   value != null && Number.isFinite(Number(value)) ? Number(value).toFixed(1) : '—';

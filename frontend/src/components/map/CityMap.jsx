@@ -5,7 +5,7 @@ import { CursorIcon, PlusIcon, MinusIcon } from '@phosphor-icons/react';
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from 'react-simple-maps';
 
 import geography from '../../assets/geography.json';
-import { useCityData } from '../../context/CityDataContext';
+import { useCityData } from '../../context/useCityData';
 
 import CityMarker from './CityMarker';
 import MapLegend from './MapLegend';

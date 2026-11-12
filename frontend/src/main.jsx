@@ -4,7 +4,7 @@ import { MantineProvider } from '@mantine/core';
 import { BrowserRouter } from 'react-router';
 
 import App from './components/layout/AppLayout';
-import { CityDataProvider } from './context/CityDataContext';
+import { CityDataProvider } from './context/CityDataProvider';
 
 import './main.css';
 import theme from './theme';

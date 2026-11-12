@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Center, Loader, Progress, Stack, Text, Title } from '@mantine/core';
 
-import { useCityData } from '../../context/CityDataContext';
+import { useCityData } from '../../context/useCityData';
 
 const MAX_WAIT_SECONDS = 300; // Approximately 5 minutes
 

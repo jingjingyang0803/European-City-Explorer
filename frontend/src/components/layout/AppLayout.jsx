@@ -3,7 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 
 import routes from '../../config/routes';
-import { useCityData } from '../../context/CityDataContext';
+import { useCityData } from '../../context/useCityData';
 import categories from '../../config/categoryMetadata';
 
 import Sidebar from './Sidebar';

@@ -28,12 +28,14 @@ src/
 ├── api/               # Backend API requests
 ├── assets/            # Geographic data
 ├── components/
+│   ├── common/        # Shared loading component
+│   ├── guide/         # How to Use guide
 │   ├── layout/        # Layout and navigation
 │   ├── map/           # Map and markers
 │   └── preferences/   # Sliders and pie chart
 ├── config/            # Category metadata, routes, and score colors
-├── context/           # Shared city data and preference state
-├── pages/             # Explore, ranking, and comparison pages
+├── context/           # Shared city data, API loading, and preference state
+├── pages/             # Explore, ranking, comparison, and guide pages
 ├── main.jsx           # Application entry point
 ├── main.css           # Global styles
 └── theme.js           # Mantine theme configuration
@@ -41,11 +43,13 @@ src/
 
 ## Features
 
-- **Explore Map:** Interactive city map with zoom controls and score-based markers.
+- **Explore Map:** Interactive city map with zoom controls, score-based markers, and hover tooltips showing city scores.
 - **City Preferences:** Adjustable category weights (1–5).
 - **Preference Distribution:** Pie chart showing the selected weights.
 - **City Rankings:** Rank cities by overall weighted score or individual categories, with ascending and descending sorting.
-- **City Comparison:** Compare selected cities and their category scores side by side.
+- **City Comparison:** Compare two or three selected cities and their category scores side by side.
+- **How to Use:** Guide explaining the application's features and interactions.
+- **Loading State:** Delayed loading display with elapsed time, automatic API retries, and a Try Again option if loading takes too long.
 
 ## Development
 
@@ -70,3 +74,5 @@ npm run frontend
 Both ways enable hot-reloading for a faster application of changes during development. You can then open `http://localhost:5173` in your browser (or the URL printed by Vite).
 
 During local development, Vite proxies `/api` requests to `http://localhost:8080`, so the frontend can use relative API paths.
+
+If the backend is not ready, the frontend automatically retries API requests and displays a loading state when necessary. If the retry limit is reached, users can click **Try Again** to restart the requests.

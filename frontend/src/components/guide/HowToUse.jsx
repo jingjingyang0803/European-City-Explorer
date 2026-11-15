@@ -1,4 +1,4 @@
-import { Card, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core';
+import { Accordion, Anchor, Card, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 
 import {
   SidebarSimpleIcon,
@@ -11,6 +11,75 @@ import {
 import categories from '../../config/categoryMetadata';
 
 const categoryList = Object.values(categories);
+
+const sources = {
+  worldbank: {
+    label: 'World Bank',
+    url: 'https://databank.worldbank.org/source/world-development-indicators',
+  },
+  eurostat: {
+    label: 'Eurostat',
+    url: 'https://ec.europa.eu/eurostat/databrowser/',
+  },
+  overpass: {
+    label: 'OpenStreetMap',
+    url: 'https://overpass-turbo.eu/',
+  },
+  openmeteo: {
+    label: 'Open-Meteo',
+    url: 'https://open-meteo.com/en/docs/historical-weather-api',
+  },
+  openalex: {
+    label: 'OpenAlex',
+    url: 'https://openalex.org/institutions',
+  },
+};
+
+const categoryMetrics = {
+  qualityOfLife: [
+    ['Life Expectancy', 'worldbank'],
+    ['CO2 Emissions per Capita', 'worldbank'],
+    ['Air Pollution (PM2.5)', 'openmeteo'],
+    ['Daily Mean Temperature', 'openmeteo'],
+    ['Precipitation', 'openmeteo'],
+    ['Sunshine Duration', 'openmeteo'],
+    ['Hospitals & Medical Facilities', 'overpass'],
+    ['Parks & Green Areas', 'overpass'],
+    ['Police Stations', 'overpass'],
+  ],
+
+  housing: [
+    ['Average Rent Price', 'eurostat'],
+    ['Conventional Dwellings', 'eurostat'],
+  ],
+
+  mobility: [
+    ['Bus & Public Transport Stops', 'overpass'],
+    ['Train & Metro Stations', 'overpass'],
+    ['Cycleway Infrastructure Segments', 'overpass'],
+    ['EV Charging Stations', 'overpass'],
+    ['Number of Cars', 'eurostat'],
+  ],
+
+  labourMarket: [
+    ['GDP per Capita', 'worldbank'],
+    ['Income Inequality (Gini Index)', 'worldbank'],
+    ['Youth Unemployment', 'worldbank'],
+    ['Employment Rate', 'worldbank'],
+    ['Labour-Force Participation', 'worldbank'],
+    ['Self-Employment', 'worldbank'],
+  ],
+
+  cultureAndTourism: [
+    ['International Tourist Arrivals', 'worldbank'],
+    ['Hotel Capacity', 'eurostat'],
+    ['Museums', 'overpass'],
+    ['Cinemas', 'overpass'],
+    ['Universities & HEIs', 'openalex'],
+    ['Scholarly Output', 'openalex'],
+    ['Academic Citations', 'openalex'],
+  ],
+};
 
 const instructions = [
   {
@@ -120,10 +189,14 @@ export default function HowToUse() {
           </Group>
 
           <Text size="sm" c="dimmed" lh={1.8}>
-            City scores range from <strong>0 to 100</strong> across these five categories. Higher
-            scores indicate better performance.
+            Each city receives a score from <strong>0 to 100</strong> in each category. Higher
+            scores indicate better performance relative to the other cities.
             <br />
-            Your preferences determine how category scores contribute to the overall score.
+            For example, lower rent prices and less air pollution contribute to higher scores, while
+            higher employment rates and more public facilities also contribute to higher scores.
+            <br />
+            Category scores are calculated from the available metrics, and your preferences
+            determine how much each category contributes to the overall score.
           </Text>
         </Stack>
       </Card>
@@ -171,6 +244,103 @@ export default function HowToUse() {
               </Stack>
             </Card>
           ))}
+        </Stack>
+      </Card>
+
+      {/* Categories and metrics */}
+      <Card withBorder radius="md" p="lg">
+        <Stack gap="md">
+          <Title order={2}>Categories & Metrics</Title>
+
+          <Text size="sm" c="dimmed" lh={1.8}>
+            We compare 23 European cities using 29 metrics across five categories. Our data comes
+            from five external sources:{' '}
+            {Object.values(sources).map((source, index, array) => (
+              <span key={source.label}>
+                <Anchor href={source.url} target="_blank" rel="noopener noreferrer">
+                  {source.label}
+                </Anchor>
+                {index < array.length - 1 ? ', ' : '.'}
+              </span>
+            ))}
+          </Text>
+
+          <Text size="sm" c="dimmed">
+            Expand a category to explore its metrics and data sources.
+          </Text>
+
+          <Accordion variant="separated" radius="md">
+            {Object.entries(categories).map(([key, category]) => {
+              const Icon = category.icon;
+              const metrics = categoryMetrics[key] ?? [];
+
+              return (
+                <Accordion.Item key={key} value={key}>
+                  <Accordion.Control>
+                    <Group gap="sm" wrap="nowrap">
+                      <Icon size={22} color={category.color} style={{ flexShrink: 0 }} />
+
+                      <Text fw={600} size="sm">
+                        {category.label}
+                      </Text>
+
+                      <Text size="xs" c="dimmed">
+                        ({metrics.length})
+                      </Text>
+                    </Group>
+                  </Accordion.Control>
+
+                  <Accordion.Panel>
+                    <Stack gap="xs">
+                      {metrics.map(([name, sourceKey]) => {
+                        const source = sources[sourceKey];
+
+                        return (
+                          <Group key={name} justify="space-between" align="flex-start" gap="sm">
+                            <Text size="sm" style={{ flex: 1 }}>
+                              {name}
+                            </Text>
+
+                            <Anchor
+                              size="xs"
+                              href={source.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {source.label}
+                            </Anchor>
+                          </Group>
+                        );
+                      })}
+                    </Stack>
+                  </Accordion.Panel>
+                </Accordion.Item>
+              );
+            })}
+          </Accordion>
+        </Stack>
+      </Card>
+
+      {/* Understanding scores */}
+      <Card withBorder radius="md" p="lg">
+        <Stack gap="sm">
+          <Title order={2}>Understanding Scores</Title>
+
+          <Text size="sm" c="dimmed" lh={1.8}>
+            Each metric is converted to a score between 0 and 100 so that different measurements can
+            be compared fairly. A higher score always represents a more favourable result.
+          </Text>
+
+          <Text size="sm" c="dimmed" lh={1.8}>
+            Each category score is the average of its available metric scores. The overall score is
+            then calculated using your selected category weights.
+          </Text>
+
+          <Text size="sm" c="dimmed" lh={1.8}>
+            <strong>Keep in mind:</strong> Scores are relative to the cities being compared, not
+            absolute ratings. Missing data is excluded from the calculation. If all cities have the
+            same value for a metric, each receives a neutral score of 50.
+          </Text>
         </Stack>
       </Card>
     </Stack>

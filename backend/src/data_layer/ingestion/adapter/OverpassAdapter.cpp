@@ -1,5 +1,7 @@
 #include "data_layer/ingestion/adapter/OverpassAdapter.h"
 
+#include <nlohmann/json.hpp>
+
 namespace data_layer
 {
 
@@ -54,31 +56,6 @@ namespace data_layer
             }
 
             return result;
-        }
-
-        std::vector<int> parseTotals(const std::string &json)
-        {
-            std::vector<int> totals;
-            const std::string target = "\"total\":";
-            size_t pos = 0;
-
-            // Search for each occurrence of '"total":' starting from the current 'pos'
-            while ((pos = json.find(target, pos)) != std::string::npos)
-            {
-                // Skip non-digit characters (spaces, colons) until reaching the numeric value
-                while (pos < json.length() && (json[pos] < '0' || json[pos] > '9'))
-                {
-                    pos++;
-                }
-
-                if (pos < json.length())
-                {
-                    // std::stoi automatically reads the json starting at 'pos' and stops at the first non-digit character
-                    totals.push_back(std::stoi(json.substr(pos)));
-                }
-            }
-
-            return totals;
         }
     }
 
@@ -192,30 +169,53 @@ namespace data_layer
             return;
         }
 
-        // Parse the integer counts from the JSON received
-        std::vector<int> totals = parseTotals(response.body);
-
-        // Ensure that the parsed totals cover all requested metrics
-        if (totals.size() < validMetrics.size())
+        try
         {
+            // Parse response body into a JSON structure
+            auto json = nlohmann::json::parse(response.body);
+            std::vector<int> totals;
+
+            // Extract total count values from each element in the JSON
+            if (json.contains("elements") && json.at("elements").is_array())
+            {
+                for (const auto &element : json.at("elements"))
+                {
+                    if (element.contains("tags") && element.at("tags").is_object() &&
+                        element.at("tags").contains("total") && !element.at("tags").at("total").is_null())
+                    {
+                        const auto &totalValue = element.at("tags").at("total");
+                        if (totalValue.is_string())
+                        {
+                            totals.push_back(std::stoi(totalValue.get<std::string>())); // Parse numeric string into a int
+                        }
+                        else if (totalValue.is_number_integer())
+                        {
+                            totals.push_back(totalValue.get<int>());
+                        }
+                    }
+                }
+            }
+
+            // Store valid data and replicate it across all the years, pairing the metrics and counts by index order
+            for (size_t i = 0; i < validMetrics.size(); ++i)
+            {
+                double value = double(totals[i]);
+                for (domain::Year year : years)
+                {
+                    storage_.push_back({city.id, validMetrics[i]->id, year, value});
+                    result.observations.push_back(&storage_.back());
+                }
+            }
+        }
+        catch (const std::exception &error)
+        {
+            // Catch JSON parsing errors
             for (const domain::Metric *metric : validMetrics)
             {
                 for (domain::Year year : years)
                 {
-                    result.failures.push_back({domain::Source::Overpass, city.id, metric->id, year, domain::FailureReason::ParseError, "Incomplete response totals"});
+                    result.failures.push_back({domain::Source::Overpass, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});
                 }
-            }
-            return;
-        }
-
-        // Store valid data and replicate it across all the years, pairing the metrics and counts by index order
-        for (size_t i = 0; i < validMetrics.size(); ++i)
-        {
-            double value = double(totals[i]);
-            for (domain::Year year : years)
-            {
-                storage_.push_back({city.id, validMetrics[i]->id, year, value});
-                result.observations.push_back(&storage_.back());
             }
         }
     }

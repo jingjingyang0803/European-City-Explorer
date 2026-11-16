@@ -46,8 +46,10 @@ add_executable(backend
   src/service_layer/facade/CityExplorerFacade.cpp
 )
 target_include_directories(backend PRIVATE src)
+find_package(Threads REQUIRED)
 target_link_libraries(backend PRIVATE
   CURL::libcurl
   httplib::httplib
   nlohmann_json::nlohmann_json
+  Threads::Threads
 )

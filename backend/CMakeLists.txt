@@ -9,6 +9,15 @@ foreach(cfg IN ITEMS DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
 endforeach()
 
 include(FetchContent)
+
+set(BUILD_CURL_EXE OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+set(CURL_USE_SCHANNEL ON CACHE BOOL "" FORCE)
+
+FetchContent_Declare(curl
+  GIT_REPOSITORY https://github.com/curl/curl.git
+  GIT_TAG curl-8_5_0
+  GIT_SHALLOW TRUE)
 FetchContent_Declare(httplib
   GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
   GIT_TAG v0.61.0
@@ -17,9 +26,8 @@ FetchContent_Declare(json
   GIT_REPOSITORY https://github.com/nlohmann/json.git
   GIT_TAG v3.11.3
   GIT_SHALLOW TRUE)
-FetchContent_MakeAvailable(httplib json)
 
-find_package(CURL REQUIRED)
+FetchContent_MakeAvailable(curl httplib json)
 
 add_executable(backend
   src/main.cpp

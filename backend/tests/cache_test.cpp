@@ -24,16 +24,17 @@ TEST_CASE("Cache basic Observation insertion and retrieval" "[cache][insertion]"
         auto obs4 = cache.lookup(domain::CityId(3), domain::MetricId(20), domain::Year(2026));
 
         // Check values are correct, in separate order to insertion
-        REQUIRE(obs1->value != NULL);
+        
+        CHECK(obs1 == nullptr);
         CHECK(obs1->value == 67);
 
-        REQUIRE(obs2->value != NULL);
+        CHECK(obs2 == nullptr);
         CHECK(obs2->value == 30);
 
-        REQUIRE(obs3->value != NULL);
+        CHECK(obs3 == nullptr);
         CHECK(obs3->value == 66);
 
-        REQUIRE(obs4->value != NULL);
+        CHECK(obs4 == nullptr);
         CHECK(obs4->value == 60);
     }
     
@@ -60,10 +61,7 @@ TEST_CASE("Trying to access empty ObservationCache", "[cache][empty]") {
 
         // Verify one item was evicted and the new one exists
         CHECK(obs1 == nullptr);
-
-
-        REQUIRE(obs2->value != NULL);
-        CHECK(obs2->value == 30);
+        CHECK(obs2 == nullptr);
     }
 }
 

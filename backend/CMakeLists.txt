@@ -1,13 +1,16 @@
 cmake_minimum_required(VERSION 3.20)
 project(backend LANGUAGES CXX)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Global binary output directory
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 foreach(cfg IN ITEMS DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${cfg} ${CMAKE_BINARY_DIR}/bin)
 endforeach()
 
+# External dependencies via FetchContent
 include(FetchContent)
 FetchContent_Declare(httplib
   GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
@@ -21,25 +24,13 @@ FetchContent_MakeAvailable(httplib json)
 
 find_package(CURL REQUIRED)
 
-add_executable(backend
-  src/main.cpp
-  src/domain/Catalogue.cpp
-  src/data_layer/storage/ObservationCache.cpp
-  src/data_layer/provision/ObservationProvider.cpp
-  src/data_layer/ingestion/ObservationIngestor.cpp
-  src/data_layer/ingestion/adapter/CurlClient.cpp
-  src/data_layer/ingestion/adapter/EurostatAdapter.cpp
-  src/data_layer/ingestion/adapter/WorldBankAdapter.cpp
-  src/data_layer/ingestion/adapter/OverpassAdapter.cpp
-  src/data_layer/ingestion/adapter/OpenMeteoAdapter.cpp
-  src/data_layer/ingestion/adapter/OpenAlexAdapter.cpp
-  src/http_layer/CityRoutes.cpp
-  src/service_layer/scoring/ScoringService.cpp
-  src/service_layer/facade/CityExplorerFacade.cpp
-)
-target_include_directories(backend PRIVATE src)
-target_link_libraries(backend PRIVATE
-  CURL::libcurl
-  httplib::httplib
-  nlohmann_json::nlohmann_json
-)
+# Testing configuration
+enable_testing()
+option(BUILD_TESTING "Build unit tests" ON)
+
+# Include subdirectories
+add_subdirectory(src)
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()

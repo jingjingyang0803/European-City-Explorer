@@ -56,7 +56,7 @@ class ObservationCache : public IObservationWriter{
      * @brief Default destructor, container objects automatically destroyed
      * 
      */
-    ~ObservationCache() = default;
+    ~ObservationCache() noexcept override = default;
 private:
     std::vector<domain::SourceFailure> failures_;
     

@@ -62,12 +62,6 @@ class ObservationCache : public IObservationWriter{
      */
     void recordFailures(std::vector<domain::SourceFailure> failures) override;
 
-    std::vector<domain::SourceFailure> lookupFailures(
-        domain::CityId city_id,
-        domain::MetricId metric_id,
-        domain::Year year
-    ) const;
-
     /**
      * @brief Default destructor, container objects automatically destroyed
      *

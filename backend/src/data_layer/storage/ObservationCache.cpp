@@ -77,21 +77,4 @@ void ObservationCache::recordFailures(std::vector<domain::SourceFailure> failure
     }
 }
 
-std::vector<domain::SourceFailure> ObservationCache::lookupFailures(
-    domain::CityId city_id,
-    domain::MetricId metric_id,
-    domain::Year year
-) const {
-    const auto yearIt = failures_.find(year);
-    if (yearIt == failures_.end()) return {};
-
-    const auto cityIt = yearIt->second.find(city_id);
-    if (cityIt == yearIt->second.end()) return {};
-
-    const auto metricIt = cityIt->second.find(metric_id);
-    if (metricIt == cityIt->second.end()) return {};
-
-    return metricIt->second;
-}
-
 }

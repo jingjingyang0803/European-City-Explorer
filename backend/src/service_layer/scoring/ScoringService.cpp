@@ -14,17 +14,21 @@ domain::ScoreResult ScoringService::score(
     const std::vector<domain::Metric>& metrics,
     const domain::Priorities& priorities,
     const std::vector<domain::CityId>& cityIds) const {
+    
+    // Validate input categories are in range
     for (const auto& entry : priorities.weights) {
         if (entry.second < 1 || entry.second > 5) {
             throw std::invalid_argument("Category weights must be between 1 and 5");
         }
     }
 
+    // Validate input cities for duplicates
     const std::set<domain::CityId> selectedCities(cityIds.begin(), cityIds.end());
     if (selectedCities.size() != cityIds.size()) {
         throw std::invalid_argument("Duplicate city ID");
     }
 
+    // Validate input metrics for duplicates
     std::map<domain::MetricId, const domain::Metric*> definitions;
     for (const auto& metric : metrics) {
         if (!definitions.emplace(metric.id, &metric).second) {
@@ -35,18 +39,27 @@ domain::ScoreResult ScoringService::score(
     // Keep pointers only during this call; the cache continues to own the data.
     using Key = std::pair<domain::CityId, domain::MetricId>;
     std::map<Key, const domain::Observation*> latest;
+    
+    // Validate observation value
     for (const auto* observation : observations) {
-        if (!observation || !std::isfinite(observation->value) ||
-            !selectedCities.count(observation->cityId) ||
-            !definitions.count(observation->metricId)) {
+        // Guard against null pointers or invalid numbers
+        if (observation == nullptr || !std::isfinite(observation->value)) {
             continue;
         }
+
+        // Guard against cities or metrics that aren't allowed/defined
+        if ((selectedCities.count(observation->cityId) == 0) || (definitions.count(observation->metricId) == 0)) {
+            continue;
+        }
+
+        // Valid observation: continue processing 
         const Key key{observation->cityId, observation->metricId};
         const auto found = latest.find(key);
+
         if (found == latest.end() || observation->year > found->second->year) {
             latest[key] = observation;
-        } else if (observation->year == found->second->year &&
-                   observation->value != found->second->value) {
+        } 
+        else if(observation->year == found->second->year && observation->value != found->second->value) {
             throw std::invalid_argument("Conflicting observations for the same city, metric and year");
         }
     }
@@ -54,9 +67,11 @@ domain::ScoreResult ScoringService::score(
     // Accumulate normalized metric scores by city and category.
     struct Average { double sum = 0; unsigned count = 0; };
     std::map<domain::CityId, std::map<Category, Average>> categories;
+
     for (const auto& metric : metrics) {
         std::vector<const domain::Observation*> available;
-        for (const auto cityId : cityIds) {
+        
+        for (const auto &cityId : cityIds) {
             const auto found = latest.find({cityId, metric.id});
             if (found != latest.end()) available.push_back(found->second);
         }

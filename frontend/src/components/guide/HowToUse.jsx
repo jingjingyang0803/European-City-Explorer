@@ -327,19 +327,24 @@ export default function HowToUse() {
           <Title order={2}>Understanding Scores</Title>
 
           <Text size="sm" c="dimmed" lh={1.8}>
-            Each metric is converted to a score between 0 and 100 so that different measurements can
-            be compared fairly. A higher score always represents a more favourable result.
+            Each metric is normalized to a score between 0 and 100 using Min-Max scaling. A higher
+            score always represents a more favourable result.
+          </Text>
+
+          <Text size="sm" c="dimmed" lh={1.8}>
+            The latest available value is used for each metric. When at least two historical values
+            are available, a 2026 value may be estimated using linear extrapolation.
           </Text>
 
           <Text size="sm" c="dimmed" lh={1.8}>
             Each category score is the average of its available metric scores. The overall score is
-            then calculated using your selected category weights.
+            calculated using your selected category weights.
           </Text>
 
           <Text size="sm" c="dimmed" lh={1.8}>
-            <strong>Keep in mind:</strong> Scores are relative to the cities being compared, not
-            absolute ratings. Missing data is excluded from the calculation. If all cities have the
-            same value for a metric, each receives a neutral score of 50.
+            <strong>Keep in mind:</strong> Scores are relative to the compared cities, not absolute
+            ratings. Metrics without sufficient data are excluded from the calculation. If all
+            cities have the same value for a metric, each receives a neutral score of 50.
           </Text>
         </Stack>
       </Card>

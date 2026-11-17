@@ -16,6 +16,10 @@
 
 #include <httplib.h>
 
+#include <thread>
+#include <atomic>
+#include <chrono>
+
 // helper function for printing fetch results
 static void printResult(const std::string& name, const domain::FetchResult& result) {
     std::cout << "=== " << name << ": " << result.observations.size() << " observations, " << result.failures.size() << " failures ===\n";
@@ -31,9 +35,34 @@ static void printResult(const std::string& name, const domain::FetchResult& resu
     }
 }
 
+// Assuming 'ingestor' and 'selection' are available in your scope
+void run_ingestion_with_spinner(data_layer::ObservationIngestor& ingestor, const domain::Selection& selection) {
+
+    std::atomic<bool> is_finished(false);
+
+    std::thread background_task([&]() {
+        ingestor.ingest(selection);
+        is_finished = true; // Signal the main thread that we are done
+    });
+
+    std::vector<char> spinner = {'|', '/', '-', '\\'};
+    int i = 0;
+
+    while (!is_finished) {
+        std::cout << "\rLoading external sources please wait.. " << spinner[i] << std::flush;
+        i = (i + 1) % spinner.size();
+        
+        // Control the spin speed
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    }
+
+    background_task.join();
+
+    std::cout << "\rIngestion complete!                  \n";
+}
+
 int main() {
     // ingesting data into the cache
-    std::cout << "Loading Sources.." << std::endl;
     const domain::Catalogue catalogue = domain::loadCatalogue("backend/src/config/cities.json", "backend/src/config/metrics.json");
 
     const data_layer::CurlClient client;
@@ -50,7 +79,9 @@ int main() {
     data_layer::ObservationIngestor ingestor(cache, std::move(adapters));
 
     const domain::Selection selection = domain::getFullSelection(catalogue);
-    ingestor.ingest(selection);
+    
+    //ingestor.ingest(selection);
+    run_ingestion_with_spinner(ingestor, selection);
 
     const data_layer::ObservationProvider provider(cache);
 

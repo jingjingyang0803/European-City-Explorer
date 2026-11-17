@@ -1,10 +1,11 @@
 import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
 import categories from '../../config/categoryMetadata';
 import scoreColor from '../../config/scoreColor';
+import { WarningIcon } from '@phosphor-icons/react';
 
 const showScore = (value) => (value == null ? 'N/A' : Number(value).toFixed(1));
 
-export default function CityMarker({ city, scoreData }) {
+export default function CityMarker({ city, scoreData, issues = [] }) {
   const overallScore = scoreData?.overallScore;
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
@@ -48,6 +49,35 @@ export default function CityMarker({ city, scoreData }) {
               </Group>
             );
           })}
+          {issues.length > 0 && (
+            <>
+              <Divider />
+
+              <Group gap={6} wrap="nowrap">
+                <WarningIcon size={16} color="var(--mantine-color-orange-6)" />
+                <Text size="xs" c="orange.7" fw={500}>
+                  Data retrieval {issues.length === 1 ? 'issue' : 'issues'}
+                </Text>
+              </Group>
+
+              {issues.map((issue, index) => (
+                <Stack key={`${issue.metricId}-${issue.year}-${index}`} gap={2} pl={22}>
+                  <Group justify="space-between" gap={4}>
+                    <Text size="xs" fw={500}>
+                      {issue.source}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {issue.reason.replaceAll('_', ' ')}
+                    </Text>
+                  </Group>
+
+                  <Text size="xs" c="dimmed">
+                    Metric {issue.metricId} · {issue.year}
+                  </Text>
+                </Stack>
+              ))}
+            </>
+          )}
         </Stack>
       </HoverCard.Dropdown>
     </HoverCard>

@@ -21,8 +21,19 @@ const MAX_ZOOM = 5;
 const ZOOM_STEP = 0.5;
 
 export default function CityMap() {
-  const { cities, scores } = useCityData();
+  const { cities, scores, failures = [] } = useCityData();
   const scoresById = Object.fromEntries(scores.map((s) => [s.cityId, s]));
+
+  const issuesByCity = failures.reduce((groups, failure) => {
+    if (!['TIMEOUT', 'HTTP_ERROR', 'PARSE_ERROR'].includes(failure.reason)) {
+      return groups;
+    }
+
+    (groups[failure.cityId] ??= []).push(failure);
+
+    return groups;
+  }, {});
+
   const [position, setPosition] = useState({
     coordinates: DEFAULT_POSITION,
     zoom: DEFAULT_ZOOM,
@@ -105,7 +116,11 @@ export default function CityMap() {
 
           {cities.map((city) => (
             <Marker key={city.id} coordinates={[city.longitude, city.latitude]}>
-              <CityMarker city={city} scoreData={scoresById[city.id]} />
+              <CityMarker
+                city={city}
+                scoreData={scoresById[city.id]}
+                issues={issuesByCity[city.id] ?? []}
+              />
             </Marker>
           ))}
         </ZoomableGroup>

@@ -25,6 +25,7 @@ target_link_libraries(backend_lib PUBLIC
     CURL::libcurl
     httplib::httplib
     nlohmann_json::nlohmann_json
+    Threads::Threads
 )
 
 # Define the actual server executable using main.cpp

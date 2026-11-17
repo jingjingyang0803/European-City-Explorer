@@ -10,7 +10,7 @@ import {
   Text,
   UnstyledButton,
 } from '@mantine/core';
-import { WarningIcon } from '@phosphor-icons/react';
+import { WarningIcon, CaretRightIcon } from '@phosphor-icons/react';
 
 const errorLabels = {
   TIMEOUT: 'Request timeout',
@@ -45,10 +45,19 @@ export default function DataIssues({ failures, collapsed = false }) {
             }}
           >
             <Group gap="sm" wrap="nowrap">
-              <WarningIcon size={20} />
-              <Text size="sm" fw={500}>
-                Data retrieval issues
-              </Text>
+              <WarningIcon size={22} />
+
+              <Stack gap={0} style={{ flex: 1 }}>
+                <Text size="sm" fw={500}>
+                  Data retrieval issues
+                </Text>
+
+                <Text size="xs" c="dimmed">
+                  {issues.length} {issues.length === 1 ? 'issue' : 'issues'} detected
+                </Text>
+              </Stack>
+
+              <CaretRightIcon size={18} />
             </Group>
           </UnstyledButton>
         )}

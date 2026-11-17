@@ -16,17 +16,15 @@ domain::FetchResult ObservationProvider::getObservations(const domain::Selection
 
                 // check lookup for potentially returned nullptr
                 const domain::Observation* observation = cache_.lookup(city, metric, year);
-
+                
                 if (observation != nullptr) {
                     fr.observations.push_back(observation);
                 } else {
-                    auto failures = cache_.lookupFailures(city, metric, year);
-
-                    fr.failures.insert(
-                        fr.failures.end(),
-                        failures.begin(),
-                        failures.end()
-                    );
+                    const domain::SourceFailure *fail = cache_.getFailure(city, metric, year);
+                    
+                    if (fail != nullptr){
+                        fr.failures.push_back(*fail);
+                    }
                 }
 
             }

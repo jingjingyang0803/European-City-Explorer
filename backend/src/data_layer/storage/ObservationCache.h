@@ -39,6 +39,16 @@ class ObservationCache : public IObservationWriter{
     const domain::Observation* lookup(domain::CityId city_id, domain::MetricId metric_id, domain::Year year) const;
 
     /**
+     * @brief gets the reason for an observation not being present
+     * 
+     * @param city_id   City to look up.
+     * @param metric_id Metric to look up.
+     * @param year      Year to look up.
+     * 
+     * @return Pointer to the FailureReason
+     */
+    const domain::SourceFailure* getFailure(domain::CityId city_id, domain::MetricId metric_id, domain::Year year) const;
+    /**
      * @brief Adds observations to the cache, taking ownership of them.
      *
      * @param obs Observations to store; moved from.
@@ -65,10 +75,10 @@ class ObservationCache : public IObservationWriter{
     ~ObservationCache() noexcept override = default;
 private:
     std::map<domain::Year,
-         std::map<domain::CityId,
-                  std::map<domain::MetricId,
-                           std::vector<domain::SourceFailure>>>> failures_;
-
+             std::map<domain::CityId,
+                      std::map<domain::MetricId,
+                               domain::SourceFailure>>> failures_;
+    
     std::map<domain::Year,
              std::map<domain::CityId,
                       std::map<domain::MetricId,

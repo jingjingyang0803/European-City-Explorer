@@ -1,5 +1,9 @@
 #include "data_layer/ingestion/adapter/OverpassAdapter.h"
 
+#include <atomic>
+#include <thread>
+#include <nlohmann/json.hpp>
+
 namespace data_layer
 {
 
@@ -55,31 +59,6 @@ namespace data_layer
 
             return result;
         }
-
-        std::vector<int> parseTotals(const std::string &json)
-        {
-            std::vector<int> totals;
-            const std::string target = "\"total\":";
-            size_t pos = 0;
-
-            // Search for each occurrence of '"total":' starting from the current 'pos'
-            while ((pos = json.find(target, pos)) != std::string::npos)
-            {
-                // Skip non-digit characters (spaces, colons) until reaching the numeric value
-                while (pos < json.length() && (json[pos] < '0' || json[pos] > '9'))
-                {
-                    pos++;
-                }
-
-                if (pos < json.length())
-                {
-                    // std::stoi automatically reads the json starting at 'pos' and stops at the first non-digit character
-                    totals.push_back(std::stoi(json.substr(pos)));
-                }
-            }
-
-            return totals;
-        }
     }
 
     domain::FetchResult OverpassAdapter::fetch(const domain::Selection &selection)
@@ -115,9 +94,48 @@ namespace data_layer
             return result;
         }
 
-        for (const domain::City *city : cities)
+        // Cap the worker pool
+        const int maxConcurrency = 6;
+        const int totalCities = int(cities.size());
+        int workerCount = maxConcurrency;
+
+        // If fewer cities are requested than the maxConcurrency
+        if (totalCities < maxConcurrency)
         {
-            fetchCity(*city, overpassMetrics, selection.years, result);
+            workerCount = totalCities;
+        }
+
+        std::atomic<int> nextCityIndex{0}; // Atomic counter so threads claim cities without contention
+        std::mutex resultMutex;            // Mutex shared across worker threads to synchronize writes
+
+        std::vector<std::thread> workers; // Spawn the worker threads
+        workers.reserve(workerCount);
+
+        // Each thread pulls cities until the queue is exhausted
+        for (int w = 0; w < workerCount; w++)
+        {
+            workers.emplace_back([&]()
+                                 {
+            // Keep pulling tasks from the shared queue until no cities remain
+            while (true)
+            {
+                // Atomically fetch the current index and increment it for the next worker
+                const int idx = nextCityIndex.fetch_add(1);
+
+                // Exit the loop once all cities have been claimed
+                if (idx >= totalCities)
+                {
+                    break;
+                }
+
+                fetchCity(*cities[idx], overpassMetrics, selection.years, result, resultMutex);
+            } });
+        }
+
+        // Block until all worker threads finish processing their assigned cities
+        for (std::thread &worker : workers)
+        {
+            worker.join();
         }
 
         return result;
@@ -127,7 +145,8 @@ namespace data_layer
         const domain::City &city,
         const std::vector<const domain::Metric *> &metrics,
         const std::vector<domain::Year> &years,
-        domain::FetchResult &result)
+        domain::FetchResult &result,
+        std::mutex &resultMutex)
     {
         // Build the bounding box
         std::string bbox = std::to_string(city.boundingBox.south) + "," +
@@ -182,6 +201,8 @@ namespace data_layer
                 detail = response.error;
             }
 
+            // Lock the mutex while appending failures
+            std::lock_guard<std::mutex> lock(resultMutex);
             for (const domain::Metric *metric : validMetrics)
             {
                 for (domain::Year year : years)
@@ -192,30 +213,74 @@ namespace data_layer
             return;
         }
 
-        // Parse the integer counts from the JSON received
-        std::vector<int> totals = parseTotals(response.body);
-
-        // Ensure that the parsed totals cover all requested metrics
-        if (totals.size() < validMetrics.size())
+        try
         {
+            // Parse response body into a JSON structure
+            auto json = nlohmann::json::parse(response.body);
+            std::vector<int> totals;
+
+            // Extract total count values from each element in the JSON
+            if (json.contains("elements") && json.at("elements").is_array())
+            {
+                for (const auto &element : json.at("elements"))
+                {
+                    if (element.contains("tags") && element.at("tags").is_object() &&
+                        element.at("tags").contains("total") && !element.at("tags").at("total").is_null())
+                    {
+                        const auto &totalValue = element.at("tags").at("total");
+                        if (totalValue.is_string())
+                        {
+                            totals.push_back(std::stoi(totalValue.get<std::string>())); // Parse numeric string into a int
+                        }
+                        else if (totalValue.is_number_integer())
+                        {
+                            totals.push_back(totalValue.get<int>());
+                        }
+                    }
+                }
+            }
+
+            // If Overpass returns fewer counts than requested metrics
+            if (totals.size() < validMetrics.size())
+            {
+                std::lock_guard<std::mutex> lock(resultMutex);
+                for (const domain::Metric *metric : validMetrics)
+                {
+                    for (domain::Year year : years)
+                    {
+                        result.failures.push_back({domain::Source::Overpass, city.id, metric->id, year, domain::FailureReason::ParseError, "Incomplete response totals"});
+                    }
+                }
+                return;
+            }
+
+
+            // Lock the mutex while writing observations to storage_ and pointers to result
+            std::lock_guard<std::mutex> lock(resultMutex);
+
+            // Store valid data and replicate it across all the years, pairing the metrics and counts by index order
+            for (int i = 0; i < validMetrics.size(); i++)
+            {
+                double value = double(totals[i]);
+                for (domain::Year year : years)
+                {
+                    storage_.push_back({city.id, validMetrics[i]->id, year, value});
+                    result.observations.push_back(&storage_.back());
+                }
+            }
+        }
+        catch (const std::exception &error)
+        {
+            // Lock the mutex before recording JSON parsing errors
+            std::lock_guard<std::mutex> lock(resultMutex);
+
+            // Catch JSON parsing errors
             for (const domain::Metric *metric : validMetrics)
             {
                 for (domain::Year year : years)
                 {
-                    result.failures.push_back({domain::Source::Overpass, city.id, metric->id, year, domain::FailureReason::ParseError, "Incomplete response totals"});
+                    result.failures.push_back({domain::Source::Overpass, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});
                 }
-            }
-            return;
-        }
-
-        // Store valid data and replicate it across all the years, pairing the metrics and counts by index order
-        for (size_t i = 0; i < validMetrics.size(); ++i)
-        {
-            double value = double(totals[i]);
-            for (domain::Year year : years)
-            {
-                storage_.push_back({city.id, validMetrics[i]->id, year, value});
-                result.observations.push_back(&storage_.back());
             }
         }
     }

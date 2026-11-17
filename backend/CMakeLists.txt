@@ -22,7 +22,20 @@ FetchContent_Declare(json
   GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(httplib json)
 
-find_package(CURL REQUIRED)
+find_package(CURL QUIET)
+if(NOT CURL_FOUND)
+  set(BUILD_CURL_EXE OFF CACHE BOOL "" FORCE)
+  set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+  set(CURL_USE_SCHANNEL ON CACHE BOOL "" FORCE)
+
+  FetchContent_Declare(curl
+    GIT_REPOSITORY https://github.com/curl/curl.git
+    GIT_TAG curl-8_5_0
+    GIT_SHALLOW TRUE)
+  FetchContent_MakeAvailable(curl)
+endif()
+
+find_package(Threads REQUIRED)
 
 # Testing configuration
 enable_testing()

@@ -6,6 +6,7 @@
 
 #include <deque>
 #include <string>
+#include <mutex>
 #include <vector>
 
 namespace data_layer
@@ -39,18 +40,29 @@ namespace data_layer
 
     private:
         /**
+         * @brief Represents a single (city, year) work unit for worker threads.
+         */
+        struct CityYearTask
+        {
+            const domain::City *city;
+            domain::Year year;
+        };
+
+        /**
          * @brief Fetches daily weather and hourly air quality data for one city and year.
          * @param city Target city.
          * @param year Target year.
          * @param weatherMetrics Daily weather metrics to query.
          * @param airMetrics Hourly air quality metrics (PM2.5) to query.
          * @param result Output struct for observations and failures.
+         * @param resultMutex Mutex protecting concurrent writes to result and storage_.
          */
         void fetchCityYear(const domain::City &city,
                            domain::Year year,
                            const std::vector<const domain::Metric *> &weatherMetrics,
                            const std::vector<const domain::Metric *> &airMetrics,
-                           domain::FetchResult &result);
+                           domain::FetchResult &result,
+                           std::mutex &resultMutex);
 
         const domain::Catalogue &catalogue_;
         const CurlClient &client_;

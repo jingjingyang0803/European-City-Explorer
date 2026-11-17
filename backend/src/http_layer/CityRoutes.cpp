@@ -35,6 +35,22 @@ int parseWeight(const std::string &key, const std::string &value) {
 
   return weight;
 }
+
+std::string failureReasonToString(domain::FailureReason reason) {
+    switch (reason) {
+        case domain::FailureReason::NotFound:
+            return "NOT_FOUND";
+        case domain::FailureReason::Timeout:
+            return "TIMEOUT";
+        case domain::FailureReason::ParseError:
+            return "PARSE_ERROR";
+        case domain::FailureReason::HttpError:
+            return "HTTP_ERROR";
+    }
+
+    throw std::invalid_argument("Unknown failure reason");
+}
+
 };
 
 void registerCityRoutes(httplib::Server &server, const service_layer::CityExplorerFacade &service) {
@@ -71,6 +87,7 @@ void registerCityRoutes(httplib::Server &server, const service_layer::CityExplor
 
       json response;
       response["cities"] = json::array();
+      response["failures"] = json::array();
 
       const domain::ScoreResult result = service.computeScores(priorities);
 
@@ -90,6 +107,17 @@ void registerCityRoutes(httplib::Server &server, const service_layer::CityExplor
           {"overallScore", overall},
           {"categoryScores", categoryScores}
         });
+      }
+
+      for (const auto& failure : result.failures) {
+          response["failures"].push_back({
+              {"cityId", failure.city},
+              {"metricId", failure.metric},
+              {"source", domain::sourceToString(failure.source)},
+              {"year", static_cast<int>(failure.year)},
+              {"reason", failureReasonToString(failure.reason)},
+              {"detail", failure.detail}
+          });
       }
 
       res.set_content(response.dump(), "application/json");

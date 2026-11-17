@@ -4,7 +4,7 @@
 namespace data_layer {
 
 domain::FetchResult ObservationProvider::getObservations(const domain::Selection& selection) const{
-    
+
     domain::FetchResult fr;
     for(auto year : selection.years){
         for(auto city : selection.cities){
@@ -13,14 +13,18 @@ domain::FetchResult ObservationProvider::getObservations(const domain::Selection
                 Passing pointers to the observations held in cache means the data must outlive
                 the fetch result otherwise we have dangling pointers. fetch results should be destroyed after use
                 */
-                
+
                 // check lookup for potentially returned nullptr
                 const domain::Observation* observation = cache_.lookup(city, metric, year);
- 
+                
                 if (observation != nullptr) {
                     fr.observations.push_back(observation);
                 } else {
-                    //TODO: Failures need to be categorized
+                    const domain::SourceFailure *fail = cache_.getFailure(city, metric, year);
+                    
+                    if (fail != nullptr){
+                        fr.failures.push_back(*fail);
+                    }
                 }
 
             }

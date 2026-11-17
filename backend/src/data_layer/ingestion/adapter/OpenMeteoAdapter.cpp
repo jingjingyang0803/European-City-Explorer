@@ -1,5 +1,7 @@
 #include "data_layer/ingestion/adapter/OpenMeteoAdapter.h"
 
+#include <atomic>
+#include <thread>
 #include <nlohmann/json.hpp>
 
 namespace data_layer
@@ -47,13 +49,59 @@ namespace data_layer
             return result;
         }
 
-        // Fetch data per city and requested year
+        // Flatten all (city, year) combinations into a single task for the worker
+        std::vector<CityYearTask> tasks;
+        tasks.reserve(cities.size() * selection.years.size());
         for (const domain::City *city : cities)
         {
             for (domain::Year year : selection.years)
             {
-                fetchCityYear(*city, year, weatherMetrics, airMetrics, result);
+                tasks.push_back({city, year});
             }
+        }
+
+        // Cap the worker pool
+        const int maxConcurrency = 3;
+        const int totalTasks = int(tasks.size());
+        int workerCount = maxConcurrency;
+
+        // If fewer cities are requested than the maxConcurrency
+        if (totalTasks < maxConcurrency)
+        {
+            workerCount = totalTasks;
+        }
+
+        std::atomic<int> nextTask{0}; // Atomic counter so threads claim cities without contention
+        std::mutex resultMutex;       // Mutex shared across worker threads to synchronize writes
+
+        std::vector<std::thread> workers; // Spawn the worker threads
+        workers.reserve(workerCount);
+
+        // Each thread pulls (city, year) tasks until the queue is exhausted
+        for (int w = 0; w < workerCount; w++)
+        {
+            workers.emplace_back([&]()
+                                 {
+            // Keep pulling tasks from the shared queue until no tasks remain
+            while (true)
+            {
+                // Atomically fetch the current index and increment it for the next worker
+                const int idx = nextTask.fetch_add(1);
+
+                // Exit the loop once all tasks have been claimed
+                if (idx >= totalTasks)
+                {
+                    break;
+                }
+
+                fetchCityYear(*tasks[idx].city, tasks[idx].year, weatherMetrics, airMetrics, result, resultMutex);
+            } });
+        }
+
+        // Block until all worker threads finish processing their assigned cities
+        for (std::thread &worker : workers)
+        {
+            worker.join();
         }
 
         return result;
@@ -64,7 +112,8 @@ namespace data_layer
         domain::Year year,
         const std::vector<const domain::Metric *> &weatherMetrics,
         const std::vector<const domain::Metric *> &airMetrics,
-        domain::FetchResult &result)
+        domain::FetchResult &result,
+        std::mutex &resultMutex)
     {
         // Format annual start and end date for API queries (YYYY-01-01 to YYYY-12-31)
         const std::string yearString = std::to_string(int(year));
@@ -121,6 +170,8 @@ namespace data_layer
                     detail = response.error;
                 }
 
+                // Lock the mutex while appending failures across worker threads
+                std::lock_guard<std::mutex> lock(resultMutex);
                 for (const domain::Metric *metric : weatherMetrics)
                 {
                     result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, reason, detail});
@@ -139,6 +190,7 @@ namespace data_layer
                         // Ensure the JSON contains the requested metric
                         if (!daily.contains(metric->sourceRef))
                         {
+                            std::lock_guard<std::mutex> lock(resultMutex);
                             result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Missing metric in the JSON"});
                             continue;
                         }
@@ -158,6 +210,7 @@ namespace data_layer
 
                         if (validCount == 0)
                         {
+                            std::lock_guard<std::mutex> lock(resultMutex);
                             result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Empty or an array with all null values"});
                             continue;
                         }
@@ -180,13 +233,16 @@ namespace data_layer
                             finalValue = sum / 3600;
                         }
 
+                        // Lock the mutex while writing observations to storage_ and pointers to result
+                        std::lock_guard<std::mutex> lock(resultMutex);
                         storage_.push_back({city.id, metric->id, year, finalValue});
                         result.observations.push_back(&storage_.back());
                     }
                 }
                 catch (const std::exception &error)
                 {
-                    // Catch JSON parsing errors
+                    // Lock the mutex before recording JSON parsing errors
+                    std::lock_guard<std::mutex> lock(resultMutex);
                     for (const domain::Metric *metric : weatherMetrics)
                     {
                         result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});
@@ -243,6 +299,8 @@ namespace data_layer
                     detail = response.error;
                 }
 
+                // Lock the mutex while appending failures across worker threads
+                std::lock_guard<std::mutex> lock(resultMutex);
                 for (const domain::Metric *metric : airMetrics)
                 {
                     result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, reason, detail});
@@ -260,6 +318,7 @@ namespace data_layer
                         // Ensure the JSON contains the requested metric
                         if (!hourly.contains(metric->sourceRef))
                         {
+                            std::lock_guard<std::mutex> lock(resultMutex);
                             result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Missing metric in the JSON"});
                             continue;
                         }
@@ -279,6 +338,7 @@ namespace data_layer
 
                         if (validCount == 0)
                         {
+                            std::lock_guard<std::mutex> lock(resultMutex);
                             result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Empty or an array with all null values"});
                             continue;
                         }
@@ -291,7 +351,8 @@ namespace data_layer
                 }
                 catch (const std::exception &error)
                 {
-                    // Catch JSON parsing errors
+                    // Lock the mutex before recording JSON parsing errors
+                    std::lock_guard<std::mutex> lock(resultMutex);
                     for (const domain::Metric *metric : airMetrics)
                     {
                         result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});

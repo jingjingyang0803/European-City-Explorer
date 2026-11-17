@@ -33,6 +33,7 @@ static void printResult(const std::string& name, const domain::FetchResult& resu
 
 int main() {
     // ingesting data into the cache
+    std::cout << "Loading Sources.." << std::endl;
     const domain::Catalogue catalogue = domain::loadCatalogue("backend/src/config/cities.json", "backend/src/config/metrics.json");
 
     const data_layer::CurlClient client;
@@ -59,7 +60,7 @@ int main() {
 
     // starting http server
     service_layer::CityExplorerFacade cityService(catalogue, provider);
-
+    std::cout << "Starting Server.." << std::endl;
     httplib::Server server;
     registerCityRoutes(server, cityService);
     std::cout << "Listening on http://localhost:8080\n";

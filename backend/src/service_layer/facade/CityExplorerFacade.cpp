@@ -16,8 +16,10 @@ domain::ScoreResult CityExplorerFacade::computeScores(
     // filters cities. Allowed years come from the existing getFullSelection().
     const auto selection = domain::getFullSelection(catalogue_);
     const auto fetched = provider_.getObservations(selection);
-    return scoring_.score(fetched.observations, catalogue_.metrics,
+    auto result = scoring_.score(fetched.observations, catalogue_.metrics,
                           priorities, selection.cities);
+    result.failures = fetched.failures;
+    return result;
 }
 
 }

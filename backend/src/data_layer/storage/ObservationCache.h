@@ -14,7 +14,7 @@ namespace data_layer {
  * @brief Holds the data that was retrieved from the external sources. Data organized by
  * Year, City, Metric and containing Observation objects. Additionally keeps a vector record of
  * metrics that could not be obtained.
- * 
+ *
  */
 class ObservationCache : public IObservationWriter{
     public:
@@ -26,7 +26,7 @@ class ObservationCache : public IObservationWriter{
     // Movable (transfer ownership)
     ObservationCache(ObservationCache&&) = default;
     ObservationCache& operator=(ObservationCache&&) = default;
-    
+
     /**
      * @brief Finds cached observations for one city, metric and year.
      *
@@ -47,19 +47,28 @@ class ObservationCache : public IObservationWriter{
 
     /**
      * @brief Stores if a source failed to provide a metric for each city and year
-     * 
-     * @param failures 
+     *
+     * @param failures
      */
     void recordFailures(std::vector<domain::SourceFailure> failures) override;
-    
+
+    std::vector<domain::SourceFailure> lookupFailures(
+        domain::CityId city_id,
+        domain::MetricId metric_id,
+        domain::Year year
+    ) const;
+
     /**
      * @brief Default destructor, container objects automatically destroyed
-     * 
+     *
      */
     ~ObservationCache() noexcept override = default;
 private:
-    std::vector<domain::SourceFailure> failures_;
-    
+    std::map<domain::Year,
+         std::map<domain::CityId,
+                  std::map<domain::MetricId,
+                           std::vector<domain::SourceFailure>>>> failures_;
+
     std::map<domain::Year,
              std::map<domain::CityId,
                       std::map<domain::MetricId,

@@ -1,8 +1,9 @@
 #pragma once
- 
+
 #include "domain/Ids.h"
 #include "domain/Category.h"
- 
+#include "domain/SourceFailure.h"
+
 #include <map>
 #include <optional>
 #include <vector>
@@ -34,5 +35,6 @@ struct CityScore {
  */
 struct ScoreResult {
     std::vector<CityScore> scores;
+    std::vector<SourceFailure> failures;
 };
 }

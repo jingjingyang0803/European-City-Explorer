@@ -28,6 +28,7 @@ function isConnectionError(err) {
 export function CityDataProvider({ children }) {
   const [cities, setCities] = useState([]);
   const [scores, setScores] = useState([]);
+  const [failures, setFailures] = useState([]);
 
   const [draftWeights, setDraftWeights] = useState({ ...defaultWeights });
   const [appliedWeights, setAppliedWeights] = useState({ ...defaultWeights });
@@ -106,6 +107,7 @@ export function CityDataProvider({ children }) {
 
         setCities(cityResult.cities ?? []);
         setScores(scoreResult.cities ?? []);
+        setFailures(scoreResult.failures ?? []);
         setAppliedWeights(requested);
 
         setError(null);
@@ -183,6 +185,7 @@ export function CityDataProvider({ children }) {
       const result = await getScores(requested);
 
       setScores(result.cities ?? []);
+      setFailures(result.failures ?? []);
       setAppliedWeights(requested);
       targetWeightsRef.current = requested;
     } catch (err) {
@@ -216,6 +219,7 @@ export function CityDataProvider({ children }) {
       value={{
         cities,
         scores,
+        failures,
         draftWeights,
         setDraftWeights,
         appliedWeights,

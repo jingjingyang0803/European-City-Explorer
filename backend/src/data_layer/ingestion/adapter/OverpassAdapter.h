@@ -45,6 +45,7 @@ namespace data_layer
          * @param metrics Metrics to query.
          * @param years Years to record the results for.
          * @param result Output struct for observations and failures.
+         * @param resultMutex Mutex protecting concurrent writes to result and storage_.
          */
         void fetchCity(const domain::City &city,
                        const std::vector<const domain::Metric *> &metrics,

@@ -23,7 +23,9 @@ std::string geoDimensionFor(const std::string& dataset) {
 }
 
 std::string geoCodeFor(const domain::City& city, const std::string& geoDimension) {
-    return geoDimension == "cities" ? city.eurostatCode : city.eurostatCode.substr(0, 2) + "_CAP";
+    if (geoDimension == "cities") return city.eurostatCode;
+    if (city.eurostatCode == "NL001C") return "NL_DEL";
+    return city.eurostatCode.substr(0, 2) + "_CAP";
 }
 
 void addFailures(domain::FetchResult& result,
@@ -95,11 +97,24 @@ void EurostatAdapter::fetchMetric(
     for (const domain::City* city : cities) geoCodes.insert(geoCodeFor(*city, geoDimension));
 
     const auto [minIt, maxIt] = std::minmax_element(years.begin(), years.end());
+    const bool useHistoricalFallback = (geoDimension == "cities");
+    int queryStartYear = int(*minIt);
+    if (useHistoricalFallback && queryStartYear > 2018)
+    {
+        queryStartYear = 2018;
+    }
+
     std::string url = kBaseUrl + dataset + "?format=JSON&lang=EN";
-    if (!filters.empty()) url += "&" + filters;
-    for (const std::string& code : geoCodes) url += "&" + geoDimension + "=" + code;
-    url += "&sinceTimePeriod=" + std::to_string(static_cast<int>(*minIt)) +
-           "&untilTimePeriod=" + std::to_string(static_cast<int>(*maxIt));
+    if (!filters.empty())
+    {
+        url += "&" + filters;
+    }
+    for (const std::string &code : geoCodes)
+    {
+        url += "&" + geoDimension + "=" + code;
+    }
+    url += "&sinceTimePeriod=" + std::to_string(queryStartYear) +
+           "&untilTimePeriod=" + std::to_string(int(*maxIt));
 
     const HttpResponse response = client_.get(url);
 
@@ -123,19 +138,50 @@ void EurostatAdapter::fetchMetric(
         return;
     }
 
-    for (const domain::City* city : cities) {
+    for (const domain::City *city : cities)
+    {
         const std::string code = geoCodeFor(*city, geoDimension);
-        for (domain::Year year : years) {
-            const auto it = values.find({code, static_cast<int>(year)});
-            if (it == values.end()) {
-                result.failures.push_back({domain::Source::Eurostat, city->id, metric.id, year,
-                                           domain::FailureReason::NotFound,
-                                           "no value for " + code + " in " +
-                                               std::to_string(static_cast<int>(year))});
-                continue;
+
+        for (domain::Year year : years)
+        {
+            const int targetYear = int(year);
+            bool found = false;
+            double finalValue = 0.0;
+
+            // Check if Eurostat has an exact value for the requested year
+            const auto exactIt = values.find({code, targetYear});
+            if (exactIt != values.end())
+            {
+                finalValue = exactIt->second;
+                found = true;
             }
-            storage_.push_back({city->id, metric.id, year, it->second});
-            result.observations.push_back(&storage_.back());
+            else if (useHistoricalFallback)
+            {
+                // Fall back to the most recent available year back to 2018
+                for (int fallbackYear = targetYear - 1; fallbackYear >= 2018; --fallbackYear)
+                {
+                    const auto fallbackIt = values.find({code, fallbackYear});
+                    if (fallbackIt != values.end())
+                    {
+                        finalValue = fallbackIt->second;
+                        found = true;
+                        break;
+                    }
+                }
+            }
+
+            // Record a NotFound failure if no value exists in the target or fallback range
+            if (!found)
+            {
+                const std::string detail = "no value for " + code + " in " + std::to_string(targetYear);
+                result.failures.push_back({domain::Source::Eurostat, city->id, metric.id, year, domain::FailureReason::NotFound, detail});
+            }
+            else
+            {
+                // Store the valid observation and append its pointer to the result
+                storage_.push_back({city->id, metric.id, year, finalValue});
+                result.observations.push_back(&storage_.back());
+            }
         }
     }
 }

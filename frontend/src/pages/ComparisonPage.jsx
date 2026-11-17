@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Badge,
   Box,
   Card,
   Divider,
@@ -12,6 +13,7 @@ import {
   Title,
 } from '@mantine/core';
 
+import { WarningIcon } from '@phosphor-icons/react';
 import { categories } from '../config/categoryMetadata';
 import scoreColor from '../config/scoreColor';
 import { useCityData } from '../context/useCityData';
@@ -53,7 +55,7 @@ function ScoreBar({ score }) {
   );
 }
 
-function CityComparisonCard({ city, score }) {
+function CityComparisonCard({ city, score, issues = [] }) {
   return (
     <Card withBorder radius="md" p="md" bg="gray.0" h="100%">
       <Stack gap="lg">
@@ -112,13 +114,54 @@ function CityComparisonCard({ city, score }) {
             );
           })}
         </Stack>
+
+        {/* Data retrieval issues */}
+        {issues.length > 0 && (
+          <>
+            <Divider />
+
+            <Stack gap="xs">
+              <Group gap={6}>
+                <WarningIcon size={18} color="var(--mantine-color-orange-6)" />
+
+                <Text size="sm" fw={600} c="orange.7">
+                  {issues.length} data retrieval {issues.length === 1 ? 'issue' : 'issues'}
+                </Text>
+              </Group>
+
+              {issues.map((issue, index) => (
+                <Box key={`${issue.metricId}-${issue.year}-${index}`}>
+                  <Group justify="space-between" gap="xs">
+                    <Text size="sm" fw={500}>
+                      {issue.source}
+                    </Text>
+
+                    <Badge color="orange" variant="light" size="sm">
+                      {issue.reason.replaceAll('_', ' ')}
+                    </Badge>
+                  </Group>
+
+                  <Text size="xs" c="dimmed">
+                    Metric {issue.metricId} · {issue.year}
+                  </Text>
+
+                  {issue.detail && (
+                    <Text size="xs" c="dimmed">
+                      {issue.detail}
+                    </Text>
+                  )}
+                </Box>
+              ))}
+            </Stack>
+          </>
+        )}
       </Stack>
     </Card>
   );
 }
 
 export default function ComparisonPage() {
-  const { cities, scores, citiesLoading, scoresLoading } = useCityData();
+  const { cities, scores, failures = [], citiesLoading, scoresLoading } = useCityData();
 
   const [count, setCount] = useState('2');
   const [selectedIds, setSelectedIds] = useState([]);
@@ -148,12 +191,22 @@ export default function ComparisonPage() {
 
   const scoresById = new Map(scores.map((entry) => [String(entry.cityId), entry]));
 
+  const issuesByCity = failures.reduce((groups, failure) => {
+    if (!['TIMEOUT', 'HTTP_ERROR', 'PARSE_ERROR'].includes(failure.reason)) {
+      return groups;
+    }
+
+    (groups[String(failure.cityId)] ??= []).push(failure);
+    return groups;
+  }, {});
+
   const citiesById = new Map(cities.map((city) => [String(city.id), city]));
 
   const compared = activeIds.map((id) => ({
     id,
     city: citiesById.get(id),
     score: scoresById.get(id),
+    issues: issuesByCity[id] ?? [],
   }));
 
   function updateCity(index, value) {
@@ -209,7 +262,7 @@ export default function ComparisonPage() {
             }}
             spacing="md"
           >
-            {compared.map(({ id, city, score }, index) => (
+            {compared.map(({ id, city, score, issues }, index) => (
               <Stack key={index} gap="sm" miw={0}>
                 <Select
                   label={`City ${index + 1}`}
@@ -225,7 +278,7 @@ export default function ComparisonPage() {
                   nothingFoundMessage="No cities found"
                 />
 
-                <CityComparisonCard city={city} score={score} />
+                <CityComparisonCard city={city} score={score} issues={issues} />
               </Stack>
             ))}
           </SimpleGrid>

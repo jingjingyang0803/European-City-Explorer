@@ -11,8 +11,12 @@ import {
 import { NavLink } from 'react-router';
 import routes from '../../config/routes';
 import NavItem from './NavItem';
+import { useCityData } from '../../context/useCityData';
+import DataIssues from '../common/DataIssues';
 
 export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) {
+  const { failures } = useCityData();
+
   return (
     <Card p="sm" radius="md" className="sidebar-card">
       <Stack justify="space-between" h="100%" gap="lg">
@@ -107,15 +111,19 @@ export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) 
           </Stack>
         </Stack>
 
-        {!mobile && (
-          <Tooltip label={opened ? 'Collapse navigation' : 'Expand navigation'} position="right">
-            <Burger
-              opened={opened}
-              onClick={toggle}
-              aria-label={opened ? 'Collapse navigation' : 'Expand navigation'}
-            />
-          </Tooltip>
-        )}
+        <Stack gap="md" align={opened ? 'stretch' : 'center'}>
+          <DataIssues failures={failures} collapsed={!opened} />
+
+          {!mobile && (
+            <Tooltip label={opened ? 'Collapse navigation' : 'Expand navigation'} position="right">
+              <Burger
+                opened={opened}
+                onClick={toggle}
+                aria-label={opened ? 'Collapse navigation' : 'Expand navigation'}
+              />
+            </Tooltip>
+          )}
+        </Stack>
       </Stack>
     </Card>
   );

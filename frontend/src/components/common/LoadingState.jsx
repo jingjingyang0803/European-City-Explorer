@@ -3,7 +3,7 @@ import { Button, Center, Loader, Progress, Stack, Text, Title } from '@mantine/c
 
 import { useCityData } from '../../context/useCityData';
 
-const MAX_WAIT_SECONDS = 300; // Approximately 5 minutes
+const MAX_WAIT_SECONDS = 60; // Approximately 1 minute
 
 export default function LoadingState() {
   const { loadingStartTime, initialLoadFailed, retryLoading } = useCityData();
@@ -53,7 +53,7 @@ export default function LoadingState() {
             <Title order={3}>Loading city data...</Title>
 
             <Text size="sm" c="dimmed" ta="center">
-              Preparing city rankings and scores. This may take around 5 minutes.
+              Preparing city rankings and scores. This should be ready within a minute.
             </Text>
 
             <Progress

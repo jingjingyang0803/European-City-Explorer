@@ -20,7 +20,7 @@ const defaultWeights = {
 
 // Retry settings.
 const retryDelay = 3000;
-const maxWaitTime = 300000; // 5 minutes
+const maxWaitTime = 60000; // 1 minute
 
 // Show the loading page only after 0.1 second.
 const loadingDelay = 100;

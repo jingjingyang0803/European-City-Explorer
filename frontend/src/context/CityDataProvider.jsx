@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { CityDataContext } from './CityDataContext';
 import { getCities, getScores } from '../api/cityApi';
+import { mockFailures } from '../mocks/mockFailures';
+
+const useMockFailures = import.meta.env.DEV && import.meta.env.VITE_MOCK_FAILURES === 'true';
+
+function getFailures(apiFailures) {
+  return useMockFailures ? mockFailures : (apiFailures ?? []);
+}
 
 // Slider values are 1–5. Backend uses them as relative weights.
 const defaultWeights = {
@@ -107,7 +114,7 @@ export function CityDataProvider({ children }) {
 
         setCities(cityResult.cities ?? []);
         setScores(scoreResult.cities ?? []);
-        setFailures(scoreResult.failures ?? []);
+        setFailures(getFailures(scoreResult.failures));
         setAppliedWeights(requested);
 
         setError(null);
@@ -185,7 +192,7 @@ export function CityDataProvider({ children }) {
       const result = await getScores(requested);
 
       setScores(result.cities ?? []);
-      setFailures(result.failures ?? []);
+      setFailures(getFailures(result.failures));
       setAppliedWeights(requested);
       targetWeightsRef.current = requested;
     } catch (err) {

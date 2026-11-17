@@ -76,3 +76,34 @@ Both ways enable hot-reloading for a faster application of changes during develo
 During local development, Vite proxies `/api` requests to `http://localhost:8080`, so the frontend can use relative API paths.
 
 If the backend is not ready, the frontend automatically retries API requests and displays a loading state when necessary. If the retry limit is reached, users can click **Try Again** to restart the requests.
+
+## Data Retrieval Issues
+
+The frontend displays technical failures returned by `/api/scores`:
+
+- `NOT_FOUND`: Handled by the backend scoring logic; not shown as a technical warning.
+- `TIMEOUT`, `HTTP_ERROR`, `PARSE_ERROR`: Displayed as data retrieval issues.
+
+Technical failures are shown in the **Sidebar** (global summary) and **City HoverCards** (city-specific details).
+
+### Mock Testing
+
+Since technical failures rarely occur with the current data sources, mock failures are available for frontend testing in `src/mocks/mockFailures.js`.
+
+Enable mock mode in `.env.local`:
+
+```env
+VITE_MOCK_FAILURES=true
+```
+
+Then restart the frontend:
+
+```bash
+npm run dev
+```
+
+Mock mode replaces backend failures with sample `TIMEOUT`, `HTTP_ERROR`, and `PARSE_ERROR` records while keeping real city scores.
+
+To use real backend failures again, set `VITE_MOCK_FAILURES=false` and restart the frontend.
+
+Mock mode only works in development and tests the frontend display, not the backend adapters.

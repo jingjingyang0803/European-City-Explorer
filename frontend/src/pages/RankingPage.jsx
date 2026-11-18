@@ -4,6 +4,7 @@ import scoreColor from '../config/scoreColor';
 
 import { categories } from '../config/categoryMetadata';
 import { useCityData } from '../context/useCityData';
+import CountryFlag from '../components/common/countryFlag';
 
 import { SortAscendingIcon, SortDescendingIcon } from '@phosphor-icons/react';
 
@@ -21,10 +22,9 @@ function RankingChart({ cities }) {
                   {index + 1}.
                 </Text>
 
-                <Text size="32px" lh={1}>
-                  {city.flag || ''}
-                </Text>
-
+                <Group gap={6}>
+                  <CountryFlag countryCode={city.countryCode} width={30} />
+                </Group>
                 <Box>
                   <Text fw={600} size="sm">
                     {city.name}

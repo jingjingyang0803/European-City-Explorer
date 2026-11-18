@@ -5,9 +5,10 @@ import { BrowserRouter } from 'react-router';
 
 import App from './components/layout/AppLayout';
 import { CityDataProvider } from './context/CityDataProvider';
-
 import './main.css';
 import theme from './theme';
+
+import 'flag-icons/css/flag-icons.min.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

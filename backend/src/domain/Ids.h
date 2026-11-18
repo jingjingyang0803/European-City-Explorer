@@ -36,6 +36,11 @@ enum class Year {
  * 
  */
 inline std::vector<Year> allYears = {
+    Year::Y2018,
+    Year::Y2019,
+    Year::Y2020,
+    Year::Y2021,
+    Year::Y2022,
     Year::Y2023,
     Year::Y2024,
     Year::Y2025

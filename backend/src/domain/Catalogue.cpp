@@ -51,7 +51,6 @@ City parseCity(const nlohmann::json& json) {
     };
 
     city.eurostatCode = json.at("eurostatCode").get<std::string>();
-    city.flag = json.at("flag").get<std::string>();
 
     return city;
 }

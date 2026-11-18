@@ -20,6 +20,8 @@ The frontend retrieves city information and scores from the backend API.
 - **React Simple Maps 5:** Interactive map visualization.
 - **Mantine Charts / Recharts:** Charts for preferences and city scores.
 - **Phosphor Icons:** Application icons.
+- **flag-icons:** SVG country flags for consistent display across platforms.
+- **i18n-iso-countries:** Country code conversion for flag display.
 
 ## Project Structure
 
@@ -28,12 +30,12 @@ src/
 ├── api/               # Backend API requests
 ├── assets/            # Geographic data
 ├── components/
-│   ├── common/        # Shared loading component
+│   ├── common/        # Shared components, including loading and country flags
 │   ├── guide/         # How to Use guide
 │   ├── layout/        # Layout and navigation
 │   ├── map/           # Map and markers
 │   └── preferences/   # Sliders and pie chart
-├── config/            # Category metadata, routes, and score colors
+├── config/            # Category metadata, routes, and score/rank colors
 ├── context/           # Shared city data, API loading, and preference state
 ├── pages/             # Explore, ranking, comparison, and guide pages
 ├── main.jsx           # Application entry point
@@ -43,7 +45,7 @@ src/
 
 ## Features
 
-- **Explore Map:** Interactive city map with zoom controls, score-based markers, and hover tooltips showing city scores.
+- **Explore Map:** Interactive city map with zoom controls, rank-based marker colors, country flags, and hover tooltips showing city rankings and category scores.
 - **City Preferences:** Adjustable category weights (1–5).
 - **Preference Distribution:** Pie chart showing the selected weights.
 - **City Rankings:** Rank cities by overall weighted score or individual categories, with ascending and descending sorting.

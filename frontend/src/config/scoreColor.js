@@ -1,19 +1,10 @@
-export const SCORE_STEPS = [
-  { min: 90, color: '#1b7a3d' },
-  { min: 80, color: '#5aae4f' },
-  { min: 70, color: '#b5cf4a' },
-  { min: 60, color: '#f2c94c' },
-  { min: 40, color: '#ee8a3b' },
-  { min: 20, color: '#b71c1c' },
-];
-
 export const COLOR_STOPS = [
-  { score: 0, color: '#C84C4C' },
-  { score: 20, color: '#E47756' },
-  { score: 40, color: '#E9A23B' },
-  { score: 60, color: '#E8CB65' },
-  { score: 80, color: '#74BD80' },
-  { score: 100, color: '#168A59' },
+  { score: 0, color: '#FFF0DC' },
+  { score: 20, color: '#FBD5A5' },
+  { score: 40, color: '#F6B76D' },
+  { score: 60, color: '#EE943F' },
+  { score: 80, color: '#D96B20' },
+  { score: 100, color: '#A94A12' },
 ];
 
 function hexToRgb(hex) {

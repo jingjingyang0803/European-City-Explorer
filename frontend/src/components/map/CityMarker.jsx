@@ -1,23 +1,16 @@
 import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
 import categories from '../../config/categoryMetadata';
-import scoreColor from '../../config/scoreColor';
 import { WarningIcon } from '@phosphor-icons/react';
 import CountryFlag from '../common/countryFlag';
 
-const showScore = (value) => (value == null ? 'N/A' : Number(value).toFixed(1));
+import rankColor from '../../config/rankColor';
 
-export default function CityMarker({ city, scoreData, issues = [] }) {
-  const overallScore = scoreData?.overallScore;
+export default function CityMarker({ city, scoreData, rank, totalRanks, issues = [] }) {
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>
         <g style={{ cursor: 'pointer' }}>
-          <circle
-            r={10}
-            fill={overallScore == null ? '#A0A0A0' : scoreColor(overallScore)}
-            stroke="#FFFFFF"
-            strokeWidth={1.2}
-          />
+          <circle r={10} fill={rankColor(rank, totalRanks)} stroke="#FFFFFF" strokeWidth={1.2} />
 
           <foreignObject x={-10} y={-10} width={20} height={20}>
             <div
@@ -45,17 +38,18 @@ export default function CityMarker({ city, scoreData, issues = [] }) {
                 {city.country}
               </Text>
             </div>
-            <Badge color={overallScore == null ? 'gray' : scoreColor(overallScore)}>
-              {showScore(overallScore)}
+            <Badge color={rankColor(rank, totalRanks)}>
+              {rank != null ? `No. ${rank}` : 'N/A'}
             </Badge>
           </Group>
           <Divider />
           {Object.entries(categories).map(([key, { label }]) => {
-            const value = scoreData?.categoryScores?.[categories[key].apiKey];
             return (
               <Group key={key} justify="space-between" wrap="nowrap" gap={4}>
                 <Text size="xs">{label}</Text>
-                <Badge color={value == null ? 'gray' : scoreColor(value)}>{showScore(value)}</Badge>
+                <Badge variant="filled" color={rank == null ? 'gray' : rankColor(rank, totalRanks)}>
+                  {rank != null ? `No. ${rank}` : 'N/A'}
+                </Badge>{' '}
               </Group>
             );
           })}

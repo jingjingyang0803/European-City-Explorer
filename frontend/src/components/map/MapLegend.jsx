@@ -1,9 +1,8 @@
 import { Box, Card, Group, Stack, Text } from '@mantine/core';
-import { COLOR_STOPS } from '../../config/scoreColor';
-
+import { RANK_COLOR_STOPS } from '../../config/rankColor';
 export default function MapLegend() {
-  const gradient = `linear-gradient(to right, ${COLOR_STOPS.map(
-    ({ score, color }) => `${color} ${score}%`
+  const gradient = `linear-gradient(to right, ${RANK_COLOR_STOPS.map(
+    ({ rank, color }) => `${color} ${rank}%`
   ).join(', ')})`;
 
   return (
@@ -22,10 +21,10 @@ export default function MapLegend() {
       <Stack gap="xs">
         <Group justify="space-between">
           <Text size="sm" fw={600}>
-            City Score
+            City Ranking
           </Text>
           <Text size="xs" c="dimmed">
-            0–100
+            23 Cities
           </Text>
         </Group>
 
@@ -39,13 +38,13 @@ export default function MapLegend() {
 
         <Group justify="space-between" gap={4}>
           <Text size="xs" c="dimmed">
-            0 · Low
+            No. 1
           </Text>
           <Text size="xs" c="dimmed">
-            50 · Moderate
+            No. 12
           </Text>
           <Text size="xs" c="dimmed">
-            100 · High
+            No. 23
           </Text>
         </Group>
       </Stack>

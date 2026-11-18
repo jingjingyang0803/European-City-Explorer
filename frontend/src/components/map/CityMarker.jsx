@@ -2,6 +2,7 @@ import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
 import categories from '../../config/categoryMetadata';
 import scoreColor from '../../config/scoreColor';
 import { WarningIcon } from '@phosphor-icons/react';
+import CountryFlag from '../common/countryFlag';
 
 const showScore = (value) => (value == null ? 'N/A' : Number(value).toFixed(1));
 
@@ -17,11 +18,20 @@ export default function CityMarker({ city, scoreData, issues = [] }) {
             stroke="#FFFFFF"
             strokeWidth={1.2}
           />
-          {city.flag && (
-            <text textAnchor="middle" dominantBaseline="central" fontSize={11}>
-              {city.flag}
-            </text>
-          )}
+
+          <foreignObject x={-10} y={-10} width={20} height={20}>
+            <div
+              style={{
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <CountryFlag countryCode={city.countryCode} width={12} />
+            </div>
+          </foreignObject>
         </g>
       </HoverCard.Target>
       <HoverCard.Dropdown p={0} w={190}>

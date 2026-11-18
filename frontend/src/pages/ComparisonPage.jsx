@@ -12,6 +12,7 @@ import {
   Text,
   Title,
 } from '@mantine/core';
+import CountryFlag from '../components/common/countryFlag';
 
 import { WarningIcon } from '@phosphor-icons/react';
 import { categories } from '../config/categoryMetadata';
@@ -61,9 +62,7 @@ function CityComparisonCard({ city, score, issues = [] }) {
       <Stack gap="lg">
         {/* City information */}
         <Stack gap="xs" align="center">
-          <Text size="32px" lh={1}>
-            {city?.flag || ' '}
-          </Text>
+          <CountryFlag countryCode={city.countryCode} width={36} />
 
           <Text fw={700} ta="center">
             {city?.name ?? 'No city selected'}

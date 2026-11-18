@@ -12,8 +12,7 @@
       "north": 48.32,
       "east": 16.57
     },
-    "eurostatCode": "AT001C",
-    "flag": "🇦🇹"
+    "eurostatCode": "AT001C"
   },
   {
     "id": 2,
@@ -28,8 +27,7 @@
       "north": 52.67,
       "east": 13.76
     },
-    "eurostatCode": "DE001C",
-    "flag": "🇩🇪"
+    "eurostatCode": "DE001C"
   },
   {
     "id": 3,
@@ -44,8 +42,7 @@
       "north": 60.29,
       "east": 25.18
     },
-    "eurostatCode": "FI001C",
-    "flag": "🇫🇮"
+    "eurostatCode": "FI001C"
   },
   {
     "id": 4,
@@ -60,8 +57,7 @@
       "north": 50.13,
       "east": 14.7
     },
-    "eurostatCode": "CZ001C",
-    "flag": "🇨🇿"
+    "eurostatCode": "CZ001C"
   },
   {
     "id": 5,
@@ -76,8 +72,7 @@
       "north": 52.43,
       "east": 5.07
     },
-    "eurostatCode": "NL001C",
-    "flag": "🇳🇱"
+    "eurostatCode": "NL001C"
   },
   {
     "id": 6,
@@ -92,8 +87,7 @@
       "north": 48.9,
       "east": 2.46
     },
-    "eurostatCode": "FR001C",
-    "flag": "🇫🇷"
+    "eurostatCode": "FR001C"
   },
   {
     "id": 7,
@@ -108,8 +102,7 @@
       "north": 59.41,
       "east": 18.18
     },
-    "eurostatCode": "SE001C",
-    "flag": "🇸🇪"
+    "eurostatCode": "SE001C"
   },
   {
     "id": 8,
@@ -124,8 +117,7 @@
       "north": 46.98,
       "east": 7.49
     },
-    "eurostatCode": "CH001C",
-    "flag": "🇨🇭"
+    "eurostatCode": "CH001C"
   },
   {
     "id": 9,
@@ -140,8 +132,7 @@
       "north": 59.5,
       "east": 24.9
     },
-    "eurostatCode": "EE001C",
-    "flag": "🇪🇪"
+    "eurostatCode": "EE001C"
   },
   {
     "id": 10,
@@ -156,8 +147,7 @@
       "north": 59.98,
       "east": 10.88
     },
-    "eurostatCode": "NO001C",
-    "flag": "🇳🇴"
+    "eurostatCode": "NO001C"
   },
   {
     "id": 11,
@@ -172,8 +162,7 @@
       "north": 40.56,
       "east": -3.52
     },
-    "eurostatCode": "ES001C",
-    "flag": "🇪🇸"
+    "eurostatCode": "ES001C"
   },
   {
     "id": 12,
@@ -188,8 +177,7 @@
       "north": 51.67,
       "east": 0.15
     },
-    "eurostatCode": "UK001C",
-    "flag": "🇬🇧"
+    "eurostatCode": "UK001C"
   },
   {
     "id": 13,
@@ -204,8 +192,7 @@
       "north": 52.36,
       "east": 21.27
     },
-    "eurostatCode": "PL001C",
-    "flag": "🇵🇱"
+    "eurostatCode": "PL001C"
   },
   {
     "id": 14,
@@ -220,8 +207,7 @@
       "north": 50.91,
       "east": 4.43
     },
-    "eurostatCode": "BE001C",
-    "flag": "🇧🇪"
+    "eurostatCode": "BE001C"
   },
   {
     "id": 15,
@@ -236,8 +222,7 @@
       "north": 46.11,
       "east": 14.57
     },
-    "eurostatCode": "SI001C",
-    "flag": "🇸🇮"
+    "eurostatCode": "SI001C"
   },
   {
     "id": 16,
@@ -252,8 +237,7 @@
       "north": 49.65,
       "east": 6.18
     },
-    "eurostatCode": "LU001C",
-    "flag": "🇱🇺"
+    "eurostatCode": "LU001C"
   },
   {
     "id": 17,
@@ -268,8 +252,7 @@
       "north": 54.75,
       "east": 25.38
     },
-    "eurostatCode": "LT001C",
-    "flag": "🇱🇹"
+    "eurostatCode": "LT001C"
   },
   {
     "id": 18,
@@ -284,8 +267,7 @@
       "north": 41.99,
       "east": 12.62
     },
-    "eurostatCode": "IT001C",
-    "flag": "🇮🇹"
+    "eurostatCode": "IT001C"
   },
   {
     "id": 19,
@@ -300,8 +282,7 @@
       "north": 57.08,
       "east": 24.23
     },
-    "eurostatCode": "LV001C",
-    "flag": "🇱🇻"
+    "eurostatCode": "LV001C"
   },
   {
     "id": 20,
@@ -316,8 +297,7 @@
       "north": 53.41,
       "east": -6.11
     },
-    "eurostatCode": "IE001C",
-    "flag": "🇮🇪"
+    "eurostatCode": "IE001C"
   },
   {
     "id": 21,
@@ -332,8 +312,7 @@
       "north": 45.87,
       "east": 16.08
     },
-    "eurostatCode": "HR001C",
-    "flag": "🇭🇷"
+    "eurostatCode": "HR001C"
   },
   {
     "id": 22,
@@ -348,8 +327,7 @@
       "north": 35.91,
       "east": 14.52
     },
-    "eurostatCode": "MT001C",
-    "flag": "🇲🇹"
+    "eurostatCode": "MT001C"
   },
   {
     "id": 23,
@@ -364,7 +342,6 @@
       "north": 42.75,
       "east": 23.42
     },
-    "eurostatCode": "BG001C",
-    "flag": "🇧🇬"
+    "eurostatCode": "BG001C"
   }
 ]

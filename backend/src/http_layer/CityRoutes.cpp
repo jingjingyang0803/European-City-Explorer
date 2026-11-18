@@ -66,6 +66,7 @@ void registerCityRoutes(httplib::Server &server, const service_layer::CityExplor
         {"name", city.name},
         {"country", city.countryName},
         {"countryCode", city.countryCode},
+        {"flag", city.flag},
         {"latitude", city.latitude},
         {"longitude", city.longitude}
       });

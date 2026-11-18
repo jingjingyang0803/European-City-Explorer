@@ -66,18 +66,9 @@ void WorldBankAdapter::fetchMetric(const domain::Metric& metric,
     }
 
     const auto [minIt, maxIt] = std::minmax_element(years.begin(), years.end());
-
-    // Gini Index and Tourist Arrivals have reporting lags, so query back to 2018
-    const bool useHistoricalFallback = (metric.sourceRef == "SI.POV.GINI" || metric.sourceRef == "ST.INT.ARVL");
-    int queryStartYear = int(*minIt);
-    if (useHistoricalFallback && queryStartYear > 2018)
-    {
-        queryStartYear = 2018;
-    }
-
     const std::string url = kBaseUrl + countries + "/indicator/" + metric.sourceRef +
-                            "?date=" + std::to_string(queryStartYear) + ":" +
-                            std::to_string(int(*maxIt)) +
+                            "?date=" + std::to_string(static_cast<int>(*minIt)) + ":" +
+                            std::to_string(static_cast<int>(*maxIt)) +
                             "&format=json&per_page=1000";
 
     const HttpResponse response = client_.get(url);
@@ -102,49 +93,18 @@ void WorldBankAdapter::fetchMetric(const domain::Metric& metric,
         return;
     }
 
-    // Map the parsed values to each requested city and year
-    for (const domain::City *city : cities)
-    {
-        for (domain::Year year : years)
-        {
-            const int targetYear = int(year);
-            bool found = false;
-            double finalValue = 0.0;
-
-            // Check if World Bank has an exact value for the requested year
-            const auto exactIt = values.find({city->countryCode, targetYear});
-            if (exactIt != values.end())
-            {
-                finalValue = exactIt->second;
-                found = true;
+    for (const domain::City* city : cities) {
+        for (domain::Year year : years) {
+            const auto it = values.find({city->countryCode, static_cast<int>(year)});
+            if (it == values.end()) {
+                result.failures.push_back({domain::Source::WorldBank, city->id, metric.id, year,
+                                           domain::FailureReason::NotFound,
+                                           "no value for " + city->countryCode + " in " +
+                                               std::to_string(static_cast<int>(year))});
+                continue;
             }
-            else if (useHistoricalFallback)
-            {
-                // Fall back to the most recent available year back to 2018
-                for (int fallbackYear = targetYear - 1; fallbackYear >= 2018; --fallbackYear)
-                {
-                    const auto fallbackIt = values.find({city->countryCode, fallbackYear});
-                    if (fallbackIt != values.end())
-                    {
-                        finalValue = fallbackIt->second;
-                        found = true;
-                        break;
-                    }
-                }
-            }
-
-            // Record a NotFound failure if no value exists in the target or fallback range
-            if (!found)
-            {
-                const std::string detail = "no value for " + city->countryCode + " in " + std::to_string(targetYear);
-                result.failures.push_back({domain::Source::WorldBank, city->id, metric.id, year, domain::FailureReason::NotFound, detail});
-            }
-            else
-            {
-                // Store the valid observation and append its pointer to the result
-                storage_.push_back({city->id, metric.id, year, finalValue});
-                result.observations.push_back(&storage_.back());
-            }
+            storage_.push_back({city->id, metric.id, year, it->second});
+            result.observations.push_back(&storage_.back());
         }
     }
 }

@@ -5,7 +5,7 @@ import CountryFlag from '../common/countryFlag';
 
 import rankColor from '../../config/rankColor';
 
-export default function CityMarker({ city, scoreData, rank, totalRanks, issues = [] }) {
+export default function CityMarker({ city, rank, totalRanks, issues = [] }) {
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>

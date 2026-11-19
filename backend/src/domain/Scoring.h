@@ -36,5 +36,7 @@ struct CityScore {
 struct ScoreResult {
     std::vector<CityScore> scores;
     std::vector<SourceFailure> failures;
+    int totalSuccessfulFetches{};
+    int totalFailures{};
 };
 }

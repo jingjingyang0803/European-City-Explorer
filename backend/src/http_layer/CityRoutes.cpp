@@ -91,6 +91,9 @@ void registerCityRoutes(httplib::Server &server, const service_layer::CityExplor
 
       const domain::ScoreResult result = service.computeScores(priorities);
 
+      response["totalSuccessfulFetches"] = result.totalSuccessfulFetches;
+      response["totalFailures"] = result.totalFailures;
+
       for (const auto &city : result.scores) {
 
         // categories without a score are left out of the response

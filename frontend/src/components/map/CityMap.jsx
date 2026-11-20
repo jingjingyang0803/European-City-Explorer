@@ -21,21 +21,11 @@ const MAX_ZOOM = 5;
 const ZOOM_STEP = 0.5;
 
 export default function CityMap() {
-  const { cities, scores, failures = [] } = useCityData();
+  const { cities, scores } = useCityData();
   const scoresById = Object.fromEntries(scores.map((s) => [s.cityId, s]));
   const ranksById = Object.fromEntries(
     scores.sort((a, b) => b.overallScore - a.overallScore).map((s, index) => [s.cityId, index + 1])
   );
-
-  const issuesByCity = failures.reduce((groups, failure) => {
-    if (!['TIMEOUT', 'HTTP_ERROR', 'PARSE_ERROR'].includes(failure.reason)) {
-      return groups;
-    }
-
-    (groups[failure.cityId] ??= []).push(failure);
-
-    return groups;
-  }, {});
 
   const [position, setPosition] = useState({
     coordinates: DEFAULT_POSITION,
@@ -124,7 +114,6 @@ export default function CityMap() {
                 scoreData={scoresById[city.id]}
                 rank={ranksById[city.id]}
                 totalRanks={scores.length}
-                issues={issuesByCity[city.id] ?? []}
               />
             </Marker>
           ))}

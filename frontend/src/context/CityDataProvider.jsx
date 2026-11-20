@@ -24,7 +24,6 @@ function isConnectionError(err) {
 export function CityDataProvider({ children }) {
   const [cities, setCities] = useState([]);
   const [scores, setScores] = useState([]);
-  const [failures, setFailures] = useState([]);
   const [totalSuccessfulFetches, setTotalSuccessfulFetches] = useState(0);
   const [totalFailures, setTotalFailures] = useState(0);
 
@@ -46,7 +45,6 @@ export function CityDataProvider({ children }) {
 
   function updateScores(result, weights) {
     setScores(result.cities ?? []);
-    setFailures(result.failures ?? []);
 
     setTotalSuccessfulFetches(result.totalSuccessfulFetches ?? 0);
     setTotalFailures(result.totalFailures ?? 0);
@@ -197,7 +195,6 @@ export function CityDataProvider({ children }) {
       value={{
         cities,
         scores,
-        failures,
         totalSuccessfulFetches,
         totalFailures,
         draftWeights,

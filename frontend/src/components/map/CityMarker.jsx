@@ -5,7 +5,7 @@ import CountryFlag from '../common/countryFlag';
 
 import rankColor from '../../config/rankColor';
 
-export default function CityMarker({ city, rank, totalRanks, issues = [] }) {
+export default function CityMarker({ city, rank, totalRanks }) {
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>
@@ -53,35 +53,6 @@ export default function CityMarker({ city, rank, totalRanks, issues = [] }) {
               </Group>
             );
           })}
-          {issues.length > 0 && (
-            <>
-              <Divider />
-
-              <Group gap={6} wrap="nowrap">
-                <WarningIcon size={16} color="var(--mantine-color-orange-6)" />
-                <Text size="xs" c="orange.7" fw={500}>
-                  Data retrieval {issues.length === 1 ? 'issue' : 'issues'}
-                </Text>
-              </Group>
-
-              {issues.map((issue, index) => (
-                <Stack key={`${issue.metricId}-${issue.year}-${index}`} gap={2} pl={22}>
-                  <Group justify="space-between" gap={4}>
-                    <Text size="xs" fw={500}>
-                      {issue.source}
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      {issue.reason.replaceAll('_', ' ')}
-                    </Text>
-                  </Group>
-
-                  <Text size="xs" c="dimmed">
-                    Metric {issue.metricId} · {issue.year}
-                  </Text>
-                </Stack>
-              ))}
-            </>
-          )}
         </Stack>
       </HoverCard.Dropdown>
     </HoverCard>

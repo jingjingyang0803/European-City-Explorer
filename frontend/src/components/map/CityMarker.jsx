@@ -35,7 +35,7 @@ export default function CityMarker({ city, rank, totalRanks }) {
         </g>
       </HoverCard.Target>
 
-      <HoverCard.Dropdown p={0} w={220}>
+      <HoverCard.Dropdown p={0} w={200}>
         <Stack gap={7} p="xs">
           <Group justify="space-between" align="center" wrap="nowrap" gap={4}>
             <div style={{ minWidth: 0 }}>
@@ -47,9 +47,18 @@ export default function CityMarker({ city, rank, totalRanks }) {
               </Text>
             </div>
 
-            <Badge color={rank == null ? 'gray' : rankColor(rank, totalRanks)}>
-              {rank != null ? `No. ${rank}` : 'N/A'}
-            </Badge>
+            <Stack gap={4} align="flex-end">
+              <Badge w={65} color={rank == null ? 'gray' : rankColor(rank, totalRanks)}>
+                {rank != null ? `No. ${rank}` : 'N/A'}
+              </Badge>
+              <Badge
+                w={50}
+                variant="filled"
+                color={score?.overallScore == null ? 'gray' : scoreColor(score.overallScore)}
+              >
+                {formatScore(score?.overallScore)}
+              </Badge>
+            </Stack>
           </Group>
 
           <Divider />
@@ -62,6 +71,7 @@ export default function CityMarker({ city, rank, totalRanks }) {
                 <Text size="xs">{category.label}</Text>
 
                 <Badge
+                  w={50}
                   variant="filled"
                   color={categoryScore == null ? 'gray' : scoreColor(categoryScore)}
                 >

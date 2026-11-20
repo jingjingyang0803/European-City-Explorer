@@ -15,7 +15,7 @@ import { useCityData } from '../../context/useCityData';
 import DataIssues from '../common/DataIssues';
 
 export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) {
-  const { failures } = useCityData();
+  const { totalSuccessfulFetches, totalFailures } = useCityData();
 
   return (
     <Card p="sm" radius="md" className="sidebar-card">
@@ -112,7 +112,11 @@ export default function Sidebar({ opened, toggle, mobile = false, onNavigate }) 
         </Stack>
 
         <Stack gap="md" align={opened ? 'stretch' : 'center'}>
-          <DataIssues failures={failures} collapsed={!opened} />
+          <DataIssues
+            totalSuccessfulFetches={totalSuccessfulFetches}
+            totalFailures={totalFailures}
+            collapsed={!opened}
+          />
 
           {!mobile && (
             <Tooltip label={opened ? 'Collapse navigation' : 'Expand navigation'} position="right">

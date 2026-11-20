@@ -1,103 +1,89 @@
 import {
   ActionIcon,
-  Badge,
-  Box,
   Divider,
   Group,
   Popover,
-  ScrollArea,
+  Progress,
   Stack,
   Text,
   UnstyledButton,
 } from '@mantine/core';
-import { WarningIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { DatabaseIcon, CaretRightIcon } from '@phosphor-icons/react';
 
-const errorLabels = {
-  TIMEOUT: 'Request timeout',
-  HTTP_ERROR: 'HTTP error',
-  PARSE_ERROR: 'Invalid response',
-};
+export default function DataIssues({
+  totalSuccessfulFetches = 0,
+  totalFailures = 0,
+  collapsed = false,
+}) {
+  const totalSuccess = Number(totalSuccessfulFetches) || 0;
+  const totalFailed = Number(totalFailures) || 0;
+  const total = totalSuccess + totalFailed;
 
-export default function DataIssues({ failures, collapsed = false }) {
-  const issues = failures.filter((failure) => failure.reason !== 'NOT_FOUND');
+  const successRate = total > 0 ? (totalSuccess / total) * 100 : 0;
 
-  if (issues.length === 0) return null;
-
-  const grouped = issues.reduce((groups, issue) => {
-    (groups[issue.source] ??= []).push(issue);
-    return groups;
-  }, {});
+  if (totalFailed === 0) return null;
 
   return (
-    <Popover position="right-start" withArrow shadow="md" width={300}>
+    <Popover position="right-start" withArrow shadow="md" width={320}>
       <Popover.Target>
         {collapsed ? (
-          <ActionIcon variant="light" color="orange" size="lg" aria-label="Data retrieval issues">
-            <WarningIcon size={22} />
+          <ActionIcon variant="subtle" color="gray" size="lg" aria-label="Data availability">
+            <DatabaseIcon size={22} />
           </ActionIcon>
         ) : (
           <UnstyledButton
             p="sm"
             style={{
               borderRadius: 8,
-              background: 'var(--mantine-color-orange-light)',
+              background: 'var(--mantine-color-gray-0)',
               width: '100%',
             }}
           >
             <Group gap="sm" wrap="nowrap">
-              <WarningIcon size={22} />
+              <DatabaseIcon size={22} color="#64748b" />
 
-              <Stack gap={0} style={{ flex: 1 }}>
+              <Stack gap={2} style={{ flex: 1 }}>
                 <Text size="sm" fw={500}>
-                  Data retrieval issues
+                  Data availability
                 </Text>
-
                 <Text size="xs" c="dimmed">
-                  {issues.length} {issues.length === 1 ? 'issue' : 'issues'} detected
+                  Some information is unavailable
                 </Text>
               </Stack>
 
-              <CaretRightIcon size={18} />
+              <CaretRightIcon size={18} color="#64748b" />
             </Group>
           </UnstyledButton>
         )}
       </Popover.Target>
 
       <Popover.Dropdown>
-        <Stack gap="sm">
+        <Stack gap="md">
           <Text size="sm" fw={600}>
-            Data retrieval issues
-          </Text>
-
-          <Text size="xs" c="dimmed">
-            Some indicator requests were unsuccessful.
+            Data availability
           </Text>
 
           <Divider />
 
-          <ScrollArea.Autosize mah={280}>
-            <Stack gap="sm">
-              {Object.entries(grouped).map(([source, errors]) => (
-                <Box key={source}>
-                  <Group justify="space-between" mb={4}>
-                    <Text size="sm" fw={600}>
-                      {source}
-                    </Text>
+          <Group justify="space-between">
+            <Text size="sm">Available data</Text>
+            <Text size="sm" fw={600}>
+              {totalSuccess.toLocaleString()}
+            </Text>
+          </Group>
 
-                    <Badge color="orange" variant="light">
-                      {errors.length}
-                    </Badge>
-                  </Group>
+          <Group justify="space-between">
+            <Text size="sm">Data issues</Text>
+            <Text size="sm" fw={600}>
+              {totalFailed.toLocaleString()}
+            </Text>
+          </Group>
 
-                  {[...new Set(errors.map((e) => e.reason))].map((reason) => (
-                    <Text key={reason} size="xs" c="dimmed">
-                      {errorLabels[reason] ?? reason}
-                    </Text>
-                  ))}
-                </Box>
-              ))}
-            </Stack>
-          </ScrollArea.Autosize>
+          <Progress value={successRate} color="teal" size="sm" />
+
+          <Text size="xs" c="dimmed">
+            {successRate.toFixed(1)}% successfully collected
+          </Text>
         </Stack>
       </Popover.Dropdown>
     </Popover>

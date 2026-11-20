@@ -1,6 +1,5 @@
 import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
 import categories from '../../config/categoryMetadata';
-import { WarningIcon } from '@phosphor-icons/react';
 import CountryFlag from '../common/countryFlag';
 
 import rankColor from '../../config/rankColor';

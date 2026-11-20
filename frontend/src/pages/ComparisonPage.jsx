@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Badge,
   Box,
   Card,
   Divider,
@@ -14,7 +13,6 @@ import {
 } from '@mantine/core';
 import CountryFlag from '../components/common/countryFlag';
 
-import { WarningIcon } from '@phosphor-icons/react';
 import { categories } from '../config/categoryMetadata';
 import scoreColor from '../config/scoreColor';
 import { useCityData } from '../context/useCityData';

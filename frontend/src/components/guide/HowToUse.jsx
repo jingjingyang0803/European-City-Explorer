@@ -96,19 +96,19 @@ const instructions = [
       </>
     ),
   },
+
   {
     title: 'Data Availability',
     icon: DatabaseIcon,
     color: categories.housing.color,
     description: (
       <>
-        Open <strong>Data Availability</strong> in the sidebar to view the number of successfully
-        collected data points, data issues, and the overall collection success rate.
-        <br />
-        Technical error details are hidden while keeping data availability transparent to users.
+        Open <strong>Data Availability</strong> in the sidebar to check the data retrieval progress,
+        including the number of retrieved data points and the success rate.
       </>
     ),
   },
+
   {
     title: 'Adjust Preferences',
     icon: SlidersHorizontalIcon,

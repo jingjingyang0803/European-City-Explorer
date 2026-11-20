@@ -51,7 +51,8 @@ src/
 - **City Rankings:** Rank cities by overall weighted score or individual categories, with ascending and descending sorting.
 - **City Comparison:** Compare two or three selected cities and their category scores side by side.
 - **How to Use:** Guide explaining the application's features and interactions.
-- **Data Availability:** Sidebar panel showing the number of successfully collected data points, the number of data issues, and the overall collection success rate. It provides transparency about data availability without exposing technical error details to users.
+- **Data Availability:** Sidebar panel showing the number and percentage of successfully retrieved data points, with a progress bar and a brief explanation of possible data gaps.
+
 - **Loading State:** Delayed loading display with elapsed time, automatic API retries, and a Try Again option if loading takes too long.
 
 ## Development

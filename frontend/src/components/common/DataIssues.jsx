@@ -20,11 +20,13 @@ export default function DataIssues({
   const total = totalSuccess + totalFailed;
 
   const successRate = total > 0 ? (totalSuccess / total) * 100 : 0;
+  const failureRate = total > 0 ? (totalFailed / total) * 100 : 0;
 
+  // Hide the popover when there are no failed data fetches.
   if (totalFailed === 0) return null;
 
   return (
-    <Popover position="right-start" withArrow shadow="md" width={320}>
+    <Popover position="right-start" withArrow shadow="md" width={260}>
       <Popover.Target>
         {collapsed ? (
           <ActionIcon variant="subtle" color="gray" size="lg" aria-label="Data availability">
@@ -42,14 +44,9 @@ export default function DataIssues({
             <Group gap="sm" wrap="nowrap">
               <DatabaseIcon size={22} color="#64748b" />
 
-              <Stack gap={2} style={{ flex: 1 }}>
-                <Text size="sm" fw={500}>
-                  Data availability
-                </Text>
-                <Text size="xs" c="dimmed">
-                  Some information is unavailable
-                </Text>
-              </Stack>
+              <Text size="sm" fw={500} style={{ flex: 1 }}>
+                Data Availability
+              </Text>
 
               <CaretRightIcon size={18} color="#64748b" />
             </Group>
@@ -58,31 +55,30 @@ export default function DataIssues({
       </Popover.Target>
 
       <Popover.Dropdown>
-        <Stack gap="md">
-          <Text size="sm" fw={600}>
-            Data availability
-          </Text>
+        <Stack gap="sm">
+          <Group justify="space-between">
+            <Text size="sm">Data Retrieved</Text>
+            <Text size="sm" fw={600}>
+              {totalSuccess.toLocaleString()} / {total.toLocaleString()}
+            </Text>
+          </Group>
+
+          <Group gap="sm" wrap="nowrap">
+            <Progress.Root size="sm" style={{ flex: 1 }}>
+              <Progress.Section value={successRate} color="teal" />
+              <Progress.Section value={failureRate} color="orange.4" />
+            </Progress.Root>
+
+            <Text size="sm" fw={500}>
+              {successRate.toFixed(1)}%
+            </Text>
+          </Group>
 
           <Divider />
 
-          <Group justify="space-between">
-            <Text size="sm">Available data</Text>
-            <Text size="sm" fw={600}>
-              {totalSuccess.toLocaleString()}
-            </Text>
-          </Group>
-
-          <Group justify="space-between">
-            <Text size="sm">Data issues</Text>
-            <Text size="sm" fw={600}>
-              {totalFailed.toLocaleString()}
-            </Text>
-          </Group>
-
-          <Progress value={successRate} color="teal" size="sm" />
-
           <Text size="xs" c="dimmed">
-            {successRate.toFixed(1)}% successfully collected
+            Some data may be unavailable due to source limitations or connection issues. Historical
+            data and estimates help improve coverage.
           </Text>
         </Stack>
       </Popover.Dropdown>

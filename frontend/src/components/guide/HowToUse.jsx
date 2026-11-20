@@ -6,6 +6,7 @@ import {
   MapPinAreaIcon,
   ArrowsDownUpIcon,
   ScalesIcon,
+  DatabaseIcon,
 } from '@phosphor-icons/react';
 
 import categories from '../../config/categoryMetadata';
@@ -85,7 +86,7 @@ const instructions = [
   {
     title: 'Navigation',
     icon: SidebarSimpleIcon,
-    color: categories.cultureAndTourism.color,
+    color: categories.qualityOfLife.color,
     description: (
       <>
         Use the left menu to switch between <strong>Explore Cities</strong>,
@@ -96,9 +97,22 @@ const instructions = [
     ),
   },
   {
+    title: 'Data Availability',
+    icon: DatabaseIcon,
+    color: categories.housing.color,
+    description: (
+      <>
+        Open <strong>Data Availability</strong> in the sidebar to view the number of successfully
+        collected data points, data issues, and the overall collection success rate.
+        <br />
+        Technical error details are hidden while keeping data availability transparent to users.
+      </>
+    ),
+  },
+  {
     title: 'Adjust Preferences',
     icon: SlidersHorizontalIcon,
-    color: categories.qualityOfLife.color,
+    color: categories.mobility.color,
     description: (
       <>
         Move the sliders from <strong>1 (less important)</strong> to
@@ -111,18 +125,19 @@ const instructions = [
   {
     title: 'Hover Over a City',
     icon: MapPinAreaIcon,
-    color: categories.mobility.color,
+    color: categories.labourMarket.color,
     description: (
       <>
-        Hover over a city marker on the map to instantly view its
-        <strong> overall score</strong> and scores in all five categories.
+        Hover over a city marker on the map to view its
+        <strong> overall ranking</strong>, <strong>overall score</strong>, and scores in all five
+        categories.
       </>
     ),
   },
   {
     title: 'Select a Ranking Metric & Sort',
     icon: ArrowsDownUpIcon,
-    color: categories.labourMarket.color,
+    color: categories.cultureAndTourism.color,
     description: (
       <>
         On the Rankings page, choose <strong>Overall Score</strong> or a category from the
@@ -136,7 +151,7 @@ const instructions = [
   {
     title: 'Compare 2 or 3 Cities',
     icon: ScalesIcon,
-    color: categories.housing.color,
+    color: categories.qualityOfLife.color,
     description: (
       <>
         Choose <strong>2 Cities</strong> or <strong>3 Cities</strong>, then select cities from the
@@ -344,7 +359,8 @@ export default function HowToUse() {
           <Text size="sm" c="dimmed" lh={1.8}>
             <strong>Keep in mind:</strong> Scores are relative to the compared cities, not absolute
             ratings. Metrics without sufficient data are excluded from the calculation. If all
-            cities have the same value for a metric, each receives a neutral score of 50.
+            cities have the same value for a metric, each receives a neutral score of 50. Data
+            availability may vary across cities and metrics.
           </Text>
         </Stack>
       </Card>

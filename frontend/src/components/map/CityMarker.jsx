@@ -1,10 +1,18 @@
 import { Badge, Divider, HoverCard, Text, Stack, Group } from '@mantine/core';
-import categories from '../../config/categoryMetadata';
+import { categories } from '../../config/categoryMetadata';
 import CountryFlag from '../common/countryFlag';
-
 import rankColor from '../../config/rankColor';
+import scoreColor from '../../config/scoreColor';
+import { useCityData } from '../../context/useCityData';
+
+const formatScore = (value) =>
+  value != null && Number.isFinite(Number(value)) ? Number(value).toFixed(1) : 'N/A';
 
 export default function CityMarker({ city, rank, totalRanks }) {
+  const { scores } = useCityData();
+
+  const score = scores.find((entry) => entry.cityId === city.id);
+
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>
@@ -26,7 +34,8 @@ export default function CityMarker({ city, rank, totalRanks }) {
           </foreignObject>
         </g>
       </HoverCard.Target>
-      <HoverCard.Dropdown p={0} w={190}>
+
+      <HoverCard.Dropdown p={0} w={220}>
         <Stack gap={7} p="xs">
           <Group justify="space-between" align="center" wrap="nowrap" gap={4}>
             <div style={{ minWidth: 0 }}>
@@ -37,18 +46,27 @@ export default function CityMarker({ city, rank, totalRanks }) {
                 {city.country}
               </Text>
             </div>
-            <Badge color={rankColor(rank, totalRanks)}>
+
+            <Badge color={rank == null ? 'gray' : rankColor(rank, totalRanks)}>
               {rank != null ? `No. ${rank}` : 'N/A'}
             </Badge>
           </Group>
+
           <Divider />
-          {Object.entries(categories).map(([key, { label }]) => {
+
+          {Object.entries(categories).map(([key, category]) => {
+            const categoryScore = score?.categoryScores?.[category.apiKey];
+
             return (
               <Group key={key} justify="space-between" wrap="nowrap" gap={4}>
-                <Text size="xs">{label}</Text>
-                <Badge variant="filled" color={rank == null ? 'gray' : rankColor(rank, totalRanks)}>
-                  {rank != null ? `No. ${rank}` : 'N/A'}
-                </Badge>{' '}
+                <Text size="xs">{category.label}</Text>
+
+                <Badge
+                  variant="filled"
+                  color={categoryScore == null ? 'gray' : scoreColor(categoryScore)}
+                >
+                  {formatScore(categoryScore)}
+                </Badge>
               </Group>
             );
           })}

@@ -20,6 +20,7 @@ domain::FetchResult ObservationProvider::getObservations(const domain::Selection
                 if (observation != nullptr) {
                     fr.observations.push_back(observation);
                 } else {
+                    // no value cached: look up failure
                     const domain::SourceFailure *fail = cache_.getFailure(city, metric, year);
                     
                     if (fail != nullptr){

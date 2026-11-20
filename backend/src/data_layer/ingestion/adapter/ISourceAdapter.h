@@ -12,8 +12,7 @@ namespace data_layer {
 class ISourceAdapter {
 public:
     /**
-     * @brief 
-     * 
+     * @brief Returns the source this adapter is responsible for.
      * @return domain::Source 
      */
     virtual domain::Source source() const = 0;

@@ -13,6 +13,16 @@ export default function CityMarker({ city, rank, totalRanks }) {
 
   const score = scores.find((entry) => entry.cityId === city.id);
 
+  const badgeStyles = {
+    root: {
+      justifyContent: 'flex-end',
+    },
+    label: {
+      textAlign: 'right',
+      fontVariantNumeric: 'tabular-nums',
+    },
+  };
+
   return (
     <HoverCard withArrow shadow="md" openDelay={0} closeDelay={0} position="top">
       <HoverCard.Target>
@@ -48,13 +58,17 @@ export default function CityMarker({ city, rank, totalRanks }) {
             </div>
 
             <Stack gap={4} align="flex-end">
-              <Badge w={65} color={rank == null ? 'gray' : rankColor(rank, totalRanks)}>
+              <Badge
+                color={rank == null ? 'gray' : rankColor(rank, totalRanks)}
+                styles={badgeStyles}
+              >
                 {rank != null ? `No. ${rank}` : 'N/A'}
               </Badge>
+
               <Badge
-                w={50}
                 variant="filled"
                 color={score?.overallScore == null ? 'gray' : scoreColor(score.overallScore)}
+                styles={badgeStyles}
               >
                 {formatScore(score?.overallScore)}
               </Badge>
@@ -69,11 +83,11 @@ export default function CityMarker({ city, rank, totalRanks }) {
             return (
               <Group key={key} justify="space-between" wrap="nowrap" gap={4}>
                 <Text size="xs">{category.label}</Text>
-
                 <Badge
                   w={50}
                   variant="filled"
                   color={categoryScore == null ? 'gray' : scoreColor(categoryScore)}
+                  styles={badgeStyles}
                 >
                   {formatScore(categoryScore)}
                 </Badge>

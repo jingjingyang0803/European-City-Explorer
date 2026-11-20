@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CityDataContext } from './CityDataContext';
 import { getCities, getScores } from '../api/cityApi';
-import { mockFailures } from '../mocks/mockFailures';
-
-const useMockFailures = import.meta.env.DEV && import.meta.env.VITE_MOCK_FAILURES === 'true';
 
 // Slider values are 1–5.
 const defaultWeights = {
@@ -22,10 +19,6 @@ function isConnectionError(err) {
   const status = err.status ?? Number(err.message?.match(/API request failed:\s*(\d+)/)?.[1]);
 
   return [502, 503, 504].includes(status) || err instanceof TypeError;
-}
-
-function getFailures(failures) {
-  return useMockFailures ? mockFailures : (failures ?? []);
 }
 
 export function CityDataProvider({ children }) {
@@ -52,19 +45,11 @@ export function CityDataProvider({ children }) {
   const targetWeightsRef = useRef({ ...defaultWeights });
 
   function updateScores(result, weights) {
-    const nextFailures = getFailures(result.failures);
-
     setScores(result.cities ?? []);
-    setFailures(nextFailures);
+    setFailures(result.failures ?? []);
 
     setTotalSuccessfulFetches(result.totalSuccessfulFetches ?? 0);
-
-    setTotalFailures(
-      useMockFailures
-        ? nextFailures.filter((f) => f.reason !== 'NOT_FOUND').length
-        : (result.totalFailures ?? 0)
-    );
-
+    setTotalFailures(result.totalFailures ?? 0);
     setAppliedWeights(weights);
   }
 

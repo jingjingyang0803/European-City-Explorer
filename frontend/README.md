@@ -45,12 +45,13 @@ src/
 
 ## Features
 
-- **Explore Map:** Interactive city map with zoom controls, rank-based marker colors, country flags, and hover tooltips showing city rankings and category scores.
+- **Explore Map:** Interactive city map with zoom controls, rank-based marker colors, country flags, and hover tooltips showing overall rankings, overall scores, and category scores.
 - **City Preferences:** Adjustable category weights (1–5).
 - **Preference Distribution:** Pie chart showing the selected weights.
 - **City Rankings:** Rank cities by overall weighted score or individual categories, with ascending and descending sorting.
 - **City Comparison:** Compare two or three selected cities and their category scores side by side.
 - **How to Use:** Guide explaining the application's features and interactions.
+- **Data Availability:** Sidebar panel showing the number of successfully collected data points, the number of data issues, and the overall collection success rate. It provides transparency about data availability without exposing technical error details to users.
 - **Loading State:** Delayed loading display with elapsed time, automatic API retries, and a Try Again option if loading takes too long.
 
 ## Development

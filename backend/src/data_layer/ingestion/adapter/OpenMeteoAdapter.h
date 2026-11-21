@@ -40,25 +40,16 @@ namespace data_layer
 
     private:
         /**
-         * @brief Represents a single (city, year) work unit for worker threads.
-         */
-        struct CityYearTask
-        {
-            const domain::City *city;
-            domain::Year year;
-        };
-
-        /**
-         * @brief Fetches daily weather and hourly air quality data for one city and year.
+         * @brief Fetches daily weather and hourly air quality data for one city.
          * @param city Target city.
-         * @param year Target year.
+         * @param years Target years.
          * @param weatherMetrics Daily weather metrics to query.
          * @param airMetrics Hourly air quality metrics (PM2.5) to query.
          * @param result Output struct for observations and failures.
          * @param resultMutex Mutex protecting concurrent writes to result and storage_.
          */
-        void fetchCityYear(const domain::City &city,
-                           domain::Year year,
+        void fetchCity(const domain::City &city,
+                           const std::vector<domain::Year> &years,
                            const std::vector<const domain::Metric *> &weatherMetrics,
                            const std::vector<const domain::Metric *> &airMetrics,
                            domain::FetchResult &result,

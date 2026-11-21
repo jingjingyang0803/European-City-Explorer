@@ -44,25 +44,26 @@ namespace data_layer
             }
         }
 
-        if (cities.empty() || (weatherMetrics.empty() && airMetrics.empty()) || selection.years.empty())
+        // Restrict queries to 2023 - 2025 to stay within Open-Meteo's per minute quota and prevent HTTP 429 data loss
+        // This preserves recent observations so the interpolation service can accurately extrapolate 2026 values
+        std::vector<domain::Year> targetYears;
+
+        for (domain::Year year : selection.years)
+        {
+            if (int(year) >= 2023 && int(year) <= 2025)
+            {
+                targetYears.push_back(year);
+            }
+        }
+
+        if (cities.empty() || (weatherMetrics.empty() && airMetrics.empty()) || targetYears.empty())
         {
             return result;
         }
 
-        // Flatten all (city, year) combinations into a single task for the worker
-        std::vector<CityYearTask> tasks;
-        tasks.reserve(cities.size() * selection.years.size());
-        for (const domain::City *city : cities)
-        {
-            for (domain::Year year : selection.years)
-            {
-                tasks.push_back({city, year});
-            }
-        }
-
         // Cap the worker pool
-        const int maxConcurrency = 3;
-        const int totalTasks = int(tasks.size());
+        const int maxConcurrency = 8;
+        const int totalTasks = int(cities.size());
         int workerCount = maxConcurrency;
 
         // If fewer cities are requested than the maxConcurrency
@@ -94,7 +95,7 @@ namespace data_layer
                     break;
                 }
 
-                fetchCityYear(*tasks[idx].city, tasks[idx].year, weatherMetrics, airMetrics, result, resultMutex);
+                fetchCity(*cities[idx], targetYears, weatherMetrics, airMetrics, result, resultMutex);
             } });
         }
 
@@ -107,25 +108,38 @@ namespace data_layer
         return result;
     }
 
-    void OpenMeteoAdapter::fetchCityYear(
+    void OpenMeteoAdapter::fetchCity(
         const domain::City &city,
-        domain::Year year,
+        const std::vector<domain::Year> &years,
         const std::vector<const domain::Metric *> &weatherMetrics,
         const std::vector<const domain::Metric *> &airMetrics,
         domain::FetchResult &result,
         std::mutex &resultMutex)
     {
-        // Format annual start and end date for API queries (YYYY-01-01 to YYYY-12-31)
-        const std::string yearString = std::to_string(int(year));
-        const std::string startDate = yearString + "-01-01";
-        const std::string endDate = yearString + "-12-31";
+        // Format full range start and end date for API queries (YYYY-01-01 to YYYY-12-31)
+        int minYear = int(years[0]);
+        int maxYear = int(years[0]);
+        for (domain::Year y : years)
+        {
+            if (int(y) < minYear)
+            {
+                minYear = int(y);
+            }
+
+            if (int(y) > maxYear)
+            {
+                maxYear = int(y);
+            }
+        }
+        const std::string startDate = std::to_string(minYear) + "-01-01";
+        const std::string endDate = std::to_string(maxYear) + "-12-31";
 
         // Process daily weather metrics (temperature, precipitation, sunshine)
         if (!weatherMetrics.empty())
         {
             // Creation of the query parameters
             std::string dailyParams;
-            for (size_t i = 0; i < weatherMetrics.size(); ++i)
+            for (int i = 0; i < weatherMetrics.size(); ++i)
             {
                 dailyParams += weatherMetrics[i]->sourceRef;
                 if (i + 1 < weatherMetrics.size())
@@ -141,6 +155,7 @@ namespace data_layer
                                      "&start_date=" + startDate +
                                      "&end_date=" + endDate +
                                      "&daily=" + dailyParams +
+                                     "&models=era5" +
                                      "&timezone=auto";
 
             // Execute GET HTTP request
@@ -174,7 +189,10 @@ namespace data_layer
                 std::lock_guard<std::mutex> lock(resultMutex);
                 for (const domain::Metric *metric : weatherMetrics)
                 {
-                    result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, reason, detail});
+                    for (domain::Year year : years)
+                    {
+                        result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, reason, detail});
+                    }
                 }
             }
             else
@@ -184,6 +202,7 @@ namespace data_layer
                     // Parse response body into a JSON structure
                     auto json = nlohmann::json::parse(response.body);
                     const auto &daily = json.at("daily"); // Access the 'daily' object holding the data for each metric
+                    const auto &times = daily.at("time");
 
                     for (const domain::Metric *metric : weatherMetrics)
                     {
@@ -191,52 +210,64 @@ namespace data_layer
                         if (!daily.contains(metric->sourceRef))
                         {
                             std::lock_guard<std::mutex> lock(resultMutex);
-                            result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Missing metric in the JSON"});
-                            continue;
-                        }
-
-                        // Loop to calculate sum and valid element count, skipping the null values
-                        double sum = 0;
-                        int validCount = 0;
-
-                        for (const auto &value : daily.at(metric->sourceRef))
-                        {
-                            if (!value.is_null())
+                            for (domain::Year year : years)
                             {
-                                sum += value.get<double>();
-                                validCount++;
+                                result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Missing metric in the JSON"});
                             }
-                        }
-
-                        if (validCount == 0)
-                        {
-                            std::lock_guard<std::mutex> lock(resultMutex);
-                            result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Empty or an array with all null values"});
                             continue;
                         }
 
-                        // Compute yearly final value according to each metric
-                        double finalValue = 0;
-                        if (metric->sourceRef == "temperature_2m_mean")
-                        {
-                            // Calculate the annual average temperature (ºC)
-                            finalValue = sum / validCount;
-                        }
-                        else if (metric->sourceRef == "precipitation_sum")
-                        {
-                            // Calculate the total annual precipitations (mm)
-                            finalValue = sum;
-                        }
-                        else if (metric->sourceRef == "sunshine_duration")
-                        {
-                            // Convert the annual total of sunshine seconds into hours
-                            finalValue = sum / 3600;
-                        }
+                        const auto &values = daily.at(metric->sourceRef);
 
                         // Lock the mutex while writing observations to storage_ and pointers to result
                         std::lock_guard<std::mutex> lock(resultMutex);
-                        storage_.push_back({city.id, metric->id, year, finalValue});
-                        result.observations.push_back(&storage_.back());
+
+                        // Process each requested year separately
+                        for (domain::Year year : years)
+                        {
+                            const std::string yearPrefix = std::to_string(int(year));
+                            double sum = 0;
+                            int validCount = 0;
+
+                            // Loop to calculate sum and valid element count, skipping the null values
+                            for (int i = 0; i < times.size() && i < values.size(); ++i)
+                            {
+                                if (!values[i].is_null() && times[i].get<std::string>().rfind(yearPrefix, 0) == 0) // Check if date starts with yearPrefix
+                                {
+                                    sum += values[i].get<double>();
+                                    validCount++;
+                                }
+                            }
+
+                            // Skip this year if no valid data was found
+                            if (validCount == 0)
+                            {
+                                result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Empty or an array with all null values"});
+                                continue;
+                            }
+
+                            // Compute yearly final value according to each metric
+                            double finalValue = 0;
+                            
+                            if (metric->sourceRef == "temperature_2m_mean")
+                            {
+                                // Calculate the annual average temperature (ºC)
+                                finalValue = sum / validCount;
+                            }
+                            else if (metric->sourceRef == "precipitation_sum")
+                            {
+                                // Calculate the total annual precipitations (mm)
+                                finalValue = sum;
+                            }
+                            else if (metric->sourceRef == "sunshine_duration")
+                            {
+                                // Convert the annual total of sunshine seconds into hours
+                                finalValue = sum / 3600;
+                            }
+
+                            storage_.push_back({city.id, metric->id, year, finalValue});
+                            result.observations.push_back(&storage_.back());
+                        }
                     }
                 }
                 catch (const std::exception &error)
@@ -245,7 +276,10 @@ namespace data_layer
                     std::lock_guard<std::mutex> lock(resultMutex);
                     for (const domain::Metric *metric : weatherMetrics)
                     {
-                        result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});
+                        for (domain::Year year : years)
+                        {
+                            result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});
+                        }
                     }
                 }
             }
@@ -256,7 +290,7 @@ namespace data_layer
         {
             // Creation of the query parameters
             std::string hourlyParams;
-            for (size_t i = 0; i < airMetrics.size(); ++i)
+            for (int i = 0; i < airMetrics.size(); ++i)
             {
                 hourlyParams += airMetrics[i]->sourceRef;
                 if (i + 1 < airMetrics.size())
@@ -303,7 +337,10 @@ namespace data_layer
                 std::lock_guard<std::mutex> lock(resultMutex);
                 for (const domain::Metric *metric : airMetrics)
                 {
-                    result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, reason, detail});
+                    for (domain::Year year : years)
+                    {
+                        result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, reason, detail});
+                    }
                 }
             }
             else
@@ -313,43 +350,56 @@ namespace data_layer
                     // Parse response body into a JSON structure
                     auto json = nlohmann::json::parse(response.body);
                     const auto &hourly = json.at("hourly"); // Access the 'hourly' object holding the data for the metric
+                    const auto &times = hourly.at("time");
+
                     for (const domain::Metric *metric : airMetrics)
                     {
                         // Ensure the JSON contains the requested metric
                         if (!hourly.contains(metric->sourceRef))
                         {
                             std::lock_guard<std::mutex> lock(resultMutex);
-                            result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Missing metric in the JSON"});
-                            continue;
-                        }
-
-                        // Loop to calculate sum and valid element count, skipping the null values
-                        double sum = 0;
-                        int validCount = 0;
-
-                        for (const auto &value : hourly.at(metric->sourceRef))
-                        {
-                            if (!value.is_null())
+                            for (domain::Year year : years)
                             {
-                                sum += value.get<double>();
-                                validCount++;
+                                result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Missing metric in the JSON"});
                             }
-                        }
-
-                        if (validCount == 0)
-                        {
-                            std::lock_guard<std::mutex> lock(resultMutex);
-                            result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Empty or an array with all null values"});
                             continue;
                         }
 
-                        // Calculate the annual average pm2_5 concentration
-                        double finalValue = sum / validCount;
+                        const auto &values = hourly.at(metric->sourceRef);
 
                         // Lock the mutex while writing observations to storage_ and pointers to result
                         std::lock_guard<std::mutex> lock(resultMutex);
-                        storage_.push_back({city.id, metric->id, year, finalValue});
-                        result.observations.push_back(&storage_.back());
+
+                        // Process each requested year separately
+                        for (domain::Year year : years)
+                        {
+                            const std::string yearPrefix = std::to_string(int(year));
+                            double sum = 0;
+                            int validCount = 0;
+
+                            // Loop to calculate sum and valid element count, skipping the null values
+                            for (int i = 0; i < times.size() && i < values.size(); ++i)
+                            {
+                                if (!values[i].is_null() && times[i].get<std::string>().rfind(yearPrefix, 0) == 0) // Check if date starts with yearPrefix
+                                {
+                                    sum += values[i].get<double>();
+                                    validCount++;
+                                }
+                            }
+
+                            // Skip this year if no valid data was found
+                            if (validCount == 0)
+                            {
+                                result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, "Empty or an array with all null values"});
+                                continue;
+                            }
+
+                            // Calculate the annual average pm2_5 concentration
+                            double finalValue = sum / validCount;
+
+                            storage_.push_back({city.id, metric->id, year, finalValue});
+                            result.observations.push_back(&storage_.back());
+                        }
                     }
                 }
                 catch (const std::exception &error)
@@ -358,7 +408,10 @@ namespace data_layer
                     std::lock_guard<std::mutex> lock(resultMutex);
                     for (const domain::Metric *metric : airMetrics)
                     {
-                        result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});
+                        for (domain::Year year : years)
+                        {
+                            result.failures.push_back({domain::Source::OpenMeteo, city.id, metric->id, year, domain::FailureReason::ParseError, error.what()});
+                        }
                     }
                 }
             }

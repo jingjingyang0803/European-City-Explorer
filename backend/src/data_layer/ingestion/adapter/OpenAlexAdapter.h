@@ -6,6 +6,7 @@
 
 #include <deque>
 #include <string>
+#include <mutex>
 #include <vector>
 
 namespace data_layer
@@ -44,11 +45,13 @@ namespace data_layer
          * @param metrics Metrics to extract (institutions, works, citations).
          * @param years Years to replicate the totals across.
          * @param result Output struct for observations and failures.
+         * @param resultMutex Mutex protecting concurrent writes to result and storage_.
          */
         void fetchCity(const domain::City &city,
                        const std::vector<const domain::Metric *> &metrics,
                        const std::vector<domain::Year> &years,
-                       domain::FetchResult &result);
+                       domain::FetchResult &result,
+                       std::mutex &resultMutex);
 
         const domain::Catalogue &catalogue_;
         const CurlClient &client_;

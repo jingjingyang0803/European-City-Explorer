@@ -1,5 +1,7 @@
 #include "data_layer/ingestion/adapter/OpenAlexAdapter.h"
 
+#include <atomic>
+#include <thread>
 #include <nlohmann/json.hpp>
 
 namespace data_layer
@@ -89,9 +91,48 @@ namespace data_layer
             return result;
         }
 
-        for (const domain::City *city : cities)
+        // Cap the worker pool
+        const int maxConcurrency = 6;
+        const int totalCities = int(cities.size());
+        int workerCount = maxConcurrency;
+
+        // If fewer cities are requested than the maxConcurrency
+        if (totalCities < maxConcurrency)
         {
-            fetchCity(*city, alexMetrics, selection.years, result);
+            workerCount = totalCities;
+        }
+
+        std::atomic<int> nextCityIndex{0}; // Atomic counter so threads claim cities without contention
+        std::mutex resultMutex;            // Mutex shared across worker threads to synchronize writes
+
+        std::vector<std::thread> workers; // Spawn the worker threads
+        workers.reserve(workerCount);
+
+        // Each thread pulls cities until the queue is exhausted
+        for (int w = 0; w < workerCount; w++)
+        {
+            workers.emplace_back([&]()
+                                 {
+            // Keep pulling tasks from the shared queue until no cities remain
+            while (true)
+            {
+                // Atomically fetch the current index and increment it for the next worker
+                const int idx = nextCityIndex.fetch_add(1);
+
+                // Exit the loop once all cities have been claimed
+                if (idx >= totalCities)
+                {
+                    break;
+                }
+
+                fetchCity(*cities[idx], alexMetrics, selection.years, result, resultMutex);
+            } });
+        }
+
+        // Block until all worker threads finish processing their assigned cities
+        for (std::thread &worker : workers)
+        {
+            worker.join();
         }
 
         return result;
@@ -101,7 +142,8 @@ namespace data_layer
         const domain::City &city,
         const std::vector<const domain::Metric *> &metrics,
         const std::vector<domain::Year> &years,
-        domain::FetchResult &result)
+        domain::FetchResult &result,
+        std::mutex &resultMutex)
     {
         // Creates the query with the city name
         const std::string alexUrl = "https://api.openalex.org/institutions?filter=geo.city:" +
@@ -134,6 +176,8 @@ namespace data_layer
                 detail = response.error;
             }
 
+            // Lock the mutex while appending failures
+            std::lock_guard<std::mutex> lock(resultMutex);
             for (const domain::Metric *metric : metrics)
             {
                 for (domain::Year year : years)
@@ -180,6 +224,9 @@ namespace data_layer
                 }
             }
 
+            // Lock the mutex while writing observations to storage_ and pointers to result
+            std::lock_guard<std::mutex> lock(resultMutex);
+
             // Map the values to their matching metric source references
             for (const domain::Metric *metric : metrics)
             {
@@ -207,6 +254,9 @@ namespace data_layer
         }
         catch (const std::exception &error)
         {
+            // Lock the mutex while appending failures
+            std::lock_guard<std::mutex> lock(resultMutex);
+
             // Catch JSON parsing errors
             for (const domain::Metric *metric : metrics)
             {

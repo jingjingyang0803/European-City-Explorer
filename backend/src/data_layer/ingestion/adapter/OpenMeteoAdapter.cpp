@@ -345,6 +345,9 @@ namespace data_layer
 
                         // Calculate the annual average pm2_5 concentration
                         double finalValue = sum / validCount;
+
+                        // Lock the mutex while writing observations to storage_ and pointers to result
+                        std::lock_guard<std::mutex> lock(resultMutex);
                         storage_.push_back({city.id, metric->id, year, finalValue});
                         result.observations.push_back(&storage_.back());
                     }

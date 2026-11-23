@@ -15,6 +15,7 @@ FetchContent_MakeAvailable(Catch2)
 # Define the unit test executable
 add_executable(unit_tests
     cache_test.cpp
+    scoring_test.cpp
 )
 
 # Link backend core library and Catch2 with automatic main

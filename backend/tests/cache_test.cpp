@@ -25,16 +25,16 @@ TEST_CASE("Cache basic Observation insertion and retrieval" "[cache][insertion]"
 
         // Check values are correct, in separate order to insertion
         
-        CHECK(obs1 == nullptr);
+        CHECK(obs1 != nullptr);
         CHECK(obs1->value == 67);
 
-        CHECK(obs2 == nullptr);
+        CHECK(obs2 != nullptr);
         CHECK(obs2->value == 30);
 
-        CHECK(obs3 == nullptr);
+        CHECK(obs3 != nullptr);
         CHECK(obs3->value == 66);
 
-        CHECK(obs4 == nullptr);
+        CHECK(obs4 != nullptr);
         CHECK(obs4->value == 60);
     }
     

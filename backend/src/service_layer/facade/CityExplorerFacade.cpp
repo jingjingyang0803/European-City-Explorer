@@ -1,5 +1,4 @@
 #include "service_layer/facade/CityExplorerFacade.h"
-#include <iostream>
 
 namespace service_layer {
 
@@ -21,18 +20,6 @@ domain::ScoreResult CityExplorerFacade::computeScores(
     auto result = scoring_.score(fetched.observations, catalogue_.metrics,
                           priorities, selection.cities);
     result.failures = fetched.failures;
-
-    std::cout << "Expected combinations: "
-            << selection.cities.size()
-                * selection.metrics.size()
-                * selection.years.size()
-            << '\n';
-
-    std::cout << "Successful: "
-            << fetched.observations.size() << '\n';
-
-    std::cout << "Failures: "
-            << fetched.failures.size() << '\n';
 
     result.totalSuccessfulFetches = fetched.observations.size();
     result.totalFailures = fetched.failures.size();

@@ -62,7 +62,7 @@ namespace data_layer
         }
 
         // Cap the worker pool
-        const int maxConcurrency = 8;
+        const int maxConcurrency = 5;
         const int totalTasks = int(cities.size());
         int workerCount = maxConcurrency;
 

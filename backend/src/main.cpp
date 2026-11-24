@@ -20,7 +20,7 @@
 #include <atomic>
 #include <chrono>
 
-// helper function for printing fetch results
+// helper function for printing fetch results (kept for debugging)
 static void printResult(const std::string& name, const domain::FetchResult& result) {
     std::cout << "=== " << name << ": " << result.observations.size() << " observations, " << result.failures.size() << " failures ===\n";
 
@@ -86,7 +86,6 @@ int main() {
     const data_layer::ObservationProvider provider(cache);
 
     const domain::FetchResult result = provider.getObservations(selection);
-    printResult("cache", result);
 
 
     // starting http server

@@ -40,51 +40,101 @@ License related matters can be found from the [LICENSE.md](./LICENSE.md) file in
 
 > Note: The application can only be run locally. No hosting is involved and no credentials need to be provided.
 
+### Tested environment
+
+Running the application was verified on the following setup. Using the same (or newer) versions is recommended.
+
+| Component        | Version                                                                  |
+| ---------------- | ------------------------------------------------------------------------ |
+| Operating system | macOS 26.5.2 (Apple Silicon, arm64)                                      |
+| Node.js / npm    | v24.8.0 / 11.6.0                                                         |
+| CMake            | 4.4.4                                                                    |
+| C++ compiler     | Apple Clang 21.0.0                                                       |
+| Git              | 2.49.0                                                                   |
+| Terminal         | VS Code integrated terminal or macOS Terminal (both verified)            |
+| Browsers         | Chrome 158.0.8127.38 (arm64), Firefox 152.0.6 (64-bit)                   |
+| Network          | Regular internet connection, no VPN (verified at home and using eduroam) |
+
 ### Prerequisites
 
-The following tools and their given versions must be installed before setting up the project:
-| Tool | Version | Purpose |
-|---|---|---|
-| Node.js and npm | v22.12+ | Setting up frontend environment and managing dependencies |
-| C++ compiler | Supporting C++17 | Compiling C++ code |
-| CMake | 3.20+ | Configuring and building C++ code |
-| Git | | Downloading backend dependencies|
-| Internet connection | | Calling external APIs and downloading dependencies during initial setup |
+The following tools and their given (minimum) versions must be installed before running the application:
+
+| Tool                | Version          | Purpose                                                                 |
+| ------------------- | ---------------- | ----------------------------------------------------------------------- |
+| Node.js and npm     | v22.12+          | Setting up frontend environment and managing dependencies               |
+| C++ compiler        | Supporting C++17 | Compiling C++ code                                                      |
+| CMake               | 3.20+            | Configuring and building C++ code                                       |
+| Git                 | any recent       | Downloading backend dependencies                                        |
+| Internet connection | –                | Calling external APIs and downloading dependencies during initial setup |
+
+C++ libraries (cpp-httplib, nlohmann/json and Catch2) are downloaded automatically by CMake. libcurl is taken from the system if available, which is the case on macOS, so no manual installation is needed there. On Windows, CMake downloads and builds libcurl automatically if it is not found on the system.
 
 ### Setup and running
 
 The application needs two terminals, one for the backend and one for the frontend. The backend should be started first. All following commands are run from the repository root.
 
+#### 0. Clone the repository
+
+```bash
+git clone https://course-gitlab.tuni.fi/compse110-fall2026/team-four.git
+cd team-four
+```
+
 #### 1. Start the backend
 
-In a first terminal execute the following command depending on the operating system:
+Terminal 1:
 
 ```bash
-npm run backend:windows
+npm run backend:unix        # macOS / Linux
+npm run backend:windows     # Windows
 ```
 
-or
+This builds the backend with CMake. The first run downloads the dependencies and may take a few minutes. Afterwards the backend server is started.
 
-```bash
-npm run backend:unix
+At startup the backend loads data from external sources (eager fetching). While the console shows `Loading external sources please wait..` with a spinner, the server is not yet ready. The backend is ready when the console shows:
+
+```text
+Ingestion complete!
+Starting Server..
+Listening on http://localhost:8080
 ```
-
-This command configures and builds the backend with CMake and then starts the server on `http://localhost:8080`. Notice that all backend dependencies are downloaded automatically by CMake, so no manual installation of C++ libraries is needed. Therefore, the first run might take a little longer.
 
 #### 2. Start the frontend
 
-In a second terminal execute the following command:
+Terminal 2:
 
 ```bash
 npm run frontend
 ```
 
-This command installs the frontend dependencies and starts the Vite development server. Notice that all frontend dependencies are downloaded automatically as the script behind the command runs `npm install`. Therefore, the first run might take a little longer. Open `http://localhost:5173` inside a browser to use the application.
+This installs the frontend dependencies via `npm install` (first run only) and starts the Vite development server. It is ready when the console shows `Local: http://localhost:5173/`. Open that URL in a browser.
+
+If the backend is still loading, the frontend shows a loading bar and retries automatically. If no connection could be established within about a minute, click _Try Again_.
 
 #### 3. Stopping the application
 
-In order to stop the application close both terminals or press `Ctrl+C` in each terminal.
+Press `Ctrl+C` in each terminal.
+
+### Overview of commands
+
+| Command                                               | Purpose                                                               |
+| ----------------------------------------------------- | --------------------------------------------------------------------- |
+| `npm run backend:build`                               | Configures and builds the backend without starting it                 |
+| `npm run backend:unix` <br> `npm run backend:windows` | Builds the backend and starts the server on port 8080                 |
+| `npm run frontend`                                    | Installs frontend dependencies and starts the dev server on port 5173 |
+
+Commands related to the backend tests can be found in [backend/tests/README.md](/backend/tests/README.md).
+
+### Troubleshooting
+
+| Problem                                                            | Solution                                                                                                 |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Frontend stays on the loading screen                               | The backend is probably still loading data. Wait until the backend is running and then click _Try Again_ |
+| Port 8080 or 5173 already in use                                   | Stop the process using the port and restart                                                              |
+| `npm run` is blocked on Windows PowerShell due to execution policy | Use `npm.cmd run backend:windows` and `npm.cmd run frontend`                                             |
+| CMake or Node.js version too old                                   | Update to the minimum versions listed above.                                                             |
+| `npm audit` reports vulnerabilities after `npm install`            | These come from development dependencies and do not affect running the application locally.              |
 
 ### Development notes
 
-As the frontend is run using the Vite development server, changes are applied immediately in the browser (hot reload). Backend changes on the other hand require a stop and rebuild of the server. This can simply be done be closing the backend terminal (or pressing `Ctrl+C` inside the terminal) and rerunning the starting command.
+The frontend runs on the Vite development server, so changes are applied immediately (hot reload). Backend changes require stopping the server (`Ctrl+C`) and rerunning the start command.

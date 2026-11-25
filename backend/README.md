@@ -161,42 +161,45 @@ The data ingestion workflow is separate from HTTP request handling.
 backend/
 ├── CMakeLists.txt                          # Build configuration and dependencies
 ├── README.md
-└── src/
-    ├── main.cpp                            # Starts the HTTP server
-    │
-    ├── http_layer/                         # HTTP API layer
-    │   └── CityRoutes.*                    # Handles requests and JSON responses
-    │
-    ├── service_layer/                      # Business logic layer
-    │   ├── DummyCityService.*              # Temporary city data and scoring
-    │   ├── facade/                         # Facades
-    │   │   └── CityExplorerFacade          # Coordinates services (planned)
-    │   │   provision/                      # privision-related interfaces
-    │   │   └── IObservationProvider.h      # Interface for retrieving observations
-    │   └── scoring/                        # Scoring-related logic
-    │       └── ScoringService              # Calculates real-data scores (planned)
-    │
-    ├── domain/                             # Shared data models
-    │   ├── Catalogue.h                     # Available cities and metrics
-    │   ├── Ids.h                           # City, category, metric and year IDs
-    │   ├── City.h                          # City information
-    │   ├── Observation.h                   # Metric values for cities and years
-    │   ├── Scoring.h                       # Priorities and scoring results
-    │   └── ...                             # Other shared models
-    │
-    └── data_layer/                         # Data ingestion, retrieval and caching
-        ├── storage/                        # Data caching
-        │   └── ObservationCache.*          # Stores observations and failures
-        ├── provision/                      # Data provisioning
-        │   └── ObservationProvider.*       # Reads data from cache (in progress)
-        └── ingestion/                      # Data ingestion
-            ├── ObservationIngestor.*       # Coordinates data import (in progress)
-            ├── IObservationWriter.h        # Interface for storing imported data
-            └── adapters/                   # External source adapters (planned)
-                ├── CurlClient.*            # Curl logic used for fetching data
-                ├── EurostatAdapter.*       # Adapter for fetching data from the Eurostat API
-                ├── WorldBankAdapter.*      # Adapter for fetching data from the WorldBank API
-                └── ...                     # Other adapters (planned)
+├── src/
+│   ├── main.cpp                            # Starts the HTTP server
+│   │
+│   ├── http_layer/                         # HTTP API layer
+│   │   └── CityRoutes.*                    # Handles requests and JSON responses
+│   │
+│   ├── service_layer/                      # Business logic layer
+│   │   ├── DummyCityService.*              # Temporary city data and scoring
+│   │   ├── facade/                         # Facades
+│   │   │   └── CityExplorerFacade          # Coordinates services (planned)
+│   │   │   provision/                      # provision-related interfaces
+│   │   │   └── IObservationProvider.h      # Interface for retrieving observations
+│   │   └── scoring/                        # Scoring-related logic
+│   │       └── ScoringService              # Calculates real-data scores (planned)
+│   │
+│   ├── domain/                             # Shared data models
+│   │   ├── Catalogue.h                     # Available cities and metrics
+│   │   ├── Ids.h                           # City, category, metric and year IDs
+│   │   ├── City.h                          # City information
+│   │   ├── Observation.h                   # Metric values for cities and years
+│   │   ├── Scoring.h                       # Priorities and scoring results
+│   │   └── ...                             # Other shared models
+│   │
+│   └── data_layer/                         # Data ingestion, retrieval and caching
+│       ├── storage/                        # Data caching
+│       │   └── ObservationCache.*          # Stores observations and failures
+│       ├── provision/                      # Data provisioning
+│       │   └── ObservationProvider.*       # Reads data from cache (in progress)
+│       └── ingestion/                      # Data ingestion
+│           ├── ObservationIngestor.*       # Coordinates data import (in progress)
+│           ├── IObservationWriter.h        # Interface for storing imported data
+│           └── adapters/                   # External source adapters (planned)
+│               ├── CurlClient.*            # Curl logic used for fetching data
+│               ├── EurostatAdapter.*       # Adapter for fetching data from the Eurostat API
+│               ├── WorldBankAdapter.*      # Adapter for fetching data from the WorldBank API
+│               └── ...                     # Other adapters (planned)
+└── tests/
+    ├── cache_test.cpp                      # Unit tests for cache
+    └── scoring_test.cpp                    # Unit tests for scoring
 ```
 
 ### Directory Responsibilities
@@ -207,12 +210,4 @@ backend/
 | `service_layer/` | Business logic, scoring, and coordination.                                  |
 | `domain/`        | Shared data structures, identifiers, and models.                            |
 | `data_layer/`    | Observation caching, retrieval, ingestion and external data source adapters |
-| `tests/`         | Automated tests (planned).                                                  |
-
-### Development Status
-
-- **Implemented:** HTTP server, dummy city data, weighted scoring API, and observation cache structures.
-- **In progress:** Observation retrieval, ingestion, and their integration as well as external source adapters.
-- **Planned:** Real-data scoring service and facade integration.
-
-The goal is to replace temporary dummy data with real observations while keeping the frontend API contract stable.
+| `tests/`         | Automated tests                                                             |

@@ -4,6 +4,7 @@
 >
 > - [First submission (Prototype submission)](/docs/submissions/Prototype_Submission.md)
 > - [Second submission (Midterm submission)](/docs/submissions/Midterm_Submission.md)
+> - [Third submission (Final submission)](/docs/submissions/Final_Submission.pdf)
 
 > Note: Detailed explanations to the front- and backend can be found in the corresponding README files inside the directories. This file focuses on a brief overview of the repository as well as the instructions on how to set everything up.
 >
